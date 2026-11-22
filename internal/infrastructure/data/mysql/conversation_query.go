@@ -182,14 +182,25 @@ func (q *conversationQuery) List(ctx context.Context, scope query.ConversationSc
 			c.title,
 			c.description,
 			c.create_time,
-			c.update_time
+			c.update_time,
+			COALESCE(m.create_time, c.create_time) AS sort_time
 		FROM conversations c
 		INNER JOIN conversation_users cu
 			ON c.id = cu.conversation_id
+		LEFT JOIN messages m
+			ON m.id = (
+				SELECT id
+				FROM messages
+				WHERE conversation_id = c.id
+				ORDER BY
+					create_time DESC,
+					id DESC
+				LIMIT 1
+			)
 		WHERE cu.user_id = ?
-			AND (? = '' OR (c.update_time, c.id) < (?, ?))
+			AND (? = '' OR (COALESCE(m.create_time, c.create_time), c.id) < (?, ?))
 		ORDER BY
-			c.update_time DESC,
+			COALESCE(m.create_time, c.create_time) DESC,
 			c.id DESC
 		LIMIT ?
 	`
@@ -212,11 +223,12 @@ func (q *conversationQuery) List(ctx context.Context, scope query.ConversationSc
 	}
 	defer rows.Close()
 
+	var sortTime time.Time
 	conversations := make([]common.ConversationResult, 0, pageSize)
 	for rows.Next() {
 		if len(conversations) == int(pageSize) {
 			nextCursor := conversationCursor{
-				Time: conversations[len(conversations)-1].UpdateTime,
+				Time: sortTime,
 				ID:   conversations[len(conversations)-1].ID,
 			}
 
@@ -233,8 +245,15 @@ func (q *conversationQuery) List(ctx context.Context, scope query.ConversationSc
 			return conversations, base64.RawURLEncoding.EncodeToString(data), nil
 		}
 
-		conversation, err := scanQueryConversation(rows)
-		if err != nil {
+		var conversation common.ConversationResult
+		if err := rows.Scan(
+			&conversation.ID,
+			&conversation.Title,
+			&conversation.Description,
+			&conversation.CreateTime,
+			&conversation.UpdateTime,
+			&sortTime,
+		); err != nil {
 			q.log.ErrorContext(ctx,
 				"failed to scan conversation during list",
 				slog.Any("error", err),
