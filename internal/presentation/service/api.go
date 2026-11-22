@@ -179,6 +179,55 @@ func (s *API) BatchGetConversations(ctx context.Context, req *v1.BatchGetConvers
 	}, nil
 }
 
+func (s *API) LookupConversations(ctx context.Context, req *v1.LookupConversationsRequest) (*v1.LookupConversationsResponse, error) {
+	if len(req.Names) > conversationMaximumBatchSize {
+		return nil, ErrInvalidConversationBatchSize
+	}
+
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	conversationIDs := make([]string, len(req.Names))
+	for i, name := range req.Names {
+		conversationID, err := parseConversationName(name)
+		if err != nil {
+			return nil, err
+		}
+
+		conversationIDs[i] = conversationID
+	}
+
+	result, err := query.Send(ctx, s.queryBus, query.LookupConversations{
+		ActorID:         subject,
+		ConversationIDs: conversationIDs,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	conversations := make(map[string]*v1.Conversation, len(result.Conversations))
+	for i, name := range req.Names {
+		conversation, ok := result.Conversations[conversationIDs[i]]
+		if !ok {
+			continue
+		}
+
+		conversations[name] = &v1.Conversation{
+			Name:        formatConversationName(conversation.ID),
+			Title:       conversation.Title,
+			Description: conversation.Description,
+			CreateTime:  timestamppb.New(conversation.CreateTime),
+			UpdateTime:  timestamppb.New(conversation.UpdateTime),
+		}
+	}
+
+	return &v1.LookupConversationsResponse{
+		Conversations: conversations,
+	}, nil
+}
+
 func (s *API) CreateConversation(ctx context.Context, req *v1.CreateConversationRequest) (*v1.Conversation, error) {
 	subject, err := parseSubject(ctx)
 	if err != nil {
@@ -465,6 +514,63 @@ func (s *API) BatchGetConversationUsers(ctx context.Context, req *v1.BatchGetCon
 	}, nil
 }
 
+func (s *API) LookupConversationUsers(ctx context.Context, req *v1.LookupConversationUsersRequest) (*v1.LookupConversationUsersResponse, error) {
+	if len(req.Names) > conversationUserMaximumBatchSize {
+		return nil, ErrInvalidConversationUserBatchSize
+	}
+
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	conversationID, err := parseConversationName(req.Parent)
+	if err != nil {
+		return nil, err
+	}
+	conversationUserIDs := make([]string, len(req.Names))
+	for i, name := range req.Names {
+		nameConversationID, conversationUserID, err := parseConversationUserName(name)
+		if err != nil {
+			return nil, err
+		}
+		if nameConversationID != conversationID {
+			return nil, ErrInvalidConversationUserResourceName
+		}
+
+		conversationUserIDs[i] = conversationUserID
+	}
+
+	result, err := query.Send(ctx, s.queryBus, query.LookupConversationUsers{
+		ActorID:             subject,
+		ConversationID:      conversationID,
+		ConversationUserIDs: conversationUserIDs,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	conversationUsers := make(map[string]*v1.ConversationUser, len(result.ConversationUsers))
+	for i, name := range req.Names {
+		conversationUser, ok := result.ConversationUsers[conversationUserIDs[i]]
+		if !ok {
+			continue
+		}
+
+		conversationUsers[name] = &v1.ConversationUser{
+			Name:       formatConversationUserName(conversationID, conversationUser.ID),
+			User:       formatUserName(conversationUser.UserID),
+			Role:       formatConversationUserRoleAPIV1(conversationUser.Role),
+			CreateTime: timestamppb.New(conversationUser.CreateTime),
+			UpdateTime: timestamppb.New(conversationUser.UpdateTime),
+		}
+	}
+
+	return &v1.LookupConversationUsersResponse{
+		ConversationUsers: conversationUsers,
+	}, nil
+}
+
 func (s *API) DeleteConversationUser(ctx context.Context, req *v1.DeleteConversationUserRequest) (*emptypb.Empty, error) {
 	subject, err := parseSubject(ctx)
 	if err != nil {
@@ -745,6 +851,69 @@ func (s *API) BatchGetMessages(ctx context.Context, req *v1.BatchGetMessagesRequ
 	}
 
 	return &v1.BatchGetMessagesResponse{
+		Messages: messages,
+	}, nil
+}
+
+func (s *API) LookupMessages(ctx context.Context, req *v1.LookupMessagesRequest) (*v1.LookupMessagesResponse, error) {
+	if len(req.Names) > messageMaximumBatchSize {
+		return nil, ErrInvalidMessageBatchSize
+	}
+
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	conversationID, err := parseConversationName(req.Parent)
+	if err != nil {
+		return nil, err
+	}
+	messageNames := make([]query.LookupMessage, len(req.Names))
+	for i, name := range req.Names {
+		nameConversationID, messageID, err := parseMessageName(name)
+		if err != nil {
+			return nil, err
+		}
+		if nameConversationID == "-" || (conversationID != "-" && nameConversationID != conversationID) {
+			return nil, ErrInvalidMessageResourceName
+		}
+
+		messageNames[i] = query.LookupMessage{
+			ConversationID: nameConversationID,
+			MessageID:      messageID,
+		}
+	}
+
+	result, err := query.Send(ctx, s.queryBus, query.LookupMessages{
+		ActorID:        subject,
+		ConversationID: conversationID,
+		Messages:       messageNames,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	messages := make(map[string]*v1.Message, len(result.Messages))
+	for i, name := range req.Names {
+		message, ok := result.Messages[messageNames[i]]
+		if !ok || message.ConversationID != messageNames[i].ConversationID {
+			continue
+		}
+
+		messages[name] = &v1.Message{
+			Name:       formatMessageName(message.ConversationID, message.ID),
+			Content:    message.Content,
+			CreateTime: timestamppb.New(message.CreateTime),
+			UpdateTime: timestamppb.New(message.UpdateTime),
+		}
+		if userID := message.UserID; userID != nil {
+			value := formatUserName(*userID)
+			messages[name].User = &value
+		}
+	}
+
+	return &v1.LookupMessagesResponse{
 		Messages: messages,
 	}, nil
 }

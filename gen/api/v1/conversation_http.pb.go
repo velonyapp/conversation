@@ -37,6 +37,9 @@ const OperationConversationServiceLeaveConversation = "/velony.conversation.api.
 const OperationConversationServiceListConversationUsers = "/velony.conversation.api.v1.ConversationService/ListConversationUsers"
 const OperationConversationServiceListConversations = "/velony.conversation.api.v1.ConversationService/ListConversations"
 const OperationConversationServiceListMessages = "/velony.conversation.api.v1.ConversationService/ListMessages"
+const OperationConversationServiceLookupConversationUsers = "/velony.conversation.api.v1.ConversationService/LookupConversationUsers"
+const OperationConversationServiceLookupConversations = "/velony.conversation.api.v1.ConversationService/LookupConversations"
+const OperationConversationServiceLookupMessages = "/velony.conversation.api.v1.ConversationService/LookupMessages"
 const OperationConversationServicePromoteConversationUser = "/velony.conversation.api.v1.ConversationService/PromoteConversationUser"
 const OperationConversationServiceUpdateConversation = "/velony.conversation.api.v1.ConversationService/UpdateConversation"
 const OperationConversationServiceUpdateMessage = "/velony.conversation.api.v1.ConversationService/UpdateMessage"
@@ -85,6 +88,18 @@ type ConversationServiceHTTPServer interface {
 	ListConversations(context.Context, *ListConversationsRequest) (*ListConversationsResponse, error)
 	// ListMessages Lists messages in a conversation.
 	ListMessages(context.Context, *ListMessagesRequest) (*ListMessagesResponse, error)
+	// LookupConversationUsers Looks up multiple conversation users by their resource names.
+	// Returns only conversation users that exist and are accessible to the current user.
+	// Names may use `me` as the conversation user ID for the authenticated user.
+	LookupConversationUsers(context.Context, *LookupConversationUsersRequest) (*LookupConversationUsersResponse, error)
+	// LookupConversations Looks up multiple conversations by their resource names.
+	// Returns only conversations that exist and are accessible to the current user.
+	LookupConversations(context.Context, *LookupConversationsRequest) (*LookupConversationsResponse, error)
+	// LookupMessages Looks up multiple messages by their resource names.
+	// Returns only messages that exist and are accessible to the current user.
+	// Use `conversations/-` to look up messages across conversations.
+	// Names may use `latest` as the message ID within each conversation.
+	LookupMessages(context.Context, *LookupMessagesRequest) (*LookupMessagesResponse, error)
 	// PromoteConversationUser Promotes a conversation user to admin.
 	PromoteConversationUser(context.Context, *PromoteConversationUserRequest) (*ConversationUser, error)
 	// UpdateConversation Updates a conversation.
@@ -98,6 +113,7 @@ func RegisterConversationServiceHTTPServer(s *http.Server, srv ConversationServi
 	r.Handle("GET", "/v1/{name:conversations/[^/]+}", _ConversationService_GetConversation0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/conversations", _ConversationService_ListConversations0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/conversations:batchGet", _ConversationService_BatchGetConversations0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/conversations:lookup", _ConversationService_LookupConversations0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/conversations", _ConversationService_CreateConversation0_HTTP_Handler(srv))
 	r.Handle("PATCH", "/v1/{conversation.name:conversations/[^/]+}", _ConversationService_UpdateConversation0_HTTP_Handler(srv))
 	r.Handle("DELETE", "/v1/{name:conversations/[^/]+}", _ConversationService_DeleteConversation0_HTTP_Handler(srv))
@@ -106,6 +122,7 @@ func RegisterConversationServiceHTTPServer(s *http.Server, srv ConversationServi
 	r.Handle("GET", "/v1/{name:conversations/[^/]+/users/[^/]+}", _ConversationService_GetConversationUser0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/{parent:conversations/[^/]+}/users", _ConversationService_ListConversationUsers0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/{parent:conversations/[^/]+}/users:batchGet", _ConversationService_BatchGetConversationUsers0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/{parent:conversations/[^/]+}/users:lookup", _ConversationService_LookupConversationUsers0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{parent:conversations/[^/]+}/users", _ConversationService_CreateConversationUser0_HTTP_Handler(srv))
 	r.Handle("DELETE", "/v1/{name:conversations/[^/]+/users/[^/]+}", _ConversationService_DeleteConversationUser0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{name:conversations/[^/]+/users/[^/]+}:elect", _ConversationService_ElectConversationUser0_HTTP_Handler(srv))
@@ -114,6 +131,7 @@ func RegisterConversationServiceHTTPServer(s *http.Server, srv ConversationServi
 	r.Handle("GET", "/v1/{name:conversations/[^/]+/messages/[^/]+}", _ConversationService_GetMessage0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/{parent:conversations/[^/]+}/messages", _ConversationService_ListMessages0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/{parent:conversations/[^/]+}/messages:batchGet", _ConversationService_BatchGetMessages0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/{parent:conversations/[^/]+}/messages:lookup", _ConversationService_LookupMessages0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{parent:conversations/[^/]+}/messages", _ConversationService_CreateMessage0_HTTP_Handler(srv))
 	r.Handle("PATCH", "/v1/{message.name:conversations/[^/]+/messages/[^/]+}", _ConversationService_UpdateMessage0_HTTP_Handler(srv))
 	r.Handle("DELETE", "/v1/{name:conversations/[^/]+/messages/[^/]+}", _ConversationService_DeleteMessage0_HTTP_Handler(srv))
@@ -175,6 +193,25 @@ func _ConversationService_BatchGetConversations0_HTTP_Handler(srv ConversationSe
 			return err
 		}
 		reply := out.(*BatchGetConversationsResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _ConversationService_LookupConversations0_HTTP_Handler(srv ConversationServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in LookupConversationsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationConversationServiceLookupConversations)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.LookupConversations(ctx, req.(*LookupConversationsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*LookupConversationsResponse)
 		return ctx.Result(200, reply)
 	}
 }
@@ -358,6 +395,28 @@ func _ConversationService_BatchGetConversationUsers0_HTTP_Handler(srv Conversati
 	}
 }
 
+func _ConversationService_LookupConversationUsers0_HTTP_Handler(srv ConversationServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in LookupConversationUsersRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationConversationServiceLookupConversationUsers)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.LookupConversationUsers(ctx, req.(*LookupConversationUsersRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*LookupConversationUsersResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _ConversationService_CreateConversationUser0_HTTP_Handler(srv ConversationServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in CreateConversationUserRequest
@@ -537,6 +596,28 @@ func _ConversationService_BatchGetMessages0_HTTP_Handler(srv ConversationService
 	}
 }
 
+func _ConversationService_LookupMessages0_HTTP_Handler(srv ConversationServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in LookupMessagesRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationConversationServiceLookupMessages)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.LookupMessages(ctx, req.(*LookupMessagesRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*LookupMessagesResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _ConversationService_CreateMessage0_HTTP_Handler(srv ConversationServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in CreateMessageRequest
@@ -653,6 +734,18 @@ type ConversationServiceHTTPClient interface {
 	ListConversations(ctx context.Context, req *ListConversationsRequest, opts ...http.CallOption) (rsp *ListConversationsResponse, err error)
 	// ListMessages Lists messages in a conversation.
 	ListMessages(ctx context.Context, req *ListMessagesRequest, opts ...http.CallOption) (rsp *ListMessagesResponse, err error)
+	// LookupConversationUsers Looks up multiple conversation users by their resource names.
+	// Returns only conversation users that exist and are accessible to the current user.
+	// Names may use `me` as the conversation user ID for the authenticated user.
+	LookupConversationUsers(ctx context.Context, req *LookupConversationUsersRequest, opts ...http.CallOption) (rsp *LookupConversationUsersResponse, err error)
+	// LookupConversations Looks up multiple conversations by their resource names.
+	// Returns only conversations that exist and are accessible to the current user.
+	LookupConversations(ctx context.Context, req *LookupConversationsRequest, opts ...http.CallOption) (rsp *LookupConversationsResponse, err error)
+	// LookupMessages Looks up multiple messages by their resource names.
+	// Returns only messages that exist and are accessible to the current user.
+	// Use `conversations/-` to look up messages across conversations.
+	// Names may use `latest` as the message ID within each conversation.
+	LookupMessages(ctx context.Context, req *LookupMessagesRequest, opts ...http.CallOption) (rsp *LookupMessagesResponse, err error)
 	// PromoteConversationUser Promotes a conversation user to admin.
 	PromoteConversationUser(ctx context.Context, req *PromoteConversationUserRequest, opts ...http.CallOption) (rsp *ConversationUser, err error)
 	// UpdateConversation Updates a conversation.
@@ -995,6 +1088,63 @@ func (c *ConversationServiceHTTPClientImpl) ListMessages(ctx context.Context, in
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.Operation(OperationConversationServiceListMessages),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// LookupConversationUsers Looks up multiple conversation users by their resource names.
+// Returns only conversation users that exist and are accessible to the current user.
+// Names may use `me` as the conversation user ID for the authenticated user.
+func (c *ConversationServiceHTTPClientImpl) LookupConversationUsers(ctx context.Context, in *LookupConversationUsersRequest, opts ...http.CallOption) (*LookupConversationUsersResponse, error) {
+	var out LookupConversationUsersResponse
+	pattern := "/v1/{parent=conversations/*}/users:lookup"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationConversationServiceLookupConversationUsers),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// LookupConversations Looks up multiple conversations by their resource names.
+// Returns only conversations that exist and are accessible to the current user.
+func (c *ConversationServiceHTTPClientImpl) LookupConversations(ctx context.Context, in *LookupConversationsRequest, opts ...http.CallOption) (*LookupConversationsResponse, error) {
+	var out LookupConversationsResponse
+	pattern := "/v1/conversations:lookup"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationConversationServiceLookupConversations),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// LookupMessages Looks up multiple messages by their resource names.
+// Returns only messages that exist and are accessible to the current user.
+// Use `conversations/-` to look up messages across conversations.
+// Names may use `latest` as the message ID within each conversation.
+func (c *ConversationServiceHTTPClientImpl) LookupMessages(ctx context.Context, in *LookupMessagesRequest, opts ...http.CallOption) (*LookupMessagesResponse, error) {
+	var out LookupMessagesResponse
+	pattern := "/v1/{parent=conversations/*}/messages:lookup"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationConversationServiceLookupMessages),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)

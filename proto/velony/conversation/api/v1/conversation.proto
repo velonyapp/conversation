@@ -38,6 +38,14 @@ service ConversationService {
     };
   }
 
+  // Looks up multiple conversations by their resource names.
+  // Returns only conversations that exist and are accessible to the current user.
+  rpc LookupConversations(LookupConversationsRequest) returns (LookupConversationsResponse) {
+    option (google.api.http) = {
+      get: "/v1/conversations:lookup"
+    };
+  }
+
   // Creates a conversation.
   rpc CreateConversation(CreateConversationRequest) returns (Conversation) {
     option (google.api.http) = {
@@ -104,6 +112,15 @@ service ConversationService {
   rpc BatchGetConversationUsers(BatchGetConversationUsersRequest) returns (BatchGetConversationUsersResponse) {
     option (google.api.http) = {
       get: "/v1/{parent=conversations/*}/users:batchGet"
+    };
+  }
+
+  // Looks up multiple conversation users by their resource names.
+  // Returns only conversation users that exist and are accessible to the current user.
+  // Names may use `me` as the conversation user ID for the authenticated user.
+  rpc LookupConversationUsers(LookupConversationUsersRequest) returns (LookupConversationUsersResponse) {
+    option (google.api.http) = {
+      get: "/v1/{parent=conversations/*}/users:lookup"
     };
   }
 
@@ -174,6 +191,16 @@ service ConversationService {
   rpc BatchGetMessages(BatchGetMessagesRequest) returns (BatchGetMessagesResponse) {
     option (google.api.http) = {
       get: "/v1/{parent=conversations/*}/messages:batchGet"
+    };
+  }
+
+  // Looks up multiple messages by their resource names.
+  // Returns only messages that exist and are accessible to the current user.
+  // Use `conversations/-` to look up messages across conversations.
+  // Names may use `latest` as the message ID within each conversation.
+  rpc LookupMessages(LookupMessagesRequest) returns (LookupMessagesResponse) {
+    option (google.api.http) = {
+      get: "/v1/{parent=conversations/*}/messages:lookup"
     };
   }
 
@@ -386,6 +413,25 @@ message BatchGetConversationsResponse {
   repeated Conversation conversations = 1;
 }
 
+message LookupConversationsRequest {
+  // The conversations to look up.
+  // A maximum of `100` conversations can be looked up in a request.
+  //
+  // Format: `conversations/{conversation}`
+  repeated string names = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+    type: "api.velony.app/Conversation"
+    }
+  ];
+}
+
+message LookupConversationsResponse {
+  // The conversations found, keyed by the requested resource names.
+  // Conversations that do not exist or are inaccessible are omitted.
+  map<string, Conversation> conversations = 1;
+}
+
 message CreateConversationRequest {
   // The conversation to create.
   Conversation conversation = 1 [
@@ -520,6 +566,38 @@ message BatchGetConversationUsersRequest {
 message BatchGetConversationUsersResponse {
   // The requested conversation users.
   repeated ConversationUser conversation_users = 1;
+}
+
+message LookupConversationUsersRequest {
+  // The conversation containing the users to look up.
+  // All `names` must belong to this conversation.
+  //
+  // Format: `conversations/{conversation}`
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+    type: "api.velony.app/Conversation"
+    }
+  ];
+
+  // The conversation users to look up.
+  // Use `me` as the conversation user ID for the authenticated user.
+  // A maximum of `100` conversation users can be looked up in a request.
+  //
+  // Format: `conversations/{conversation}/users/{conversation_user}`
+  repeated string names = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+    type: "api.velony.app/ConversationUser"
+    }
+  ];
+}
+
+message LookupConversationUsersResponse {
+  // The conversation users found, keyed by the requested resource names, including aliases.
+  // Conversation user values use their canonical resource names.
+  // Conversation users that do not exist or are inaccessible are omitted.
+  map<string, ConversationUser> conversation_users = 1;
 }
 
 message CreateConversationUserRequest {
@@ -663,6 +741,39 @@ message BatchGetMessagesRequest {
 message BatchGetMessagesResponse {
   // The requested messages.
   repeated Message messages = 1;
+}
+
+message LookupMessagesRequest {
+  // The conversation containing the messages to look up.
+  // Use `conversations/-` to look up messages across conversations.
+  // Otherwise, all `names` must belong to this conversation.
+  //
+  // Format: `conversations/{conversation}`
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+    type: "api.velony.app/Conversation"
+    }
+  ];
+
+  // The messages to look up.
+  // Use `latest` as the message ID for the greatest `(create_time, id)` in each conversation.
+  // A maximum of `100` messages can be looked up in a request.
+  //
+  // Format: `conversations/{conversation}/messages/{message}`
+  repeated string names = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+    type: "api.velony.app/Message"
+    }
+  ];
+}
+
+message LookupMessagesResponse {
+  // The messages found, keyed by the requested resource names, including aliases.
+  // Message values use their canonical resource names.
+  // Messages that do not exist or are inaccessible are omitted.
+  map<string, Message> messages = 1;
 }
 
 message CreateMessageRequest {

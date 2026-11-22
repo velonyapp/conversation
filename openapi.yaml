@@ -292,6 +292,33 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/velony.conversation.api.v1.BatchGetMessagesResponse'
+    /v1/conversations/{conversation}/messages:lookup:
+        get:
+            tags:
+                - ConversationService
+            description: "Looks up multiple messages by their resource names.\r\n Returns only messages that exist and are accessible to the current user.\r\n Use `conversations/-` to look up messages across conversations.\r\n Names may use `latest` as the message ID within each conversation."
+            operationId: ConversationService_LookupMessages
+            parameters:
+                - name: conversation
+                  in: path
+                  description: The conversation id.
+                  required: true
+                  schema:
+                    type: string
+                - name: names
+                  in: query
+                  description: "The messages to look up.\r\n Use `latest` as the message ID for the greatest `(create_time, id)` in each conversation.\r\n A maximum of `100` messages can be looked up in a request.\r\n\r\n Format: `conversations/{conversation}/messages/{message}`"
+                  schema:
+                    type: array
+                    items:
+                        type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.conversation.api.v1.LookupMessagesResponse'
     /v1/conversations/{conversation}/users:
         get:
             tags:
@@ -519,6 +546,33 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/velony.conversation.api.v1.BatchGetConversationUsersResponse'
+    /v1/conversations/{conversation}/users:lookup:
+        get:
+            tags:
+                - ConversationService
+            description: "Looks up multiple conversation users by their resource names.\r\n Returns only conversation users that exist and are accessible to the current user.\r\n Names may use `me` as the conversation user ID for the authenticated user."
+            operationId: ConversationService_LookupConversationUsers
+            parameters:
+                - name: conversation
+                  in: path
+                  description: The conversation id.
+                  required: true
+                  schema:
+                    type: string
+                - name: names
+                  in: query
+                  description: "The conversation users to look up.\r\n Use `me` as the conversation user ID for the authenticated user.\r\n A maximum of `100` conversation users can be looked up in a request.\r\n\r\n Format: `conversations/{conversation}/users/{conversation_user}`"
+                  schema:
+                    type: array
+                    items:
+                        type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.conversation.api.v1.LookupConversationUsersResponse'
     /v1/conversations/{conversation}:join:
         post:
             tags:
@@ -592,6 +646,27 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/velony.conversation.api.v1.BatchGetConversationsResponse'
+    /v1/conversations:lookup:
+        get:
+            tags:
+                - ConversationService
+            description: "Looks up multiple conversations by their resource names.\r\n Returns only conversations that exist and are accessible to the current user."
+            operationId: ConversationService_LookupConversations
+            parameters:
+                - name: names
+                  in: query
+                  description: "The conversations to look up.\r\n A maximum of `100` conversations can be looked up in a request.\r\n\r\n Format: `conversations/{conversation}`"
+                  schema:
+                    type: array
+                    items:
+                        type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.conversation.api.v1.LookupConversationsResponse'
 components:
     schemas:
         velony.conversation.api.v1.BatchGetConversationUsersResponse:
@@ -736,6 +811,30 @@ components:
                 nextPageToken:
                     type: string
                     description: The token for the next page, if any.
+        velony.conversation.api.v1.LookupConversationUsersResponse:
+            type: object
+            properties:
+                conversationUsers:
+                    type: object
+                    additionalProperties:
+                        $ref: '#/components/schemas/velony.conversation.api.v1.ConversationUser'
+                    description: "The conversation users found, keyed by the requested resource names, including aliases.\r\n Conversation user values use their canonical resource names.\r\n Conversation users that do not exist or are inaccessible are omitted."
+        velony.conversation.api.v1.LookupConversationsResponse:
+            type: object
+            properties:
+                conversations:
+                    type: object
+                    additionalProperties:
+                        $ref: '#/components/schemas/velony.conversation.api.v1.Conversation'
+                    description: "The conversations found, keyed by the requested resource names.\r\n Conversations that do not exist or are inaccessible are omitted."
+        velony.conversation.api.v1.LookupMessagesResponse:
+            type: object
+            properties:
+                messages:
+                    type: object
+                    additionalProperties:
+                        $ref: '#/components/schemas/velony.conversation.api.v1.Message'
+                    description: "The messages found, keyed by the requested resource names, including aliases.\r\n Message values use their canonical resource names.\r\n Messages that do not exist or are inaccessible are omitted."
         velony.conversation.api.v1.Message:
             required:
                 - content

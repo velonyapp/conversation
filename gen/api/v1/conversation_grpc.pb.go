@@ -23,6 +23,7 @@ const (
 	ConversationService_GetConversation_FullMethodName           = "/velony.conversation.api.v1.ConversationService/GetConversation"
 	ConversationService_ListConversations_FullMethodName         = "/velony.conversation.api.v1.ConversationService/ListConversations"
 	ConversationService_BatchGetConversations_FullMethodName     = "/velony.conversation.api.v1.ConversationService/BatchGetConversations"
+	ConversationService_LookupConversations_FullMethodName       = "/velony.conversation.api.v1.ConversationService/LookupConversations"
 	ConversationService_CreateConversation_FullMethodName        = "/velony.conversation.api.v1.ConversationService/CreateConversation"
 	ConversationService_UpdateConversation_FullMethodName        = "/velony.conversation.api.v1.ConversationService/UpdateConversation"
 	ConversationService_DeleteConversation_FullMethodName        = "/velony.conversation.api.v1.ConversationService/DeleteConversation"
@@ -31,6 +32,7 @@ const (
 	ConversationService_GetConversationUser_FullMethodName       = "/velony.conversation.api.v1.ConversationService/GetConversationUser"
 	ConversationService_ListConversationUsers_FullMethodName     = "/velony.conversation.api.v1.ConversationService/ListConversationUsers"
 	ConversationService_BatchGetConversationUsers_FullMethodName = "/velony.conversation.api.v1.ConversationService/BatchGetConversationUsers"
+	ConversationService_LookupConversationUsers_FullMethodName   = "/velony.conversation.api.v1.ConversationService/LookupConversationUsers"
 	ConversationService_CreateConversationUser_FullMethodName    = "/velony.conversation.api.v1.ConversationService/CreateConversationUser"
 	ConversationService_DeleteConversationUser_FullMethodName    = "/velony.conversation.api.v1.ConversationService/DeleteConversationUser"
 	ConversationService_ElectConversationUser_FullMethodName     = "/velony.conversation.api.v1.ConversationService/ElectConversationUser"
@@ -39,6 +41,7 @@ const (
 	ConversationService_GetMessage_FullMethodName                = "/velony.conversation.api.v1.ConversationService/GetMessage"
 	ConversationService_ListMessages_FullMethodName              = "/velony.conversation.api.v1.ConversationService/ListMessages"
 	ConversationService_BatchGetMessages_FullMethodName          = "/velony.conversation.api.v1.ConversationService/BatchGetMessages"
+	ConversationService_LookupMessages_FullMethodName            = "/velony.conversation.api.v1.ConversationService/LookupMessages"
 	ConversationService_CreateMessage_FullMethodName             = "/velony.conversation.api.v1.ConversationService/CreateMessage"
 	ConversationService_UpdateMessage_FullMethodName             = "/velony.conversation.api.v1.ConversationService/UpdateMessage"
 	ConversationService_DeleteMessage_FullMethodName             = "/velony.conversation.api.v1.ConversationService/DeleteMessage"
@@ -56,6 +59,9 @@ type ConversationServiceClient interface {
 	ListConversations(ctx context.Context, in *ListConversationsRequest, opts ...grpc.CallOption) (*ListConversationsResponse, error)
 	// Retrieves multiple conversations by their resource names.
 	BatchGetConversations(ctx context.Context, in *BatchGetConversationsRequest, opts ...grpc.CallOption) (*BatchGetConversationsResponse, error)
+	// Looks up multiple conversations by their resource names.
+	// Returns only conversations that exist and are accessible to the current user.
+	LookupConversations(ctx context.Context, in *LookupConversationsRequest, opts ...grpc.CallOption) (*LookupConversationsResponse, error)
 	// Creates a conversation.
 	CreateConversation(ctx context.Context, in *CreateConversationRequest, opts ...grpc.CallOption) (*Conversation, error)
 	// Updates a conversation.
@@ -74,6 +80,10 @@ type ConversationServiceClient interface {
 	// Retrieves multiple conversation users by their resource names.
 	// Names may use `me` as the conversation user ID for the authenticated user.
 	BatchGetConversationUsers(ctx context.Context, in *BatchGetConversationUsersRequest, opts ...grpc.CallOption) (*BatchGetConversationUsersResponse, error)
+	// Looks up multiple conversation users by their resource names.
+	// Returns only conversation users that exist and are accessible to the current user.
+	// Names may use `me` as the conversation user ID for the authenticated user.
+	LookupConversationUsers(ctx context.Context, in *LookupConversationUsersRequest, opts ...grpc.CallOption) (*LookupConversationUsersResponse, error)
 	// Adds a user to a conversation.
 	CreateConversationUser(ctx context.Context, in *CreateConversationUserRequest, opts ...grpc.CallOption) (*ConversationUser, error)
 	// Removes a user from a conversation.
@@ -93,6 +103,11 @@ type ConversationServiceClient interface {
 	// Use `conversations/-` to retrieve messages across conversations.
 	// Names may use `latest` as the message ID within each conversation.
 	BatchGetMessages(ctx context.Context, in *BatchGetMessagesRequest, opts ...grpc.CallOption) (*BatchGetMessagesResponse, error)
+	// Looks up multiple messages by their resource names.
+	// Returns only messages that exist and are accessible to the current user.
+	// Use `conversations/-` to look up messages across conversations.
+	// Names may use `latest` as the message ID within each conversation.
+	LookupMessages(ctx context.Context, in *LookupMessagesRequest, opts ...grpc.CallOption) (*LookupMessagesResponse, error)
 	// Creates a message in a conversation.
 	CreateMessage(ctx context.Context, in *CreateMessageRequest, opts ...grpc.CallOption) (*Message, error)
 	// Updates a message.
@@ -133,6 +148,16 @@ func (c *conversationServiceClient) BatchGetConversations(ctx context.Context, i
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(BatchGetConversationsResponse)
 	err := c.cc.Invoke(ctx, ConversationService_BatchGetConversations_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *conversationServiceClient) LookupConversations(ctx context.Context, in *LookupConversationsRequest, opts ...grpc.CallOption) (*LookupConversationsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(LookupConversationsResponse)
+	err := c.cc.Invoke(ctx, ConversationService_LookupConversations_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -219,6 +244,16 @@ func (c *conversationServiceClient) BatchGetConversationUsers(ctx context.Contex
 	return out, nil
 }
 
+func (c *conversationServiceClient) LookupConversationUsers(ctx context.Context, in *LookupConversationUsersRequest, opts ...grpc.CallOption) (*LookupConversationUsersResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(LookupConversationUsersResponse)
+	err := c.cc.Invoke(ctx, ConversationService_LookupConversationUsers_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *conversationServiceClient) CreateConversationUser(ctx context.Context, in *CreateConversationUserRequest, opts ...grpc.CallOption) (*ConversationUser, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ConversationUser)
@@ -299,6 +334,16 @@ func (c *conversationServiceClient) BatchGetMessages(ctx context.Context, in *Ba
 	return out, nil
 }
 
+func (c *conversationServiceClient) LookupMessages(ctx context.Context, in *LookupMessagesRequest, opts ...grpc.CallOption) (*LookupMessagesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(LookupMessagesResponse)
+	err := c.cc.Invoke(ctx, ConversationService_LookupMessages_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *conversationServiceClient) CreateMessage(ctx context.Context, in *CreateMessageRequest, opts ...grpc.CallOption) (*Message, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Message)
@@ -341,6 +386,9 @@ type ConversationServiceServer interface {
 	ListConversations(context.Context, *ListConversationsRequest) (*ListConversationsResponse, error)
 	// Retrieves multiple conversations by their resource names.
 	BatchGetConversations(context.Context, *BatchGetConversationsRequest) (*BatchGetConversationsResponse, error)
+	// Looks up multiple conversations by their resource names.
+	// Returns only conversations that exist and are accessible to the current user.
+	LookupConversations(context.Context, *LookupConversationsRequest) (*LookupConversationsResponse, error)
 	// Creates a conversation.
 	CreateConversation(context.Context, *CreateConversationRequest) (*Conversation, error)
 	// Updates a conversation.
@@ -359,6 +407,10 @@ type ConversationServiceServer interface {
 	// Retrieves multiple conversation users by their resource names.
 	// Names may use `me` as the conversation user ID for the authenticated user.
 	BatchGetConversationUsers(context.Context, *BatchGetConversationUsersRequest) (*BatchGetConversationUsersResponse, error)
+	// Looks up multiple conversation users by their resource names.
+	// Returns only conversation users that exist and are accessible to the current user.
+	// Names may use `me` as the conversation user ID for the authenticated user.
+	LookupConversationUsers(context.Context, *LookupConversationUsersRequest) (*LookupConversationUsersResponse, error)
 	// Adds a user to a conversation.
 	CreateConversationUser(context.Context, *CreateConversationUserRequest) (*ConversationUser, error)
 	// Removes a user from a conversation.
@@ -378,6 +430,11 @@ type ConversationServiceServer interface {
 	// Use `conversations/-` to retrieve messages across conversations.
 	// Names may use `latest` as the message ID within each conversation.
 	BatchGetMessages(context.Context, *BatchGetMessagesRequest) (*BatchGetMessagesResponse, error)
+	// Looks up multiple messages by their resource names.
+	// Returns only messages that exist and are accessible to the current user.
+	// Use `conversations/-` to look up messages across conversations.
+	// Names may use `latest` as the message ID within each conversation.
+	LookupMessages(context.Context, *LookupMessagesRequest) (*LookupMessagesResponse, error)
 	// Creates a message in a conversation.
 	CreateMessage(context.Context, *CreateMessageRequest) (*Message, error)
 	// Updates a message.
@@ -403,6 +460,9 @@ func (UnimplementedConversationServiceServer) ListConversations(context.Context,
 func (UnimplementedConversationServiceServer) BatchGetConversations(context.Context, *BatchGetConversationsRequest) (*BatchGetConversationsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method BatchGetConversations not implemented")
 }
+func (UnimplementedConversationServiceServer) LookupConversations(context.Context, *LookupConversationsRequest) (*LookupConversationsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method LookupConversations not implemented")
+}
 func (UnimplementedConversationServiceServer) CreateConversation(context.Context, *CreateConversationRequest) (*Conversation, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateConversation not implemented")
 }
@@ -427,6 +487,9 @@ func (UnimplementedConversationServiceServer) ListConversationUsers(context.Cont
 func (UnimplementedConversationServiceServer) BatchGetConversationUsers(context.Context, *BatchGetConversationUsersRequest) (*BatchGetConversationUsersResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method BatchGetConversationUsers not implemented")
 }
+func (UnimplementedConversationServiceServer) LookupConversationUsers(context.Context, *LookupConversationUsersRequest) (*LookupConversationUsersResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method LookupConversationUsers not implemented")
+}
 func (UnimplementedConversationServiceServer) CreateConversationUser(context.Context, *CreateConversationUserRequest) (*ConversationUser, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateConversationUser not implemented")
 }
@@ -450,6 +513,9 @@ func (UnimplementedConversationServiceServer) ListMessages(context.Context, *Lis
 }
 func (UnimplementedConversationServiceServer) BatchGetMessages(context.Context, *BatchGetMessagesRequest) (*BatchGetMessagesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method BatchGetMessages not implemented")
+}
+func (UnimplementedConversationServiceServer) LookupMessages(context.Context, *LookupMessagesRequest) (*LookupMessagesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method LookupMessages not implemented")
 }
 func (UnimplementedConversationServiceServer) CreateMessage(context.Context, *CreateMessageRequest) (*Message, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateMessage not implemented")
@@ -531,6 +597,24 @@ func _ConversationService_BatchGetConversations_Handler(srv interface{}, ctx con
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ConversationServiceServer).BatchGetConversations(ctx, req.(*BatchGetConversationsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ConversationService_LookupConversations_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(LookupConversationsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationServiceServer).LookupConversations(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationService_LookupConversations_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationServiceServer).LookupConversations(ctx, req.(*LookupConversationsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -679,6 +763,24 @@ func _ConversationService_BatchGetConversationUsers_Handler(srv interface{}, ctx
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ConversationService_LookupConversationUsers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(LookupConversationUsersRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationServiceServer).LookupConversationUsers(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationService_LookupConversationUsers_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationServiceServer).LookupConversationUsers(ctx, req.(*LookupConversationUsersRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ConversationService_CreateConversationUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CreateConversationUserRequest)
 	if err := dec(in); err != nil {
@@ -823,6 +925,24 @@ func _ConversationService_BatchGetMessages_Handler(srv interface{}, ctx context.
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ConversationService_LookupMessages_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(LookupMessagesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationServiceServer).LookupMessages(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationService_LookupMessages_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationServiceServer).LookupMessages(ctx, req.(*LookupMessagesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ConversationService_CreateMessage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CreateMessageRequest)
 	if err := dec(in); err != nil {
@@ -897,6 +1017,10 @@ var ConversationService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ConversationService_BatchGetConversations_Handler,
 		},
 		{
+			MethodName: "LookupConversations",
+			Handler:    _ConversationService_LookupConversations_Handler,
+		},
+		{
 			MethodName: "CreateConversation",
 			Handler:    _ConversationService_CreateConversation_Handler,
 		},
@@ -929,6 +1053,10 @@ var ConversationService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ConversationService_BatchGetConversationUsers_Handler,
 		},
 		{
+			MethodName: "LookupConversationUsers",
+			Handler:    _ConversationService_LookupConversationUsers_Handler,
+		},
+		{
 			MethodName: "CreateConversationUser",
 			Handler:    _ConversationService_CreateConversationUser_Handler,
 		},
@@ -959,6 +1087,10 @@ var ConversationService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "BatchGetMessages",
 			Handler:    _ConversationService_BatchGetMessages_Handler,
+		},
+		{
+			MethodName: "LookupMessages",
+			Handler:    _ConversationService_LookupMessages_Handler,
 		},
 		{
 			MethodName: "CreateMessage",

@@ -11,24 +11,30 @@ func NewBus(
 	getConversationHandler GetConversationHandler,
 	listConversationsHandler ListConversationsHandler,
 	batchGetConversationsHandler BatchGetConversationsHandler,
+	lookupConversationsHandler LookupConversationsHandler,
 	getConversationUserHandler GetConversationUserHandler,
 	listConversationUsersHandler ListConversationUsersHandler,
 	batchGetConversationUsersHandler BatchGetConversationUsersHandler,
+	lookupConversationUsersHandler LookupConversationUsersHandler,
 	getMessageHandler GetMessageHandler,
 	listMessagesHandler ListMessagesHandler,
 	batchGetMessagesHandler BatchGetMessagesHandler,
+	lookupMessagesHandler LookupMessagesHandler,
 ) *Bus {
 	bus := &Bus{}
 
 	Register(bus, getConversationHandler)
 	Register(bus, listConversationsHandler)
 	Register(bus, batchGetConversationsHandler)
+	Register(bus, lookupConversationsHandler)
 	Register(bus, getConversationUserHandler)
 	Register(bus, listConversationUsersHandler)
 	Register(bus, batchGetConversationUsersHandler)
+	Register(bus, lookupConversationUsersHandler)
 	Register(bus, getMessageHandler)
 	Register(bus, listMessagesHandler)
 	Register(bus, batchGetMessagesHandler)
+	Register(bus, lookupMessagesHandler)
 
 	return bus
 }
