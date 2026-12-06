@@ -40,6 +40,13 @@ message Transport {
     google.protobuf.Duration timeout = 2 [
       (buf.validate.field).duration.gt = {}
     ];
+
+    repeated string allowed_origins = 3 [
+      (buf.validate.field).repeated = {
+      unique: true
+      items: { string: { min_len: 1 } }
+      }
+    ];
   }
 
   message GRPC {

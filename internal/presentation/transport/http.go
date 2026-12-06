@@ -22,10 +22,19 @@ func NewHTTPServer(
 ) *http.Server {
 	opts := []http.ServerOption{
 		http.Address(c.Http.Address),
-		http.Filter(cors.New(cors.Options{
-			AllowedOrigins: []string{
-				"https://api-docs.velony.app",
-			},
+		http.Middleware(
+			recovery.Recovery(),
+			tracing.Middleware(),
+			metrics.Middleware(),
+			errorMapper.Middleware(),
+			authentication.Middleware(),
+			validation.Middleware(),
+		),
+	}
+
+	if len(c.Http.AllowedOrigins) > 0 {
+		opts = append(opts, http.Filter(cors.New(cors.Options{
+			AllowedOrigins: c.Http.AllowedOrigins,
 			AllowedMethods: []string{
 				"GET",
 				"POST",
@@ -37,15 +46,7 @@ func NewHTTPServer(
 				"Content-Type",
 				"Authorization",
 			},
-		}).Handler),
-		http.Middleware(
-			recovery.Recovery(),
-			tracing.Middleware(),
-			metrics.Middleware(),
-			errorMapper.Middleware(),
-			authentication.Middleware(),
-			validation.Middleware(),
-		),
+		}).Handler))
 	}
 
 	if c.Http.Timeout != nil {
