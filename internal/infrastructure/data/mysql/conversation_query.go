@@ -154,64 +154,100 @@ type conversationCursor struct {
 }
 
 func (q *conversationQuery) List(ctx context.Context, scope query.ConversationScope, pageSize int32, pageToken string) ([]common.ConversationResult, string, error) {
-	var cursor conversationCursor
-	if pageToken != "" {
-		data, err := base64.RawURLEncoding.DecodeString(pageToken)
-		if err != nil {
+	var (
+		rows *sql.Rows
+		err  error
+	)
+	if pageToken == "" {
+		const query = `
+			SELECT
+				c.id,
+				c.title,
+				c.description,
+				c.create_time,
+				c.update_time,
+				COALESCE(m.create_time, c.create_time) AS sort_time
+			FROM conversations c
+			INNER JOIN conversation_users cu
+				ON c.id = cu.conversation_id
+			LEFT JOIN messages m
+				ON m.id = (
+					SELECT id
+					FROM messages
+					WHERE conversation_id = c.id
+					ORDER BY
+						create_time DESC,
+						id DESC
+					LIMIT 1
+				)
+			WHERE cu.user_id = ?
+			ORDER BY
+				COALESCE(m.create_time, c.create_time) DESC,
+				c.id DESC
+			LIMIT ?
+		`
+
+		rows, err = executor(ctx, q.db).QueryContext(ctx, query,
+			scope.UserID.String(),
+			int64(pageSize)+1,
+		)
+	} else {
+		data, decodeErr := base64.RawURLEncoding.DecodeString(pageToken)
+		if decodeErr != nil {
 			q.log.ErrorContext(ctx,
 				"failed to decode conversation page token",
 				slog.String("user_id", scope.UserID.String()),
-				slog.Any("error", err),
+				slog.Any("error", decodeErr),
 			)
-			return nil, "", err
+			return nil, "", decodeErr
 		}
 
-		if err := json.Unmarshal(data, &cursor); err != nil {
+		var cursor conversationCursor
+		if unmarshalErr := json.Unmarshal(data, &cursor); unmarshalErr != nil {
 			q.log.ErrorContext(ctx,
 				"failed to unmarshal conversation page token",
 				slog.String("user_id", scope.UserID.String()),
-				slog.Any("error", err),
+				slog.Any("error", unmarshalErr),
 			)
-			return nil, "", err
+			return nil, "", unmarshalErr
 		}
+
+		const query = `
+			SELECT
+				c.id,
+				c.title,
+				c.description,
+				c.create_time,
+				c.update_time,
+				COALESCE(m.create_time, c.create_time) AS sort_time
+			FROM conversations c
+			INNER JOIN conversation_users cu
+				ON c.id = cu.conversation_id
+			LEFT JOIN messages m
+				ON m.id = (
+					SELECT id
+					FROM messages
+					WHERE conversation_id = c.id
+					ORDER BY
+						create_time DESC,
+						id DESC
+					LIMIT 1
+				)
+			WHERE cu.user_id = ?
+				AND (COALESCE(m.create_time, c.create_time), c.id) < (?, ?)
+			ORDER BY
+				COALESCE(m.create_time, c.create_time) DESC,
+				c.id DESC
+			LIMIT ?
+		`
+
+		rows, err = executor(ctx, q.db).QueryContext(ctx, query,
+			scope.UserID.String(),
+			cursor.Time,
+			cursor.ID,
+			int64(pageSize)+1,
+		)
 	}
-
-	const query = `
-		SELECT
-			c.id,
-			c.title,
-			c.description,
-			c.create_time,
-			c.update_time,
-			COALESCE(m.create_time, c.create_time) AS sort_time
-		FROM conversations c
-		INNER JOIN conversation_users cu
-			ON c.id = cu.conversation_id
-		LEFT JOIN messages m
-			ON m.id = (
-				SELECT id
-				FROM messages
-				WHERE conversation_id = c.id
-				ORDER BY
-					create_time DESC,
-					id DESC
-				LIMIT 1
-			)
-		WHERE cu.user_id = ?
-			AND (? = '' OR (COALESCE(m.create_time, c.create_time), c.id) < (?, ?))
-		ORDER BY
-			COALESCE(m.create_time, c.create_time) DESC,
-			c.id DESC
-		LIMIT ?
-	`
-
-	rows, err := executor(ctx, q.db).QueryContext(ctx, query,
-		scope.UserID.String(),
-		pageToken,
-		cursor.Time,
-		cursor.ID,
-		int64(pageSize)+1,
-	)
 	if err != nil {
 		q.log.ErrorContext(ctx,
 			"failed to list conversations",

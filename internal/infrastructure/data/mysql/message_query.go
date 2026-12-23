@@ -342,58 +342,86 @@ type messageCursor struct {
 }
 
 func (q *messageQuery) List(ctx context.Context, scope query.MessageScope, pageSize int32, pageToken string) ([]common.MessageResult, string, error) {
-	var cursor messageCursor
-	if pageToken != "" {
-		data, err := base64.RawURLEncoding.DecodeString(pageToken)
-		if err != nil {
+	var (
+		rows *sql.Rows
+		err  error
+	)
+	if pageToken == "" {
+		const query = `
+			SELECT
+				m.id,
+				m.conversation_id,
+				m.user_id,
+				m.content,
+				m.create_time,
+				m.update_time
+			FROM messages m
+			INNER JOIN conversation_users cu
+				ON m.conversation_id = cu.conversation_id
+			WHERE cu.conversation_id = ?
+				AND cu.user_id = ?
+			ORDER BY
+				m.create_time DESC,
+				m.id DESC
+			LIMIT ?
+		`
+
+		rows, err = executor(ctx, q.db).QueryContext(ctx, query,
+			scope.ConversationID.String(),
+			scope.UserID.String(),
+			int64(pageSize)+1,
+		)
+	} else {
+		data, decodeErr := base64.RawURLEncoding.DecodeString(pageToken)
+		if decodeErr != nil {
 			q.log.ErrorContext(ctx,
 				"failed to decode message page token",
 				slog.String("conversation_id", scope.ConversationID.String()),
 				slog.String("user_id", scope.UserID.String()),
-				slog.Any("error", err),
+				slog.Any("error", decodeErr),
 			)
-			return nil, "", err
+			return nil, "", decodeErr
 		}
 
-		if err := json.Unmarshal(data, &cursor); err != nil {
+		var cursor messageCursor
+		if unmarshalErr := json.Unmarshal(data, &cursor); unmarshalErr != nil {
 			q.log.ErrorContext(ctx,
 				"failed to unmarshal message page token",
 				slog.String("conversation_id", scope.ConversationID.String()),
 				slog.String("user_id", scope.UserID.String()),
-				slog.Any("error", err),
+				slog.Any("error", unmarshalErr),
 			)
-			return nil, "", err
+			return nil, "", unmarshalErr
 		}
+
+		const query = `
+			SELECT
+				m.id,
+				m.conversation_id,
+				m.user_id,
+				m.content,
+				m.create_time,
+				m.update_time
+			FROM messages m
+			INNER JOIN conversation_users cu
+				ON m.conversation_id = cu.conversation_id
+			WHERE cu.conversation_id = ?
+				AND cu.user_id = ?
+				AND (m.create_time, m.id) < (?, ?)
+			ORDER BY
+				m.create_time DESC,
+				m.id DESC
+			LIMIT ?
+		`
+
+		rows, err = executor(ctx, q.db).QueryContext(ctx, query,
+			scope.ConversationID.String(),
+			scope.UserID.String(),
+			cursor.Time,
+			cursor.ID,
+			int64(pageSize)+1,
+		)
 	}
-
-	const query = `
-		SELECT
-			m.id,
-			m.conversation_id,
-			m.user_id,
-			m.content,
-			m.create_time,
-			m.update_time
-		FROM messages m
-		INNER JOIN conversation_users cu
-			ON m.conversation_id = cu.conversation_id
-		WHERE cu.conversation_id = ?
-			AND cu.user_id = ?
-			AND (? = '' OR (m.create_time, m.id) < (?, ?))
-		ORDER BY
-			m.create_time DESC,
-			m.id DESC
-		LIMIT ?
-	`
-
-	rows, err := executor(ctx, q.db).QueryContext(ctx, query,
-		scope.ConversationID.String(),
-		scope.UserID.String(),
-		pageToken,
-		cursor.Time,
-		cursor.ID,
-		int64(pageSize)+1,
-	)
 	if err != nil {
 		q.log.ErrorContext(ctx,
 			"failed to list messages",
