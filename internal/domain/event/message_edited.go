@@ -35,7 +35,7 @@ func NewMessageEdited(
 		version:        version,
 	}
 	if userID != nil {
-		value := *e.userID
+		value := *userID
 		e.userID = &value
 	}
 
