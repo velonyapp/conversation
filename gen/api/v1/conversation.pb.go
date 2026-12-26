@@ -264,9 +264,10 @@ type ConversationInvite struct {
 	// If unset, the invite has no usage limit. Must be positive if set.
 	MaxUseCount *int32 `protobuf:"varint,5,opt,name=max_use_count,json=maxUseCount,proto3,oneof" json:"max_use_count,omitempty"`
 	// Input only. Relative time-to-live from creation.
-	// Defaults to 7 days if omitted.
+	// If unset, the invite never expires. Must be positive if set.
 	Ttl *durationpb.Duration `protobuf:"bytes,6,opt,name=ttl,proto3" json:"ttl,omitempty"`
 	// The time when the invite expires.
+	// Unset if the invite never expires.
 	ExpireTime *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=expire_time,json=expireTime,proto3" json:"expire_time,omitempty"`
 	// Whether the invite is currently active (not expired and not exhausted).
 	Active bool `protobuf:"varint,8,opt,name=active,proto3" json:"active,omitempty"`

@@ -396,13 +396,14 @@ message ConversationInvite {
   ];
 
   // Input only. Relative time-to-live from creation.
-  // Defaults to 7 days if omitted.
+  // If unset, the invite never expires. Must be positive if set.
   google.protobuf.Duration ttl = 6 [
     (google.api.field_behavior) = INPUT_ONLY,
     (google.api.field_behavior) = OPTIONAL
   ];
 
   // The time when the invite expires.
+  // Unset if the invite never expires.
   google.protobuf.Timestamp expire_time = 7 [
     (google.api.field_behavior) = OUTPUT_ONLY,
     (google.api.field_behavior) = IMMUTABLE

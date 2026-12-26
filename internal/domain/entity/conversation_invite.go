@@ -22,7 +22,7 @@ type ConversationInvite struct {
 	code           vo.ConversationInviteCode
 	useCount       int32
 	maxUseCount    *int32
-	expireTime     time.Time
+	expireTime     *time.Time
 	createTime     time.Time
 	updateTime     time.Time
 	deleteTime     *time.Time
@@ -37,13 +37,13 @@ func NewConversationInvite(
 	userID vo.UserID,
 	code vo.ConversationInviteCode,
 	maxUseCount *int32,
-	expireTime time.Time,
+	expireTime *time.Time,
 	now time.Time,
 ) (*ConversationInvite, error) {
 	if maxUseCount != nil && *maxUseCount <= 0 {
 		return nil, ErrConversationInviteMaxUseCountInvalid
 	}
-	if !expireTime.After(now) {
+	if expireTime != nil && !expireTime.After(now) {
 		return nil, ErrConversationInviteExpireTimeInvalid
 	}
 
@@ -51,6 +51,12 @@ func NewConversationInvite(
 	if maxUseCount != nil {
 		value := *maxUseCount
 		maxUseCountCopy = &value
+	}
+
+	var expireTimeCopy *time.Time
+	if expireTime != nil {
+		value := *expireTime
+		expireTimeCopy = &value
 	}
 
 	userIDCopy := userID
@@ -62,7 +68,7 @@ func NewConversationInvite(
 		code:           code,
 		useCount:       0,
 		maxUseCount:    maxUseCountCopy,
-		expireTime:     expireTime,
+		expireTime:     expireTimeCopy,
 		createTime:     now,
 		updateTime:     now,
 
@@ -79,7 +85,7 @@ func ReconstituteConversationInvite(
 	code vo.ConversationInviteCode,
 	useCount int32,
 	maxUseCount *int32,
-	expireTime time.Time,
+	expireTime *time.Time,
 	createTime time.Time,
 	updateTime time.Time,
 	deleteTime *time.Time,
@@ -90,7 +96,6 @@ func ReconstituteConversationInvite(
 		conversationID: conversationID,
 		code:           code,
 		useCount:       useCount,
-		expireTime:     expireTime,
 		createTime:     createTime,
 		updateTime:     updateTime,
 		version:        version,
@@ -102,6 +107,10 @@ func ReconstituteConversationInvite(
 	if maxUseCount != nil {
 		value := *maxUseCount
 		c.maxUseCount = &value
+	}
+	if expireTime != nil {
+		value := *expireTime
+		c.expireTime = &value
 	}
 	if deleteTime != nil {
 		value := *deleteTime
@@ -149,8 +158,17 @@ func (c *ConversationInvite) MaxUseCount() *int32 {
 	return &value
 }
 
-func (c *ConversationInvite) ExpireTime() time.Time {
-	return c.expireTime
+func (c *ConversationInvite) HasExpireTime() bool {
+	return c.expireTime != nil
+}
+
+func (c *ConversationInvite) ExpireTime() *time.Time {
+	if !c.HasExpireTime() {
+		return nil
+	}
+
+	value := *c.expireTime
+	return &value
 }
 
 func (c *ConversationInvite) CreateTime() time.Time {
@@ -175,7 +193,7 @@ func (c *ConversationInvite) IsDeleted() bool {
 }
 
 func (c *ConversationInvite) IsExpired(now time.Time) bool {
-	return !c.expireTime.After(now)
+	return c.HasExpireTime() && !c.expireTime.After(now)
 }
 
 func (c *ConversationInvite) IsExhausted() bool {

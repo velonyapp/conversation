@@ -23,7 +23,7 @@ type ConversationInvitePreview struct {
 	UserCount   int32
 	UseCount    int32
 	MaxUseCount *int32
-	ExpireTime  time.Time
+	ExpireTime  *time.Time
 }
 
 type ConversationInvite interface {

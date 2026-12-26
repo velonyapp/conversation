@@ -52,7 +52,7 @@ func (h *previewConversationHandler) Handle(
 	if preview == nil {
 		return PreviewConversationResult{}, common.ErrConversationInviteNotFound
 	}
-	if !preview.ExpireTime.After(now) {
+	if preview.ExpireTime != nil && !preview.ExpireTime.After(now) {
 		return PreviewConversationResult{}, entity.ErrConversationInviteExpired
 	}
 	if preview.MaxUseCount != nil && preview.UseCount >= *preview.MaxUseCount {

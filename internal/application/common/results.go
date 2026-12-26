@@ -25,7 +25,7 @@ type ConversationInviteResult struct {
 	Code           string
 	UseCount       int32
 	MaxUseCount    *int32
-	ExpireTime     time.Time
+	ExpireTime     *time.Time
 	Active         bool
 	CreateTime     time.Time
 	UpdateTime     time.Time

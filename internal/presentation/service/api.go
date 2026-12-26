@@ -1200,7 +1200,6 @@ func formatConversationInviteAPIV1(invite common.ConversationInviteResult) *v1.C
 		Code:        invite.Code,
 		UseCount:    invite.UseCount,
 		MaxUseCount: invite.MaxUseCount,
-		ExpireTime:  timestamppb.New(invite.ExpireTime),
 		Active:      invite.Active,
 		CreateTime:  timestamppb.New(invite.CreateTime),
 		UpdateTime:  timestamppb.New(invite.UpdateTime),
@@ -1208,6 +1207,9 @@ func formatConversationInviteAPIV1(invite common.ConversationInviteResult) *v1.C
 	if userID := invite.UserID; userID != nil {
 		value := formatUserName(*userID)
 		ci.User = &value
+	}
+	if expireTime := invite.ExpireTime; expireTime != nil {
+		ci.ExpireTime = timestamppb.New(*expireTime)
 	}
 
 	return ci

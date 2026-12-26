@@ -41,7 +41,7 @@ CREATE TABLE conversation_invites (
     code            CHAR(16) COLLATE utf8mb4_bin NOT NULL,
     use_count       INT NOT NULL DEFAULT 0,
     max_use_count   INT,
-    expire_time     TIMESTAMP(6) NOT NULL,
+    expire_time     TIMESTAMP(6) NULL,
     create_time     TIMESTAMP(6) NOT NULL,
     update_time     TIMESTAMP(6) NOT NULL,
     version         INT NOT NULL,

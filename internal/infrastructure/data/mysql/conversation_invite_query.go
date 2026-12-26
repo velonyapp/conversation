@@ -72,14 +72,14 @@ func (q *conversationInviteQuery) List(ctx context.Context, scope query.Conversa
 	if filter.Active != nil {
 		if *filter.Active {
 			sqlBuilder.WriteString(`
-				AND ci.expire_time > ?
+				AND (ci.expire_time IS NULL OR ci.expire_time > ?)
 				AND (ci.max_use_count IS NULL OR ci.use_count < ci.max_use_count)
 			`)
 			args = append(args, now)
 		} else {
 			sqlBuilder.WriteString(`
 				AND (
-					ci.expire_time <= ?
+					(ci.expire_time IS NOT NULL AND ci.expire_time <= ?)
 					OR (ci.max_use_count IS NOT NULL AND ci.use_count >= ci.max_use_count)
 				)
 			`)
@@ -204,7 +204,7 @@ func (q *conversationInviteQuery) FindPreview(ctx context.Context, conversationI
 		userCount      int32
 		useCount       int32
 		maxUseCountRaw sql.NullInt32
-		expireTime     time.Time
+		expireTimeRaw  sql.NullTime
 	)
 
 	row := executor(ctx, q.db).QueryRowContext(ctx, sqlQuery,
@@ -217,7 +217,7 @@ func (q *conversationInviteQuery) FindPreview(ctx context.Context, conversationI
 		&userCount,
 		&useCount,
 		&maxUseCountRaw,
-		&expireTime,
+		&expireTimeRaw,
 	); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
@@ -235,6 +235,11 @@ func (q *conversationInviteQuery) FindPreview(ctx context.Context, conversationI
 	if maxUseCountRaw.Valid {
 		value := maxUseCountRaw.Int32
 		maxUseCount = &value
+	}
+	var expireTime *time.Time
+	if expireTimeRaw.Valid {
+		value := expireTimeRaw.Time
+		expireTime = &value
 	}
 
 	return &query.ConversationInvitePreview{
@@ -255,7 +260,7 @@ func scanQueryConversationInvite(scanner queryConversationInviteScanner, now tim
 		code           string
 		useCount       int32
 		maxUseCountRaw sql.NullInt32
-		expireTime     time.Time
+		expireTimeRaw  sql.NullTime
 		createTime     time.Time
 		updateTime     time.Time
 	)
@@ -267,7 +272,7 @@ func scanQueryConversationInvite(scanner queryConversationInviteScanner, now tim
 		&code,
 		&useCount,
 		&maxUseCountRaw,
-		&expireTime,
+		&expireTimeRaw,
 		&createTime,
 		&updateTime,
 	); err != nil {
@@ -284,7 +289,12 @@ func scanQueryConversationInvite(scanner queryConversationInviteScanner, now tim
 		value := maxUseCountRaw.Int32
 		maxUseCount = &value
 	}
-	active := expireTime.After(now) && (maxUseCount == nil || useCount < *maxUseCount)
+	var expireTime *time.Time
+	if expireTimeRaw.Valid {
+		value := expireTimeRaw.Time
+		expireTime = &value
+	}
+	active := (expireTime == nil || expireTime.After(now)) && (maxUseCount == nil || useCount < *maxUseCount)
 
 	return common.ConversationInviteResult{
 		ID:             id,

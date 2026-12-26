@@ -12,8 +12,6 @@ import (
 	"github.com/velonyapp/conversation/internal/domain/vo"
 )
 
-const defaultConversationInviteTTL = 7 * 24 * time.Hour
-
 type CreateConversationInvite struct {
 	ActorID string
 
@@ -78,12 +76,13 @@ func (h *createConversationInviteHandler) Handle(
 		return CreateConversationInviteResult{}, err
 	}
 
-	expireTime := now.Add(defaultConversationInviteTTL)
+	var expireTime *time.Time
 	if cmd.TTL != nil {
 		if *cmd.TTL <= 0 {
 			return CreateConversationInviteResult{}, entity.ErrConversationInviteExpireTimeInvalid
 		}
-		expireTime = now.Add(*cmd.TTL)
+		value := now.Add(*cmd.TTL)
+		expireTime = &value
 	}
 
 	code, err := vo.GenerateConversationInviteCode()

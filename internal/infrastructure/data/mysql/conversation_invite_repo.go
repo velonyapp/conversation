@@ -145,6 +145,11 @@ func (r *conversationInviteRepo) Save(ctx context.Context, invite *entity.Conver
 				maxUseCount = *v
 			}
 
+			var expireTime any
+			if invite.HasExpireTime() {
+				expireTime = *invite.ExpireTime()
+			}
+
 			const query = `
 				INSERT INTO conversation_invites (
 					id,
@@ -168,7 +173,7 @@ func (r *conversationInviteRepo) Save(ctx context.Context, invite *entity.Conver
 				invite.Code().String(),
 				invite.UseCount(),
 				maxUseCount,
-				invite.ExpireTime(),
+				expireTime,
 				invite.CreateTime(),
 				invite.UpdateTime(),
 				invite.Version(),
@@ -240,7 +245,7 @@ func scanRepoConversationInvite(scanner repoConversationInviteScanner) (*entity.
 		codeRaw           string
 		useCount          int32
 		maxUseCountRaw    sql.NullInt32
-		expireTime        time.Time
+		expireTimeRaw     sql.NullTime
 		createTime        time.Time
 		updateTime        time.Time
 		version           uint32
@@ -253,7 +258,7 @@ func scanRepoConversationInvite(scanner repoConversationInviteScanner) (*entity.
 		&codeRaw,
 		&useCount,
 		&maxUseCountRaw,
-		&expireTime,
+		&expireTimeRaw,
 		&createTime,
 		&updateTime,
 		&version,
@@ -273,6 +278,11 @@ func scanRepoConversationInvite(scanner repoConversationInviteScanner) (*entity.
 	if maxUseCountRaw.Valid {
 		value := maxUseCountRaw.Int32
 		maxUseCount = &value
+	}
+	var expireTime *time.Time
+	if expireTimeRaw.Valid {
+		value := expireTimeRaw.Time
+		expireTime = &value
 	}
 
 	return entity.ReconstituteConversationInvite(
