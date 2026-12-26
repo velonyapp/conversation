@@ -9,6 +9,7 @@ import (
 )
 
 var (
+	ErrConversationUserAlreadyExists   = errors.New("conversation user already exists")
 	ErrConversationUserVersionConflict = errors.New("conversation user version conflict")
 )
 

@@ -13,6 +13,7 @@ var (
 	ErrCannotPromoteOther       = errors.New("cannot promote another user")
 	ErrCannotDemoteOther        = errors.New("cannot demote another user")
 	ErrCannotKickOther          = errors.New("cannot kick another user")
+	ErrCannotAddUser            = errors.New("cannot add user")
 	ErrCannotUpdateConversation = errors.New("cannot update conversation")
 	ErrCannotDeleteConversation = errors.New("cannot delete conversation")
 	ErrCannotLeaveConversation  = errors.New("cannot leave conversation")
@@ -104,7 +105,7 @@ func (p *ConversationUserPolicy) CanAddUser(conversationUser *entity.Conversatio
 		return nil
 	}
 
-	return ErrCannotKickOther
+	return ErrCannotAddUser
 }
 
 func (p *ConversationUserPolicy) CanUpdateConversation(conversationUser *entity.ConversationUser) error {

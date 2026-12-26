@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/go-sql-driver/mysql"
 	"github.com/velonyapp/conversation/internal/application/domainevent"
 	"github.com/velonyapp/conversation/internal/domain/entity"
 	"github.com/velonyapp/conversation/internal/domain/repo"
@@ -152,6 +153,11 @@ func (r *conversationUserRepo) Save(ctx context.Context, conversationUser *entit
 				conversationUser.UpdateTime(),
 				conversationUser.Version(),
 			); err != nil {
+				var mysqlErr *mysql.MySQLError
+				if errors.As(err, &mysqlErr) && mysqlErr.Number == 1062 {
+					return repo.ErrConversationUserAlreadyExists
+				}
+
 				r.log.ErrorContext(ctx,
 					"failed to insert conversation user",
 					slog.String("conversation_user_id", conversationUser.ID().String()),

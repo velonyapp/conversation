@@ -111,6 +111,10 @@ func NewErrorMapper() ErrorMapper {
 					return reply, kerrors.Conflict("",
 						domainrepo.ErrConversationVersionConflict.Error(),
 					)
+				case errors.Is(err, domainrepo.ErrConversationUserAlreadyExists):
+					return reply, kerrors.Conflict("",
+						domainrepo.ErrConversationUserAlreadyExists.Error(),
+					)
 				case errors.Is(err, domainrepo.ErrConversationUserVersionConflict):
 					return reply, kerrors.Conflict("",
 						domainrepo.ErrConversationUserVersionConflict.Error(),
@@ -144,6 +148,10 @@ func NewErrorMapper() ErrorMapper {
 				case errors.Is(err, domainservice.ErrCannotKickOther):
 					return reply, kerrors.Forbidden("",
 						domainservice.ErrCannotKickOther.Error(),
+					)
+				case errors.Is(err, domainservice.ErrCannotAddUser):
+					return reply, kerrors.Forbidden("",
+						domainservice.ErrCannotAddUser.Error(),
 					)
 				case errors.Is(err, domainservice.ErrCannotUpdateConversation):
 					return reply, kerrors.Forbidden("",
