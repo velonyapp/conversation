@@ -141,8 +141,8 @@ func (r *conversationInviteRepo) Save(ctx context.Context, invite *entity.Conver
 			}
 
 			var maxUseCount any
-			if v := invite.MaxUseCount(); v != nil {
-				maxUseCount = *v
+			if invite.HasMaxUseCount() {
+				maxUseCount = *invite.MaxUseCount()
 			}
 
 			var expireTime any
