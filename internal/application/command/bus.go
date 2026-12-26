@@ -26,35 +26,27 @@ func NewBus(
 ) *Bus {
 	bus := &Bus{}
 
-	Register(bus, createConversationHandler)
-	Register(bus, updateConversationHandler)
-	Register(bus, deleteConversationHandler)
-	Register(bus, joinConversationHandler)
-	Register(bus, leaveConversationHandler)
-	Register(bus, addConversationUserHandler)
-	Register(bus, kickConversationUserHandler)
-	Register(bus, electConversationUserHandler)
-	Register(bus, promoteConversationUserHandler)
-	Register(bus, demoteConversationUserHandler)
-	Register(bus, createMessageHandler)
-	Register(bus, editMessageHandler)
-	Register(bus, deleteMessageHandler)
-	Register(bus, createUserHandler)
-	Register(bus, deleteUserHandler)
+	register(bus, createConversationHandler)
+	register(bus, updateConversationHandler)
+	register(bus, deleteConversationHandler)
+	register(bus, joinConversationHandler)
+	register(bus, leaveConversationHandler)
+	register(bus, addConversationUserHandler)
+	register(bus, kickConversationUserHandler)
+	register(bus, electConversationUserHandler)
+	register(bus, promoteConversationUserHandler)
+	register(bus, demoteConversationUserHandler)
+	register(bus, createMessageHandler)
+	register(bus, editMessageHandler)
+	register(bus, deleteMessageHandler)
+	register(bus, createUserHandler)
+	register(bus, deleteUserHandler)
 
 	return bus
 }
 
 type Bus struct {
 	handlers sync.Map
-}
-
-func Register[R any, C Command[R]](bus *Bus, handler Handler[C, R]) {
-	t := typeOf[C]()
-
-	bus.handlers.Store(t, erasedHandler(func(ctx context.Context, cmd any) (any, error) {
-		return handler.Handle(ctx, cmd.(C))
-	}))
 }
 
 func Send[R any, C Command[R]](ctx context.Context, bus *Bus, cmd C) (R, error) {
@@ -71,6 +63,14 @@ func Send[R any, C Command[R]](ctx context.Context, bus *Bus, cmd C) (R, error) 
 	}
 
 	return result.(R), nil
+}
+
+func register[R any, C Command[R]](bus *Bus, handler Handler[C, R]) {
+	t := typeOf[C]()
+
+	bus.handlers.Store(t, erasedHandler(func(ctx context.Context, cmd any) (any, error) {
+		return handler.Handle(ctx, cmd.(C))
+	}))
 }
 
 func typeOf[T any]() reflect.Type {

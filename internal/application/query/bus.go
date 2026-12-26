@@ -23,32 +23,24 @@ func NewBus(
 ) *Bus {
 	bus := &Bus{}
 
-	Register(bus, getConversationHandler)
-	Register(bus, listConversationsHandler)
-	Register(bus, batchGetConversationsHandler)
-	Register(bus, lookupConversationsHandler)
-	Register(bus, getConversationUserHandler)
-	Register(bus, listConversationUsersHandler)
-	Register(bus, batchGetConversationUsersHandler)
-	Register(bus, lookupConversationUsersHandler)
-	Register(bus, getMessageHandler)
-	Register(bus, listMessagesHandler)
-	Register(bus, batchGetMessagesHandler)
-	Register(bus, lookupMessagesHandler)
+	register(bus, getConversationHandler)
+	register(bus, listConversationsHandler)
+	register(bus, batchGetConversationsHandler)
+	register(bus, lookupConversationsHandler)
+	register(bus, getConversationUserHandler)
+	register(bus, listConversationUsersHandler)
+	register(bus, batchGetConversationUsersHandler)
+	register(bus, lookupConversationUsersHandler)
+	register(bus, getMessageHandler)
+	register(bus, listMessagesHandler)
+	register(bus, batchGetMessagesHandler)
+	register(bus, lookupMessagesHandler)
 
 	return bus
 }
 
 type Bus struct {
 	handlers sync.Map
-}
-
-func Register[R any, Q Query[R]](bus *Bus, handler Handler[Q, R]) {
-	t := typeOf[Q]()
-
-	bus.handlers.Store(t, erasedHandler(func(ctx context.Context, query any) (any, error) {
-		return handler.Handle(ctx, query.(Q))
-	}))
 }
 
 func Send[R any, Q Query[R]](ctx context.Context, bus *Bus, query Q) (R, error) {
@@ -65,6 +57,14 @@ func Send[R any, Q Query[R]](ctx context.Context, bus *Bus, query Q) (R, error) 
 	}
 
 	return result.(R), nil
+}
+
+func register[R any, Q Query[R]](bus *Bus, handler Handler[Q, R]) {
+	t := typeOf[Q]()
+
+	bus.handlers.Store(t, erasedHandler(func(ctx context.Context, query any) (any, error) {
+		return handler.Handle(ctx, query.(Q))
+	}))
 }
 
 func typeOf[T any]() reflect.Type {
