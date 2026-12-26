@@ -1219,6 +1219,8 @@ var conversationInviteFilterDeclarations = func() *filtering.Declarations {
 	declarations, err := filtering.NewDeclarations(
 		filtering.DeclareStandardFunctions(),
 		filtering.DeclareIdent("active", filtering.TypeBool),
+		filtering.DeclareIdent("true", filtering.TypeBool),
+		filtering.DeclareIdent("false", filtering.TypeBool),
 	)
 	if err != nil {
 		panic(err)
@@ -1289,18 +1291,26 @@ func extractConversationInviteActiveFilter(e *expr.Expr) (*bool, error) {
 }
 
 func extractActiveBoolComparison(lhs, rhs *expr.Expr) (bool, bool) {
-	if ident := lhs.GetIdentExpr(); ident != nil && ident.Name == "active" {
-		if c := rhs.GetConstExpr(); c != nil {
-			if b, ok := c.ConstantKind.(*expr.Constant_BoolValue); ok {
-				return b.BoolValue, true
-			}
+	ident := lhs.GetIdentExpr()
+	if ident == nil || ident.Name != "active" {
+		return false, false
+	}
+
+	return extractBoolLiteral(rhs)
+}
+
+func extractBoolLiteral(e *expr.Expr) (bool, bool) {
+	if c := e.GetConstExpr(); c != nil {
+		if b, ok := c.ConstantKind.(*expr.Constant_BoolValue); ok {
+			return b.BoolValue, true
 		}
 	}
-	if ident := rhs.GetIdentExpr(); ident != nil && ident.Name == "active" {
-		if c := lhs.GetConstExpr(); c != nil {
-			if b, ok := c.ConstantKind.(*expr.Constant_BoolValue); ok {
-				return b.BoolValue, true
-			}
+	if ident := e.GetIdentExpr(); ident != nil {
+		switch ident.Name {
+		case "true":
+			return true, true
+		case "false":
+			return false, true
 		}
 	}
 
