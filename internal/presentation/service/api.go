@@ -351,18 +351,12 @@ func (s *API) DeleteConversation(ctx context.Context, req *v1.DeleteConversation
 }
 
 func (s *API) PreviewConversation(ctx context.Context, req *v1.PreviewConversationRequest) (*v1.PreviewConversationResponse, error) {
-	subject, err := parseSubject(ctx)
-	if err != nil {
-		return nil, err
-	}
-
 	conversationID, err := parseConversationName(req.Name)
 	if err != nil {
 		return nil, err
 	}
 
 	result, err := query.Send(ctx, s.queryBus, query.PreviewConversation{
-		ActorID:        subject,
 		ConversationID: conversationID,
 		Code:           req.Code,
 	})

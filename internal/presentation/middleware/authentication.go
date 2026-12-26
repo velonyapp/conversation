@@ -3,6 +3,7 @@ package middleware
 import (
 	"context"
 
+	v1 "github.com/velonyapp/conversation/gen/api/v1"
 	"github.com/velonyapp/conversation/internal/conf"
 
 	kjwt "github.com/go-kratos/kratos/contrib/middleware/jwt/v3"
@@ -15,8 +16,9 @@ type Authentication middleware.Middleware
 
 func NewAuthentication(c *conf.Auth) (Authentication, error) {
 	public := map[string]struct{}{
-		"/grpc.health.v1.Health/Check": {},
-		"/grpc.health.v1.Health/Watch": {},
+		"/grpc.health.v1.Health/Check":                     {},
+		"/grpc.health.v1.Health/Watch":                     {},
+		v1.OperationConversationServicePreviewConversation: {},
 	}
 
 	auth := kjwt.Server(

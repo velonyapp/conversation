@@ -10,8 +10,6 @@ import (
 )
 
 type PreviewConversation struct {
-	ActorID string
-
 	ConversationID string
 	Code           string
 }
