@@ -34,6 +34,32 @@ CREATE TABLE conversation_users (
         ON DELETE CASCADE
 ) ENGINE = InnoDB;
 
+CREATE TABLE conversation_invites (
+    id              CHAR(36) PRIMARY KEY,
+    conversation_id CHAR(36) NOT NULL,
+    user_id         CHAR(36),
+    code            CHAR(16) COLLATE utf8mb4_bin NOT NULL,
+    use_count       INT NOT NULL DEFAULT 0,
+    max_use_count   INT,
+    expire_time     TIMESTAMP(6) NOT NULL,
+    create_time     TIMESTAMP(6) NOT NULL,
+    update_time     TIMESTAMP(6) NOT NULL,
+    version         INT NOT NULL,
+
+    UNIQUE KEY uq_conversation_invites_conversation_id_code (conversation_id, code),
+    INDEX idx_conversation_invites_conversation_id_create_time (conversation_id, create_time),
+    INDEX idx_conversation_invites_expire_time (expire_time),
+
+    CONSTRAINT fk_conversation_invites_conversation_id
+        FOREIGN KEY (conversation_id)
+        REFERENCES conversations (id)
+        ON DELETE CASCADE,
+    CONSTRAINT fk_conversation_invites_user_id
+        FOREIGN KEY (user_id)
+        REFERENCES users (id)
+        ON DELETE SET NULL
+) ENGINE = InnoDB;
+
 CREATE TABLE messages (
     id              CHAR(36) PRIMARY KEY,
     conversation_id CHAR(36) NOT NULL,

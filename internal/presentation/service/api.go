@@ -3,15 +3,19 @@ package service
 import (
 	"context"
 	"errors"
+	"strings"
+	"time"
 
 	v1 "github.com/velonyapp/conversation/gen/api/v1"
 	"github.com/velonyapp/conversation/internal/application/command"
 	"github.com/velonyapp/conversation/internal/application/common"
 	"github.com/velonyapp/conversation/internal/application/query"
+	expr "google.golang.org/genproto/googleapis/api/expr/v1alpha1"
 	"google.golang.org/protobuf/types/known/emptypb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	kjwt "github.com/go-kratos/kratos/contrib/middleware/jwt/v3"
+	"go.einride.tech/aip/filtering"
 	"go.einride.tech/aip/resourcename"
 )
 
@@ -21,6 +25,9 @@ var (
 
 	ErrInvalidConversationUserResourceName = errors.New("invalid conversation user resource name")
 	ErrInvalidConversationUserBatchSize    = errors.New("cannot fetch more than 100 conversation users at once")
+
+	ErrInvalidConversationInviteResourceName = errors.New("invalid conversation invite resource name")
+	ErrInvalidConversationInviteFilter       = errors.New("invalid conversation invite filter")
 
 	ErrInvalidMessageResourceName = errors.New("invalid message resource name")
 	ErrInvalidMessageBatchSize    = errors.New("cannot fetch more than 100 messages at once")
@@ -42,6 +49,10 @@ const (
 	conversationUserDefaultPageSize  = 20
 	conversationUserMaximumPageSize  = 100
 	conversationUserMaximumBatchSize = 100
+
+	conversationInviteResourcePattern = "conversations/{conversation}/invites/{conversation_invite}"
+	conversationInviteDefaultPageSize = 20
+	conversationInviteMaximumPageSize = 100
 
 	messageResourcePattern  = "conversations/{conversation}/messages/{message}"
 	messageDefaultPageSize  = 50
@@ -339,6 +350,33 @@ func (s *API) DeleteConversation(ctx context.Context, req *v1.DeleteConversation
 	return &emptypb.Empty{}, nil
 }
 
+func (s *API) PreviewConversation(ctx context.Context, req *v1.PreviewConversationRequest) (*v1.PreviewConversationResponse, error) {
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	conversationID, err := parseConversationName(req.Name)
+	if err != nil {
+		return nil, err
+	}
+
+	result, err := query.Send(ctx, s.queryBus, query.PreviewConversation{
+		ActorID:        subject,
+		ConversationID: conversationID,
+		Code:           req.Code,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return &v1.PreviewConversationResponse{
+		Title:       result.Preview.Title,
+		Description: result.Preview.Description,
+		UserCount:   result.Preview.UserCount,
+	}, nil
+}
+
 func (s *API) JoinConversation(ctx context.Context, req *v1.JoinConversationRequest) (*v1.Conversation, error) {
 	subject, err := parseSubject(ctx)
 	if err != nil {
@@ -353,6 +391,7 @@ func (s *API) JoinConversation(ctx context.Context, req *v1.JoinConversationRequ
 	result, err := command.Send(ctx, s.commandBus, command.JoinConversation{
 		ActorID:        subject,
 		ConversationID: conversationID,
+		Code:           req.Code,
 	})
 	if err != nil {
 		return nil, err
@@ -713,6 +752,110 @@ func (s *API) DemoteConversationUser(ctx context.Context, req *v1.DemoteConversa
 	}, nil
 }
 
+func (s *API) ListConversationInvites(ctx context.Context, req *v1.ListConversationInvitesRequest) (*v1.ListConversationInvitesResponse, error) {
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	conversationID, err := parseConversationName(req.Parent)
+	if err != nil {
+		return nil, err
+	}
+
+	active, err := parseConversationInviteFilter(req.Filter)
+	if err != nil {
+		return nil, err
+	}
+
+	if req.PageSize == 0 {
+		req.PageSize = conversationInviteDefaultPageSize
+	}
+	req.PageSize = min(req.PageSize, conversationInviteMaximumPageSize)
+
+	result, err := query.Send(ctx, s.queryBus, query.ListConversationInvites{
+		ActorID:        subject,
+		ConversationID: conversationID,
+		Active:         active,
+		PageSize:       req.PageSize,
+		PageToken:      req.PageToken,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	invites := make([]*v1.ConversationInvite, len(result.ConversationInvites))
+	for i, invite := range result.ConversationInvites {
+		invites[i] = formatConversationInviteAPIV1(invite)
+	}
+
+	return &v1.ListConversationInvitesResponse{
+		ConversationInvites: invites,
+		NextPageToken:       result.NextPageToken,
+	}, nil
+}
+
+func (s *API) CreateConversationInvite(ctx context.Context, req *v1.CreateConversationInviteRequest) (*v1.ConversationInvite, error) {
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	conversationID, err := parseConversationName(req.Parent)
+	if err != nil {
+		return nil, err
+	}
+
+	var (
+		maxUseCount *int32
+		ttl         *time.Duration
+	)
+	if req.ConversationInvite != nil {
+		if req.ConversationInvite.MaxUseCount != nil {
+			value := *req.ConversationInvite.MaxUseCount
+			maxUseCount = &value
+		}
+		if req.ConversationInvite.Ttl != nil {
+			value := req.ConversationInvite.Ttl.AsDuration()
+			ttl = &value
+		}
+	}
+
+	result, err := command.Send(ctx, s.commandBus, command.CreateConversationInvite{
+		ActorID:        subject,
+		ConversationID: conversationID,
+		MaxUseCount:    maxUseCount,
+		TTL:            ttl,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return formatConversationInviteAPIV1(result.ConversationInvite), nil
+}
+
+func (s *API) DeleteConversationInvite(ctx context.Context, req *v1.DeleteConversationInviteRequest) (*emptypb.Empty, error) {
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	conversationID, conversationInviteID, err := parseConversationInviteName(req.Name)
+	if err != nil {
+		return nil, err
+	}
+
+	if _, err := command.Send(ctx, s.commandBus, command.DeleteConversationInvite{
+		ActorID:              subject,
+		ConversationID:       conversationID,
+		ConversationInviteID: conversationInviteID,
+	}); err != nil {
+		return nil, err
+	}
+
+	return &emptypb.Empty{}, nil
+}
+
 func (s *API) GetMessage(ctx context.Context, req *v1.GetMessageRequest) (*v1.Message, error) {
 	subject, err := parseSubject(ctx)
 	if err != nil {
@@ -1057,6 +1200,117 @@ func (s *API) DeleteMessage(ctx context.Context, req *v1.DeleteMessageRequest) (
 	return &emptypb.Empty{}, nil
 }
 
+func formatConversationInviteAPIV1(invite common.ConversationInviteResult) *v1.ConversationInvite {
+	ci := &v1.ConversationInvite{
+		Name:        formatConversationInviteName(invite.ConversationID, invite.ID),
+		Code:        invite.Code,
+		UseCount:    invite.UseCount,
+		MaxUseCount: invite.MaxUseCount,
+		ExpireTime:  timestamppb.New(invite.ExpireTime),
+		Active:      invite.Active,
+		CreateTime:  timestamppb.New(invite.CreateTime),
+		UpdateTime:  timestamppb.New(invite.UpdateTime),
+	}
+	if userID := invite.UserID; userID != nil {
+		value := formatUserName(*userID)
+		ci.User = &value
+	}
+
+	return ci
+}
+
+var conversationInviteFilterDeclarations = func() *filtering.Declarations {
+	declarations, err := filtering.NewDeclarations(
+		filtering.DeclareStandardFunctions(),
+		filtering.DeclareIdent("active", filtering.TypeBool),
+	)
+	if err != nil {
+		panic(err)
+	}
+
+	return declarations
+}()
+
+func parseConversationInviteFilter(raw string) (*bool, error) {
+	if strings.TrimSpace(raw) == "" {
+		return nil, nil
+	}
+
+	parsed, err := filtering.ParseFilterString(raw, conversationInviteFilterDeclarations)
+	if err != nil {
+		return nil, ErrInvalidConversationInviteFilter
+	}
+	if parsed.CheckedExpr == nil || parsed.CheckedExpr.Expr == nil {
+		return nil, nil
+	}
+
+	return extractConversationInviteActiveFilter(parsed.CheckedExpr.Expr)
+}
+
+func extractConversationInviteActiveFilter(e *expr.Expr) (*bool, error) {
+	switch kind := e.ExprKind.(type) {
+	case *expr.Expr_IdentExpr:
+		if kind.IdentExpr.Name == "active" {
+			value := true
+			return &value, nil
+		}
+		return nil, ErrInvalidConversationInviteFilter
+
+	case *expr.Expr_CallExpr:
+		call := kind.CallExpr
+		switch call.Function {
+		case filtering.FunctionNot:
+			if len(call.Args) != 1 {
+				return nil, ErrInvalidConversationInviteFilter
+			}
+			inner, err := extractConversationInviteActiveFilter(call.Args[0])
+			if err != nil || inner == nil {
+				return nil, ErrInvalidConversationInviteFilter
+			}
+			value := !*inner
+			return &value, nil
+
+		case filtering.FunctionEquals, filtering.FunctionNotEquals:
+			if len(call.Args) != 2 {
+				return nil, ErrInvalidConversationInviteFilter
+			}
+			boolValue, ok := extractActiveBoolComparison(call.Args[0], call.Args[1])
+			if !ok {
+				return nil, ErrInvalidConversationInviteFilter
+			}
+			if call.Function == filtering.FunctionNotEquals {
+				boolValue = !boolValue
+			}
+			return &boolValue, nil
+
+		default:
+			return nil, ErrInvalidConversationInviteFilter
+		}
+
+	default:
+		return nil, ErrInvalidConversationInviteFilter
+	}
+}
+
+func extractActiveBoolComparison(lhs, rhs *expr.Expr) (bool, bool) {
+	if ident := lhs.GetIdentExpr(); ident != nil && ident.Name == "active" {
+		if c := rhs.GetConstExpr(); c != nil {
+			if b, ok := c.ConstantKind.(*expr.Constant_BoolValue); ok {
+				return b.BoolValue, true
+			}
+		}
+	}
+	if ident := rhs.GetIdentExpr(); ident != nil && ident.Name == "active" {
+		if c := lhs.GetConstExpr(); c != nil {
+			if b, ok := c.ConstantKind.(*expr.Constant_BoolValue); ok {
+				return b.BoolValue, true
+			}
+		}
+	}
+
+	return false, false
+}
+
 func formatConversationUserRoleAPIV1(format string) v1.ConversationUser_Role {
 	switch format {
 	case "OWNER":
@@ -1121,6 +1375,19 @@ func parseConversationUserName(name string) (string, string, error) {
 
 func formatConversationUserName(conversationID string, conversationUserID string) string {
 	return resourcename.Sprint(conversationUserResourcePattern, conversationID, conversationUserID)
+}
+
+func parseConversationInviteName(name string) (string, string, error) {
+	var conversationID, conversationInviteID string
+	if err := resourcename.Sscan(name, conversationInviteResourcePattern, &conversationID, &conversationInviteID); err != nil {
+		return "", "", ErrInvalidConversationInviteResourceName
+	}
+
+	return conversationID, conversationInviteID, nil
+}
+
+func formatConversationInviteName(conversationID string, conversationInviteID string) string {
+	return resourcename.Sprint(conversationInviteResourcePattern, conversationID, conversationInviteID)
 }
 
 func parseMessageName(name string) (string, string, error) {

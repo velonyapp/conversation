@@ -12,10 +12,12 @@ func NewBus(
 	listConversationsHandler ListConversationsHandler,
 	batchGetConversationsHandler BatchGetConversationsHandler,
 	lookupConversationsHandler LookupConversationsHandler,
+	previewConversationHandler PreviewConversationHandler,
 	getConversationUserHandler GetConversationUserHandler,
 	listConversationUsersHandler ListConversationUsersHandler,
 	batchGetConversationUsersHandler BatchGetConversationUsersHandler,
 	lookupConversationUsersHandler LookupConversationUsersHandler,
+	listConversationInvitesHandler ListConversationInvitesHandler,
 	getMessageHandler GetMessageHandler,
 	listMessagesHandler ListMessagesHandler,
 	batchGetMessagesHandler BatchGetMessagesHandler,
@@ -27,10 +29,12 @@ func NewBus(
 	register(bus, listConversationsHandler)
 	register(bus, batchGetConversationsHandler)
 	register(bus, lookupConversationsHandler)
+	register(bus, previewConversationHandler)
 	register(bus, getConversationUserHandler)
 	register(bus, listConversationUsersHandler)
 	register(bus, batchGetConversationUsersHandler)
 	register(bus, lookupConversationUsersHandler)
+	register(bus, listConversationInvitesHandler)
 	register(bus, getMessageHandler)
 	register(bus, listMessagesHandler)
 	register(bus, batchGetMessagesHandler)

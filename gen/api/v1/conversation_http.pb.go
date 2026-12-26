@@ -22,9 +22,11 @@ const OperationConversationServiceBatchGetConversationUsers = "/velony.conversat
 const OperationConversationServiceBatchGetConversations = "/velony.conversation.api.v1.ConversationService/BatchGetConversations"
 const OperationConversationServiceBatchGetMessages = "/velony.conversation.api.v1.ConversationService/BatchGetMessages"
 const OperationConversationServiceCreateConversation = "/velony.conversation.api.v1.ConversationService/CreateConversation"
+const OperationConversationServiceCreateConversationInvite = "/velony.conversation.api.v1.ConversationService/CreateConversationInvite"
 const OperationConversationServiceCreateConversationUser = "/velony.conversation.api.v1.ConversationService/CreateConversationUser"
 const OperationConversationServiceCreateMessage = "/velony.conversation.api.v1.ConversationService/CreateMessage"
 const OperationConversationServiceDeleteConversation = "/velony.conversation.api.v1.ConversationService/DeleteConversation"
+const OperationConversationServiceDeleteConversationInvite = "/velony.conversation.api.v1.ConversationService/DeleteConversationInvite"
 const OperationConversationServiceDeleteConversationUser = "/velony.conversation.api.v1.ConversationService/DeleteConversationUser"
 const OperationConversationServiceDeleteMessage = "/velony.conversation.api.v1.ConversationService/DeleteMessage"
 const OperationConversationServiceDemoteConversationUser = "/velony.conversation.api.v1.ConversationService/DemoteConversationUser"
@@ -34,12 +36,14 @@ const OperationConversationServiceGetConversationUser = "/velony.conversation.ap
 const OperationConversationServiceGetMessage = "/velony.conversation.api.v1.ConversationService/GetMessage"
 const OperationConversationServiceJoinConversation = "/velony.conversation.api.v1.ConversationService/JoinConversation"
 const OperationConversationServiceLeaveConversation = "/velony.conversation.api.v1.ConversationService/LeaveConversation"
+const OperationConversationServiceListConversationInvites = "/velony.conversation.api.v1.ConversationService/ListConversationInvites"
 const OperationConversationServiceListConversationUsers = "/velony.conversation.api.v1.ConversationService/ListConversationUsers"
 const OperationConversationServiceListConversations = "/velony.conversation.api.v1.ConversationService/ListConversations"
 const OperationConversationServiceListMessages = "/velony.conversation.api.v1.ConversationService/ListMessages"
 const OperationConversationServiceLookupConversationUsers = "/velony.conversation.api.v1.ConversationService/LookupConversationUsers"
 const OperationConversationServiceLookupConversations = "/velony.conversation.api.v1.ConversationService/LookupConversations"
 const OperationConversationServiceLookupMessages = "/velony.conversation.api.v1.ConversationService/LookupMessages"
+const OperationConversationServicePreviewConversation = "/velony.conversation.api.v1.ConversationService/PreviewConversation"
 const OperationConversationServicePromoteConversationUser = "/velony.conversation.api.v1.ConversationService/PromoteConversationUser"
 const OperationConversationServiceUpdateConversation = "/velony.conversation.api.v1.ConversationService/UpdateConversation"
 const OperationConversationServiceUpdateMessage = "/velony.conversation.api.v1.ConversationService/UpdateMessage"
@@ -56,12 +60,16 @@ type ConversationServiceHTTPServer interface {
 	BatchGetMessages(context.Context, *BatchGetMessagesRequest) (*BatchGetMessagesResponse, error)
 	// CreateConversation Creates a conversation.
 	CreateConversation(context.Context, *CreateConversationRequest) (*Conversation, error)
+	// CreateConversationInvite Creates an invite in a conversation.
+	CreateConversationInvite(context.Context, *CreateConversationInviteRequest) (*ConversationInvite, error)
 	// CreateConversationUser Adds a user to a conversation.
 	CreateConversationUser(context.Context, *CreateConversationUserRequest) (*ConversationUser, error)
 	// CreateMessage Creates a message in a conversation.
 	CreateMessage(context.Context, *CreateMessageRequest) (*Message, error)
 	// DeleteConversation Deletes a conversation.
 	DeleteConversation(context.Context, *DeleteConversationRequest) (*emptypb.Empty, error)
+	// DeleteConversationInvite Deletes an invite from a conversation.
+	DeleteConversationInvite(context.Context, *DeleteConversationInviteRequest) (*emptypb.Empty, error)
 	// DeleteConversationUser Removes a user from a conversation.
 	DeleteConversationUser(context.Context, *DeleteConversationUserRequest) (*emptypb.Empty, error)
 	// DeleteMessage Deletes a message.
@@ -78,10 +86,12 @@ type ConversationServiceHTTPServer interface {
 	// GetMessage Retrieves a message by resource name.
 	// Use `latest` as the message ID for the greatest `(create_time, id)` in the conversation.
 	GetMessage(context.Context, *GetMessageRequest) (*Message, error)
-	// JoinConversation Joins a conversation.
+	// JoinConversation Joins a conversation using an invite code.
 	JoinConversation(context.Context, *JoinConversationRequest) (*Conversation, error)
 	// LeaveConversation Leaves a conversation.
 	LeaveConversation(context.Context, *LeaveConversationRequest) (*LeaveConversationResponse, error)
+	// ListConversationInvites Lists invites in a conversation.
+	ListConversationInvites(context.Context, *ListConversationInvitesRequest) (*ListConversationInvitesResponse, error)
 	// ListConversationUsers Lists users in a conversation.
 	ListConversationUsers(context.Context, *ListConversationUsersRequest) (*ListConversationUsersResponse, error)
 	// ListConversations Lists conversations for the currently authenticated user.
@@ -100,6 +110,8 @@ type ConversationServiceHTTPServer interface {
 	// Use `conversations/-` to look up messages across conversations.
 	// Names may use `latest` as the message ID within each conversation.
 	LookupMessages(context.Context, *LookupMessagesRequest) (*LookupMessagesResponse, error)
+	// PreviewConversation Previews a conversation using an invite code.
+	PreviewConversation(context.Context, *PreviewConversationRequest) (*PreviewConversationResponse, error)
 	// PromoteConversationUser Promotes a conversation user to admin.
 	PromoteConversationUser(context.Context, *PromoteConversationUserRequest) (*ConversationUser, error)
 	// UpdateConversation Updates a conversation.
@@ -117,6 +129,7 @@ func RegisterConversationServiceHTTPServer(s *http.Server, srv ConversationServi
 	r.Handle("POST", "/v1/conversations", _ConversationService_CreateConversation0_HTTP_Handler(srv))
 	r.Handle("PATCH", "/v1/{conversation.name:conversations/[^/]+}", _ConversationService_UpdateConversation0_HTTP_Handler(srv))
 	r.Handle("DELETE", "/v1/{name:conversations/[^/]+}", _ConversationService_DeleteConversation0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/{name:conversations/[^/]+}:preview", _ConversationService_PreviewConversation0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{name:conversations/[^/]+}:join", _ConversationService_JoinConversation0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{name:conversations/[^/]+}:leave", _ConversationService_LeaveConversation0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/{name:conversations/[^/]+/users/[^/]+}", _ConversationService_GetConversationUser0_HTTP_Handler(srv))
@@ -128,6 +141,9 @@ func RegisterConversationServiceHTTPServer(s *http.Server, srv ConversationServi
 	r.Handle("POST", "/v1/{name:conversations/[^/]+/users/[^/]+}:elect", _ConversationService_ElectConversationUser0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{name:conversations/[^/]+/users/[^/]+}:promote", _ConversationService_PromoteConversationUser0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{name:conversations/[^/]+/users/[^/]+}:demote", _ConversationService_DemoteConversationUser0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/{parent:conversations/[^/]+}/invites", _ConversationService_ListConversationInvites0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1/{parent:conversations/[^/]+}/invites", _ConversationService_CreateConversationInvite0_HTTP_Handler(srv))
+	r.Handle("DELETE", "/v1/{name:conversations/[^/]+/invites/[^/]+}", _ConversationService_DeleteConversationInvite0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/{name:conversations/[^/]+/messages/[^/]+}", _ConversationService_GetMessage0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/{parent:conversations/[^/]+}/messages", _ConversationService_ListMessages0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/{parent:conversations/[^/]+}/messages:batchGet", _ConversationService_BatchGetMessages0_HTTP_Handler(srv))
@@ -281,6 +297,28 @@ func _ConversationService_DeleteConversation0_HTTP_Handler(srv ConversationServi
 			return err
 		}
 		reply := out.(*emptypb.Empty)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _ConversationService_PreviewConversation0_HTTP_Handler(srv ConversationServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in PreviewConversationRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationConversationServicePreviewConversation)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.PreviewConversation(ctx, req.(*PreviewConversationRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*PreviewConversationResponse)
 		return ctx.Result(200, reply)
 	}
 }
@@ -530,6 +568,75 @@ func _ConversationService_DemoteConversationUser0_HTTP_Handler(srv ConversationS
 	}
 }
 
+func _ConversationService_ListConversationInvites0_HTTP_Handler(srv ConversationServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ListConversationInvitesRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationConversationServiceListConversationInvites)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListConversationInvites(ctx, req.(*ListConversationInvitesRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListConversationInvitesResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _ConversationService_CreateConversationInvite0_HTTP_Handler(srv ConversationServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in CreateConversationInviteRequest
+		if err := ctx.Bind(&in.ConversationInvite); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationConversationServiceCreateConversationInvite)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.CreateConversationInvite(ctx, req.(*CreateConversationInviteRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ConversationInvite)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _ConversationService_DeleteConversationInvite0_HTTP_Handler(srv ConversationServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in DeleteConversationInviteRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationConversationServiceDeleteConversationInvite)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.DeleteConversationInvite(ctx, req.(*DeleteConversationInviteRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*emptypb.Empty)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _ConversationService_GetMessage0_HTTP_Handler(srv ConversationServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in GetMessageRequest
@@ -702,12 +809,16 @@ type ConversationServiceHTTPClient interface {
 	BatchGetMessages(ctx context.Context, req *BatchGetMessagesRequest, opts ...http.CallOption) (rsp *BatchGetMessagesResponse, err error)
 	// CreateConversation Creates a conversation.
 	CreateConversation(ctx context.Context, req *CreateConversationRequest, opts ...http.CallOption) (rsp *Conversation, err error)
+	// CreateConversationInvite Creates an invite in a conversation.
+	CreateConversationInvite(ctx context.Context, req *CreateConversationInviteRequest, opts ...http.CallOption) (rsp *ConversationInvite, err error)
 	// CreateConversationUser Adds a user to a conversation.
 	CreateConversationUser(ctx context.Context, req *CreateConversationUserRequest, opts ...http.CallOption) (rsp *ConversationUser, err error)
 	// CreateMessage Creates a message in a conversation.
 	CreateMessage(ctx context.Context, req *CreateMessageRequest, opts ...http.CallOption) (rsp *Message, err error)
 	// DeleteConversation Deletes a conversation.
 	DeleteConversation(ctx context.Context, req *DeleteConversationRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	// DeleteConversationInvite Deletes an invite from a conversation.
+	DeleteConversationInvite(ctx context.Context, req *DeleteConversationInviteRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	// DeleteConversationUser Removes a user from a conversation.
 	DeleteConversationUser(ctx context.Context, req *DeleteConversationUserRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	// DeleteMessage Deletes a message.
@@ -724,10 +835,12 @@ type ConversationServiceHTTPClient interface {
 	// GetMessage Retrieves a message by resource name.
 	// Use `latest` as the message ID for the greatest `(create_time, id)` in the conversation.
 	GetMessage(ctx context.Context, req *GetMessageRequest, opts ...http.CallOption) (rsp *Message, err error)
-	// JoinConversation Joins a conversation.
+	// JoinConversation Joins a conversation using an invite code.
 	JoinConversation(ctx context.Context, req *JoinConversationRequest, opts ...http.CallOption) (rsp *Conversation, err error)
 	// LeaveConversation Leaves a conversation.
 	LeaveConversation(ctx context.Context, req *LeaveConversationRequest, opts ...http.CallOption) (rsp *LeaveConversationResponse, err error)
+	// ListConversationInvites Lists invites in a conversation.
+	ListConversationInvites(ctx context.Context, req *ListConversationInvitesRequest, opts ...http.CallOption) (rsp *ListConversationInvitesResponse, err error)
 	// ListConversationUsers Lists users in a conversation.
 	ListConversationUsers(ctx context.Context, req *ListConversationUsersRequest, opts ...http.CallOption) (rsp *ListConversationUsersResponse, err error)
 	// ListConversations Lists conversations for the currently authenticated user.
@@ -746,6 +859,8 @@ type ConversationServiceHTTPClient interface {
 	// Use `conversations/-` to look up messages across conversations.
 	// Names may use `latest` as the message ID within each conversation.
 	LookupMessages(ctx context.Context, req *LookupMessagesRequest, opts ...http.CallOption) (rsp *LookupMessagesResponse, err error)
+	// PreviewConversation Previews a conversation using an invite code.
+	PreviewConversation(ctx context.Context, req *PreviewConversationRequest, opts ...http.CallOption) (rsp *PreviewConversationResponse, err error)
 	// PromoteConversationUser Promotes a conversation user to admin.
 	PromoteConversationUser(ctx context.Context, req *PromoteConversationUserRequest, opts ...http.CallOption) (rsp *ConversationUser, err error)
 	// UpdateConversation Updates a conversation.
@@ -834,6 +949,24 @@ func (c *ConversationServiceHTTPClientImpl) CreateConversation(ctx context.Conte
 	return &out, nil
 }
 
+// CreateConversationInvite Creates an invite in a conversation.
+func (c *ConversationServiceHTTPClientImpl) CreateConversationInvite(ctx context.Context, in *CreateConversationInviteRequest, opts ...http.CallOption) (*ConversationInvite, error) {
+	var out ConversationInvite
+	pattern := "/v1/{parent=conversations/*}/invites"
+	path := http.BuildPath(pattern, in, http.WithQueryParams(), http.WithOmitFields("conversationInvite"))
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationConversationServiceCreateConversationInvite),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in.ConversationInvite, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // CreateConversationUser Adds a user to a conversation.
 func (c *ConversationServiceHTTPClientImpl) CreateConversationUser(ctx context.Context, in *CreateConversationUserRequest, opts ...http.CallOption) (*ConversationUser, error) {
 	var out ConversationUser
@@ -878,6 +1011,23 @@ func (c *ConversationServiceHTTPClientImpl) DeleteConversation(ctx context.Conte
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.Operation(OperationConversationServiceDeleteConversation),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DeleteConversationInvite Deletes an invite from a conversation.
+func (c *ConversationServiceHTTPClientImpl) DeleteConversationInvite(ctx context.Context, in *DeleteConversationInviteRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
+	var out emptypb.Empty
+	pattern := "/v1/{name=conversations/*/invites/*}"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationConversationServiceDeleteConversationInvite),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
@@ -1010,7 +1160,7 @@ func (c *ConversationServiceHTTPClientImpl) GetMessage(ctx context.Context, in *
 	return &out, nil
 }
 
-// JoinConversation Joins a conversation.
+// JoinConversation Joins a conversation using an invite code.
 func (c *ConversationServiceHTTPClientImpl) JoinConversation(ctx context.Context, in *JoinConversationRequest, opts ...http.CallOption) (*Conversation, error) {
 	var out Conversation
 	pattern := "/v1/{name=conversations/*}:join"
@@ -1040,6 +1190,23 @@ func (c *ConversationServiceHTTPClientImpl) LeaveConversation(ctx context.Contex
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListConversationInvites Lists invites in a conversation.
+func (c *ConversationServiceHTTPClientImpl) ListConversationInvites(ctx context.Context, in *ListConversationInvitesRequest, opts ...http.CallOption) (*ListConversationInvitesResponse, error) {
+	var out ListConversationInvitesResponse
+	pattern := "/v1/{parent=conversations/*}/invites"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationConversationServiceListConversationInvites),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1145,6 +1312,23 @@ func (c *ConversationServiceHTTPClientImpl) LookupMessages(ctx context.Context, 
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.Operation(OperationConversationServiceLookupMessages),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// PreviewConversation Previews a conversation using an invite code.
+func (c *ConversationServiceHTTPClientImpl) PreviewConversation(ctx context.Context, in *PreviewConversationRequest, opts ...http.CallOption) (*PreviewConversationResponse, error) {
+	var out PreviewConversationResponse
+	pattern := "/v1/{name=conversations/*}:preview"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationConversationServicePreviewConversation),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)

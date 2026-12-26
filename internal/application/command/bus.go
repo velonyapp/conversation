@@ -18,6 +18,8 @@ func NewBus(
 	electConversationUserHandler ElectConversationUserHandler,
 	promoteConversationUserHandler PromoteConversationUserHandler,
 	demoteConversationUserHandler DemoteConversationUserHandler,
+	createConversationInviteHandler CreateConversationInviteHandler,
+	deleteConversationInviteHandler DeleteConversationInviteHandler,
 	createMessageHandler CreateMessageHandler,
 	editMessageHandler EditMessageHandler,
 	deleteMessageHandler DeleteMessageHandler,
@@ -36,6 +38,8 @@ func NewBus(
 	register(bus, electConversationUserHandler)
 	register(bus, promoteConversationUserHandler)
 	register(bus, demoteConversationUserHandler)
+	register(bus, createConversationInviteHandler)
+	register(bus, deleteConversationInviteHandler)
 	register(bus, createMessageHandler)
 	register(bus, editMessageHandler)
 	register(bus, deleteMessageHandler)

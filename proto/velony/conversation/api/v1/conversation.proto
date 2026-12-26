@@ -6,6 +6,7 @@ import "google/api/annotations.proto";
 import "google/api/client.proto";
 import "google/api/field_behavior.proto";
 import "google/api/resource.proto";
+import "google/protobuf/duration.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/field_mask.proto";
 import "google/protobuf/timestamp.proto";
@@ -72,13 +73,21 @@ service ConversationService {
     option (google.api.method_signature) = "name";
   }
 
-  // Joins a conversation.
+  // Previews a conversation using an invite code.
+  rpc PreviewConversation(PreviewConversationRequest) returns (PreviewConversationResponse) {
+    option (google.api.http) = {
+      get: "/v1/{name=conversations/*}:preview"
+    };
+    option (google.api.method_signature) = "name,code";
+  }
+
+  // Joins a conversation using an invite code.
   rpc JoinConversation(JoinConversationRequest) returns (Conversation) {
     option (google.api.http) = {
       post: "/v1/{name=conversations/*}:join"
       body: "*"
     };
-    option (google.api.method_signature) = "name";
+    option (google.api.method_signature) = "name,code";
   }
 
   // Leaves a conversation.
@@ -164,6 +173,31 @@ service ConversationService {
     option (google.api.http) = {
       post: "/v1/{name=conversations/*/users/*}:demote"
       body: "*"
+    };
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists invites in a conversation.
+  rpc ListConversationInvites(ListConversationInvitesRequest) returns (ListConversationInvitesResponse) {
+    option (google.api.http) = {
+      get: "/v1/{parent=conversations/*}/invites"
+    };
+    option (google.api.method_signature) = "parent";
+  }
+
+  // Creates an invite in a conversation.
+  rpc CreateConversationInvite(CreateConversationInviteRequest) returns (ConversationInvite) {
+    option (google.api.http) = {
+      post: "/v1/{parent=conversations/*}/invites"
+      body: "conversation_invite"
+    };
+    option (google.api.method_signature) = "parent,conversation_invite";
+  }
+
+  // Deletes an invite from a conversation.
+  rpc DeleteConversationInvite(DeleteConversationInviteRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/v1/{name=conversations/*/invites/*}"
     };
     option (google.api.method_signature) = "name";
   }
@@ -319,6 +353,78 @@ message ConversationUser {
   ];
 }
 
+message ConversationInvite {
+  option (google.api.resource) = {
+    type    : "api.velony.app/ConversationInvite"
+    pattern : "conversations/{conversation}/invites/{conversation_invite}"
+    singular: "conversationInvite"
+    plural  : "conversationInvites"
+  };
+
+  // The resource name of the conversation invite.
+  //
+  // Format: `conversations/{conversation}/invites/{conversation_invite}`
+  string name = 1 [
+    (google.api.field_behavior) = IDENTIFIER
+  ];
+
+  // The user who created the invite, if they still exist.
+  //
+  // Format: `users/{user}`
+  optional string user = 2 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (google.api.resource_reference) = {
+    type: "api.velony.app/User"
+    }
+  ];
+
+  // The 16-character base64url invite code (12 random bytes).
+  string code = 3 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  // The number of times this invite has been used.
+  int32 use_count = 4 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  // The maximum number of times this invite can be used.
+  // If unset, the invite has no usage limit. Must be positive if set.
+  optional int32 max_use_count = 5 [
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.field_behavior) = IMMUTABLE
+  ];
+
+  // Input only. Relative time-to-live from creation.
+  // Defaults to 7 days if omitted.
+  google.protobuf.Duration ttl = 6 [
+    (google.api.field_behavior) = INPUT_ONLY,
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // The time when the invite expires.
+  google.protobuf.Timestamp expire_time = 7 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (google.api.field_behavior) = IMMUTABLE
+  ];
+
+  // Whether the invite is currently active (not expired and not exhausted).
+  bool active = 8 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  // The time when the invite was created.
+  google.protobuf.Timestamp create_time = 9 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (google.api.field_behavior) = IMMUTABLE
+  ];
+
+  // The time when the invite was last updated.
+  google.protobuf.Timestamp update_time = 10 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+}
+
 message Message {
   option (google.api.resource) = {
     type    : "api.velony.app/Message"
@@ -465,6 +571,34 @@ message DeleteConversationRequest {
   ];
 }
 
+message PreviewConversationRequest {
+  // The conversation to preview.
+  //
+  // Format: `conversations/{conversation}`
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+    type: "api.velony.app/Conversation"
+    }
+  ];
+
+  // The invite code authorizing access to the preview.
+  string code = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message PreviewConversationResponse {
+  // The conversation title.
+  string title = 1;
+
+  // The conversation description.
+  string description = 2;
+
+  // The number of users currently in the conversation.
+  int32 user_count = 3;
+}
+
 message JoinConversationRequest {
   // The conversation to join.
   //
@@ -474,6 +608,11 @@ message JoinConversationRequest {
     (google.api.resource_reference) = {
     type: "api.velony.app/Conversation"
     }
+  ];
+
+  // The invite code required to join the conversation.
+  string code = 2 [
+    (google.api.field_behavior) = REQUIRED
   ];
 }
 
@@ -661,6 +800,74 @@ message DemoteConversationUserRequest {
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
     type: "api.velony.app/ConversationUser"
+    }
+  ];
+}
+
+message ListConversationInvitesRequest {
+  // The conversation whose invites are being listed.
+  //
+  // Format: `conversations/{conversation}`
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+    type: "api.velony.app/Conversation"
+    }
+  ];
+
+  // The maximum number of conversation invites to return.
+  // Defaults to 20; values above 100 are treated as 100.
+  int32 page_size = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // A page token from a previous `ListConversationInvites` call.
+  // All other request parameters must match that call.
+  string page_token = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Filter expression following AIP-160.
+  // Supported fields: `active` (bool), e.g. `active = true` or `active = false`.
+  // When omitted, both active and inactive invites are returned.
+  string filter = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ListConversationInvitesResponse {
+  // The conversation invites in the specified conversation.
+  repeated ConversationInvite conversation_invites = 1;
+
+  // The token for the next page, if any.
+  string next_page_token = 2;
+}
+
+message CreateConversationInviteRequest {
+  // The conversation to create an invite in.
+  //
+  // Format: `conversations/{conversation}`
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+    type: "api.velony.app/Conversation"
+    }
+  ];
+
+  // The conversation invite to create.
+  ConversationInvite conversation_invite = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message DeleteConversationInviteRequest {
+  // The conversation invite to delete.
+  //
+  // Format: `conversations/{conversation}/invites/{conversation_invite}`
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+    type: "api.velony.app/ConversationInvite"
     }
   ];
 }

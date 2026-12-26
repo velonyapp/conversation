@@ -10,6 +10,7 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	durationpb "google.golang.org/protobuf/types/known/durationpb"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
 	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -245,6 +246,138 @@ func (x *ConversationUser) GetUpdateTime() *timestamppb.Timestamp {
 	return nil
 }
 
+type ConversationInvite struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The resource name of the conversation invite.
+	//
+	// Format: `conversations/{conversation}/invites/{conversation_invite}`
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The user who created the invite, if they still exist.
+	//
+	// Format: `users/{user}`
+	User *string `protobuf:"bytes,2,opt,name=user,proto3,oneof" json:"user,omitempty"`
+	// The 16-character base64url invite code (12 random bytes).
+	Code string `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"`
+	// The number of times this invite has been used.
+	UseCount int32 `protobuf:"varint,4,opt,name=use_count,json=useCount,proto3" json:"use_count,omitempty"`
+	// The maximum number of times this invite can be used.
+	// If unset, the invite has no usage limit. Must be positive if set.
+	MaxUseCount *int32 `protobuf:"varint,5,opt,name=max_use_count,json=maxUseCount,proto3,oneof" json:"max_use_count,omitempty"`
+	// Input only. Relative time-to-live from creation.
+	// Defaults to 7 days if omitted.
+	Ttl *durationpb.Duration `protobuf:"bytes,6,opt,name=ttl,proto3" json:"ttl,omitempty"`
+	// The time when the invite expires.
+	ExpireTime *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=expire_time,json=expireTime,proto3" json:"expire_time,omitempty"`
+	// Whether the invite is currently active (not expired and not exhausted).
+	Active bool `protobuf:"varint,8,opt,name=active,proto3" json:"active,omitempty"`
+	// The time when the invite was created.
+	CreateTime *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	// The time when the invite was last updated.
+	UpdateTime    *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConversationInvite) Reset() {
+	*x = ConversationInvite{}
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConversationInvite) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConversationInvite) ProtoMessage() {}
+
+func (x *ConversationInvite) ProtoReflect() protoreflect.Message {
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConversationInvite.ProtoReflect.Descriptor instead.
+func (*ConversationInvite) Descriptor() ([]byte, []int) {
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *ConversationInvite) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ConversationInvite) GetUser() string {
+	if x != nil && x.User != nil {
+		return *x.User
+	}
+	return ""
+}
+
+func (x *ConversationInvite) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *ConversationInvite) GetUseCount() int32 {
+	if x != nil {
+		return x.UseCount
+	}
+	return 0
+}
+
+func (x *ConversationInvite) GetMaxUseCount() int32 {
+	if x != nil && x.MaxUseCount != nil {
+		return *x.MaxUseCount
+	}
+	return 0
+}
+
+func (x *ConversationInvite) GetTtl() *durationpb.Duration {
+	if x != nil {
+		return x.Ttl
+	}
+	return nil
+}
+
+func (x *ConversationInvite) GetExpireTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpireTime
+	}
+	return nil
+}
+
+func (x *ConversationInvite) GetActive() bool {
+	if x != nil {
+		return x.Active
+	}
+	return false
+}
+
+func (x *ConversationInvite) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+func (x *ConversationInvite) GetUpdateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdateTime
+	}
+	return nil
+}
+
 type Message struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The resource name of the message.
@@ -267,7 +400,7 @@ type Message struct {
 
 func (x *Message) Reset() {
 	*x = Message{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[2]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -279,7 +412,7 @@ func (x *Message) String() string {
 func (*Message) ProtoMessage() {}
 
 func (x *Message) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[2]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -292,7 +425,7 @@ func (x *Message) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Message.ProtoReflect.Descriptor instead.
 func (*Message) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{2}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *Message) GetName() string {
@@ -342,7 +475,7 @@ type GetConversationRequest struct {
 
 func (x *GetConversationRequest) Reset() {
 	*x = GetConversationRequest{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[3]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -354,7 +487,7 @@ func (x *GetConversationRequest) String() string {
 func (*GetConversationRequest) ProtoMessage() {}
 
 func (x *GetConversationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[3]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -367,7 +500,7 @@ func (x *GetConversationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetConversationRequest.ProtoReflect.Descriptor instead.
 func (*GetConversationRequest) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{3}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *GetConversationRequest) GetName() string {
@@ -391,7 +524,7 @@ type ListConversationsRequest struct {
 
 func (x *ListConversationsRequest) Reset() {
 	*x = ListConversationsRequest{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[4]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -403,7 +536,7 @@ func (x *ListConversationsRequest) String() string {
 func (*ListConversationsRequest) ProtoMessage() {}
 
 func (x *ListConversationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[4]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -416,7 +549,7 @@ func (x *ListConversationsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListConversationsRequest.ProtoReflect.Descriptor instead.
 func (*ListConversationsRequest) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{4}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ListConversationsRequest) GetPageSize() int32 {
@@ -445,7 +578,7 @@ type ListConversationsResponse struct {
 
 func (x *ListConversationsResponse) Reset() {
 	*x = ListConversationsResponse{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[5]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -457,7 +590,7 @@ func (x *ListConversationsResponse) String() string {
 func (*ListConversationsResponse) ProtoMessage() {}
 
 func (x *ListConversationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[5]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -470,7 +603,7 @@ func (x *ListConversationsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListConversationsResponse.ProtoReflect.Descriptor instead.
 func (*ListConversationsResponse) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{5}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ListConversationsResponse) GetConversations() []*Conversation {
@@ -500,7 +633,7 @@ type BatchGetConversationsRequest struct {
 
 func (x *BatchGetConversationsRequest) Reset() {
 	*x = BatchGetConversationsRequest{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[6]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -512,7 +645,7 @@ func (x *BatchGetConversationsRequest) String() string {
 func (*BatchGetConversationsRequest) ProtoMessage() {}
 
 func (x *BatchGetConversationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[6]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -525,7 +658,7 @@ func (x *BatchGetConversationsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchGetConversationsRequest.ProtoReflect.Descriptor instead.
 func (*BatchGetConversationsRequest) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{6}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *BatchGetConversationsRequest) GetNames() []string {
@@ -545,7 +678,7 @@ type BatchGetConversationsResponse struct {
 
 func (x *BatchGetConversationsResponse) Reset() {
 	*x = BatchGetConversationsResponse{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[7]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -557,7 +690,7 @@ func (x *BatchGetConversationsResponse) String() string {
 func (*BatchGetConversationsResponse) ProtoMessage() {}
 
 func (x *BatchGetConversationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[7]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -570,7 +703,7 @@ func (x *BatchGetConversationsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchGetConversationsResponse.ProtoReflect.Descriptor instead.
 func (*BatchGetConversationsResponse) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{7}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *BatchGetConversationsResponse) GetConversations() []*Conversation {
@@ -593,7 +726,7 @@ type LookupConversationsRequest struct {
 
 func (x *LookupConversationsRequest) Reset() {
 	*x = LookupConversationsRequest{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[8]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -605,7 +738,7 @@ func (x *LookupConversationsRequest) String() string {
 func (*LookupConversationsRequest) ProtoMessage() {}
 
 func (x *LookupConversationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[8]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -618,7 +751,7 @@ func (x *LookupConversationsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LookupConversationsRequest.ProtoReflect.Descriptor instead.
 func (*LookupConversationsRequest) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{8}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *LookupConversationsRequest) GetNames() []string {
@@ -639,7 +772,7 @@ type LookupConversationsResponse struct {
 
 func (x *LookupConversationsResponse) Reset() {
 	*x = LookupConversationsResponse{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[9]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -651,7 +784,7 @@ func (x *LookupConversationsResponse) String() string {
 func (*LookupConversationsResponse) ProtoMessage() {}
 
 func (x *LookupConversationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[9]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -664,7 +797,7 @@ func (x *LookupConversationsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LookupConversationsResponse.ProtoReflect.Descriptor instead.
 func (*LookupConversationsResponse) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{9}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *LookupConversationsResponse) GetConversations() map[string]*Conversation {
@@ -684,7 +817,7 @@ type CreateConversationRequest struct {
 
 func (x *CreateConversationRequest) Reset() {
 	*x = CreateConversationRequest{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[10]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -696,7 +829,7 @@ func (x *CreateConversationRequest) String() string {
 func (*CreateConversationRequest) ProtoMessage() {}
 
 func (x *CreateConversationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[10]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -709,7 +842,7 @@ func (x *CreateConversationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateConversationRequest.ProtoReflect.Descriptor instead.
 func (*CreateConversationRequest) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{10}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *CreateConversationRequest) GetConversation() *Conversation {
@@ -733,7 +866,7 @@ type UpdateConversationRequest struct {
 
 func (x *UpdateConversationRequest) Reset() {
 	*x = UpdateConversationRequest{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[11]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -745,7 +878,7 @@ func (x *UpdateConversationRequest) String() string {
 func (*UpdateConversationRequest) ProtoMessage() {}
 
 func (x *UpdateConversationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[11]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -758,7 +891,7 @@ func (x *UpdateConversationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateConversationRequest.ProtoReflect.Descriptor instead.
 func (*UpdateConversationRequest) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{11}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *UpdateConversationRequest) GetConversation() *Conversation {
@@ -787,7 +920,7 @@ type DeleteConversationRequest struct {
 
 func (x *DeleteConversationRequest) Reset() {
 	*x = DeleteConversationRequest{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[12]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -799,7 +932,7 @@ func (x *DeleteConversationRequest) String() string {
 func (*DeleteConversationRequest) ProtoMessage() {}
 
 func (x *DeleteConversationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[12]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -812,7 +945,7 @@ func (x *DeleteConversationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteConversationRequest.ProtoReflect.Descriptor instead.
 func (*DeleteConversationRequest) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{12}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *DeleteConversationRequest) GetName() string {
@@ -822,19 +955,140 @@ func (x *DeleteConversationRequest) GetName() string {
 	return ""
 }
 
+type PreviewConversationRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The conversation to preview.
+	//
+	// Format: `conversations/{conversation}`
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The invite code authorizing access to the preview.
+	Code          string `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PreviewConversationRequest) Reset() {
+	*x = PreviewConversationRequest{}
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PreviewConversationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PreviewConversationRequest) ProtoMessage() {}
+
+func (x *PreviewConversationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PreviewConversationRequest.ProtoReflect.Descriptor instead.
+func (*PreviewConversationRequest) Descriptor() ([]byte, []int) {
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *PreviewConversationRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *PreviewConversationRequest) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+type PreviewConversationResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The conversation title.
+	Title string `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
+	// The conversation description.
+	Description string `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
+	// The number of users currently in the conversation.
+	UserCount     int32 `protobuf:"varint,3,opt,name=user_count,json=userCount,proto3" json:"user_count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PreviewConversationResponse) Reset() {
+	*x = PreviewConversationResponse{}
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PreviewConversationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PreviewConversationResponse) ProtoMessage() {}
+
+func (x *PreviewConversationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PreviewConversationResponse.ProtoReflect.Descriptor instead.
+func (*PreviewConversationResponse) Descriptor() ([]byte, []int) {
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *PreviewConversationResponse) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *PreviewConversationResponse) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *PreviewConversationResponse) GetUserCount() int32 {
+	if x != nil {
+		return x.UserCount
+	}
+	return 0
+}
+
 type JoinConversationRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The conversation to join.
 	//
 	// Format: `conversations/{conversation}`
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The invite code required to join the conversation.
+	Code          string `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *JoinConversationRequest) Reset() {
 	*x = JoinConversationRequest{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[13]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -846,7 +1100,7 @@ func (x *JoinConversationRequest) String() string {
 func (*JoinConversationRequest) ProtoMessage() {}
 
 func (x *JoinConversationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[13]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -859,12 +1113,19 @@ func (x *JoinConversationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JoinConversationRequest.ProtoReflect.Descriptor instead.
 func (*JoinConversationRequest) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{13}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *JoinConversationRequest) GetName() string {
 	if x != nil {
 		return x.Name
+	}
+	return ""
+}
+
+func (x *JoinConversationRequest) GetCode() string {
+	if x != nil {
+		return x.Code
 	}
 	return ""
 }
@@ -881,7 +1142,7 @@ type LeaveConversationRequest struct {
 
 func (x *LeaveConversationRequest) Reset() {
 	*x = LeaveConversationRequest{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[14]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -893,7 +1154,7 @@ func (x *LeaveConversationRequest) String() string {
 func (*LeaveConversationRequest) ProtoMessage() {}
 
 func (x *LeaveConversationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[14]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -906,7 +1167,7 @@ func (x *LeaveConversationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LeaveConversationRequest.ProtoReflect.Descriptor instead.
 func (*LeaveConversationRequest) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{14}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *LeaveConversationRequest) GetName() string {
@@ -924,7 +1185,7 @@ type LeaveConversationResponse struct {
 
 func (x *LeaveConversationResponse) Reset() {
 	*x = LeaveConversationResponse{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[15]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -936,7 +1197,7 @@ func (x *LeaveConversationResponse) String() string {
 func (*LeaveConversationResponse) ProtoMessage() {}
 
 func (x *LeaveConversationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[15]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -949,7 +1210,7 @@ func (x *LeaveConversationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LeaveConversationResponse.ProtoReflect.Descriptor instead.
 func (*LeaveConversationResponse) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{15}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{18}
 }
 
 type GetConversationUserRequest struct {
@@ -966,7 +1227,7 @@ type GetConversationUserRequest struct {
 
 func (x *GetConversationUserRequest) Reset() {
 	*x = GetConversationUserRequest{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[16]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -978,7 +1239,7 @@ func (x *GetConversationUserRequest) String() string {
 func (*GetConversationUserRequest) ProtoMessage() {}
 
 func (x *GetConversationUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[16]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -991,7 +1252,7 @@ func (x *GetConversationUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetConversationUserRequest.ProtoReflect.Descriptor instead.
 func (*GetConversationUserRequest) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{16}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *GetConversationUserRequest) GetName() string {
@@ -1019,7 +1280,7 @@ type ListConversationUsersRequest struct {
 
 func (x *ListConversationUsersRequest) Reset() {
 	*x = ListConversationUsersRequest{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[17]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1031,7 +1292,7 @@ func (x *ListConversationUsersRequest) String() string {
 func (*ListConversationUsersRequest) ProtoMessage() {}
 
 func (x *ListConversationUsersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[17]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1044,7 +1305,7 @@ func (x *ListConversationUsersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListConversationUsersRequest.ProtoReflect.Descriptor instead.
 func (*ListConversationUsersRequest) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{17}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ListConversationUsersRequest) GetParent() string {
@@ -1080,7 +1341,7 @@ type ListConversationUsersResponse struct {
 
 func (x *ListConversationUsersResponse) Reset() {
 	*x = ListConversationUsersResponse{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[18]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1092,7 +1353,7 @@ func (x *ListConversationUsersResponse) String() string {
 func (*ListConversationUsersResponse) ProtoMessage() {}
 
 func (x *ListConversationUsersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[18]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1105,7 +1366,7 @@ func (x *ListConversationUsersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListConversationUsersResponse.ProtoReflect.Descriptor instead.
 func (*ListConversationUsersResponse) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{18}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ListConversationUsersResponse) GetConversationUsers() []*ConversationUser {
@@ -1142,7 +1403,7 @@ type BatchGetConversationUsersRequest struct {
 
 func (x *BatchGetConversationUsersRequest) Reset() {
 	*x = BatchGetConversationUsersRequest{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[19]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1154,7 +1415,7 @@ func (x *BatchGetConversationUsersRequest) String() string {
 func (*BatchGetConversationUsersRequest) ProtoMessage() {}
 
 func (x *BatchGetConversationUsersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[19]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1167,7 +1428,7 @@ func (x *BatchGetConversationUsersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchGetConversationUsersRequest.ProtoReflect.Descriptor instead.
 func (*BatchGetConversationUsersRequest) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{19}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *BatchGetConversationUsersRequest) GetParent() string {
@@ -1194,7 +1455,7 @@ type BatchGetConversationUsersResponse struct {
 
 func (x *BatchGetConversationUsersResponse) Reset() {
 	*x = BatchGetConversationUsersResponse{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[20]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1206,7 +1467,7 @@ func (x *BatchGetConversationUsersResponse) String() string {
 func (*BatchGetConversationUsersResponse) ProtoMessage() {}
 
 func (x *BatchGetConversationUsersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[20]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1219,7 +1480,7 @@ func (x *BatchGetConversationUsersResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use BatchGetConversationUsersResponse.ProtoReflect.Descriptor instead.
 func (*BatchGetConversationUsersResponse) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{20}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *BatchGetConversationUsersResponse) GetConversationUsers() []*ConversationUser {
@@ -1248,7 +1509,7 @@ type LookupConversationUsersRequest struct {
 
 func (x *LookupConversationUsersRequest) Reset() {
 	*x = LookupConversationUsersRequest{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[21]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1260,7 +1521,7 @@ func (x *LookupConversationUsersRequest) String() string {
 func (*LookupConversationUsersRequest) ProtoMessage() {}
 
 func (x *LookupConversationUsersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[21]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1273,7 +1534,7 @@ func (x *LookupConversationUsersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LookupConversationUsersRequest.ProtoReflect.Descriptor instead.
 func (*LookupConversationUsersRequest) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{21}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *LookupConversationUsersRequest) GetParent() string {
@@ -1302,7 +1563,7 @@ type LookupConversationUsersResponse struct {
 
 func (x *LookupConversationUsersResponse) Reset() {
 	*x = LookupConversationUsersResponse{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[22]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1314,7 +1575,7 @@ func (x *LookupConversationUsersResponse) String() string {
 func (*LookupConversationUsersResponse) ProtoMessage() {}
 
 func (x *LookupConversationUsersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[22]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1327,7 +1588,7 @@ func (x *LookupConversationUsersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LookupConversationUsersResponse.ProtoReflect.Descriptor instead.
 func (*LookupConversationUsersResponse) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{22}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *LookupConversationUsersResponse) GetConversationUsers() map[string]*ConversationUser {
@@ -1351,7 +1612,7 @@ type CreateConversationUserRequest struct {
 
 func (x *CreateConversationUserRequest) Reset() {
 	*x = CreateConversationUserRequest{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[23]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1363,7 +1624,7 @@ func (x *CreateConversationUserRequest) String() string {
 func (*CreateConversationUserRequest) ProtoMessage() {}
 
 func (x *CreateConversationUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[23]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1376,7 +1637,7 @@ func (x *CreateConversationUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateConversationUserRequest.ProtoReflect.Descriptor instead.
 func (*CreateConversationUserRequest) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{23}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *CreateConversationUserRequest) GetParent() string {
@@ -1405,7 +1666,7 @@ type DeleteConversationUserRequest struct {
 
 func (x *DeleteConversationUserRequest) Reset() {
 	*x = DeleteConversationUserRequest{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[24]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1417,7 +1678,7 @@ func (x *DeleteConversationUserRequest) String() string {
 func (*DeleteConversationUserRequest) ProtoMessage() {}
 
 func (x *DeleteConversationUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[24]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1430,7 +1691,7 @@ func (x *DeleteConversationUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteConversationUserRequest.ProtoReflect.Descriptor instead.
 func (*DeleteConversationUserRequest) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{24}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *DeleteConversationUserRequest) GetName() string {
@@ -1452,7 +1713,7 @@ type ElectConversationUserRequest struct {
 
 func (x *ElectConversationUserRequest) Reset() {
 	*x = ElectConversationUserRequest{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[25]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1464,7 +1725,7 @@ func (x *ElectConversationUserRequest) String() string {
 func (*ElectConversationUserRequest) ProtoMessage() {}
 
 func (x *ElectConversationUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[25]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1477,7 +1738,7 @@ func (x *ElectConversationUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ElectConversationUserRequest.ProtoReflect.Descriptor instead.
 func (*ElectConversationUserRequest) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{25}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *ElectConversationUserRequest) GetName() string {
@@ -1499,7 +1760,7 @@ type PromoteConversationUserRequest struct {
 
 func (x *PromoteConversationUserRequest) Reset() {
 	*x = PromoteConversationUserRequest{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[26]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1511,7 +1772,7 @@ func (x *PromoteConversationUserRequest) String() string {
 func (*PromoteConversationUserRequest) ProtoMessage() {}
 
 func (x *PromoteConversationUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[26]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1524,7 +1785,7 @@ func (x *PromoteConversationUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PromoteConversationUserRequest.ProtoReflect.Descriptor instead.
 func (*PromoteConversationUserRequest) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{26}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *PromoteConversationUserRequest) GetName() string {
@@ -1546,7 +1807,7 @@ type DemoteConversationUserRequest struct {
 
 func (x *DemoteConversationUserRequest) Reset() {
 	*x = DemoteConversationUserRequest{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[27]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1558,7 +1819,7 @@ func (x *DemoteConversationUserRequest) String() string {
 func (*DemoteConversationUserRequest) ProtoMessage() {}
 
 func (x *DemoteConversationUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[27]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1571,10 +1832,245 @@ func (x *DemoteConversationUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DemoteConversationUserRequest.ProtoReflect.Descriptor instead.
 func (*DemoteConversationUserRequest) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{27}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *DemoteConversationUserRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type ListConversationInvitesRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The conversation whose invites are being listed.
+	//
+	// Format: `conversations/{conversation}`
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// The maximum number of conversation invites to return.
+	// Defaults to 20; values above 100 are treated as 100.
+	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// A page token from a previous `ListConversationInvites` call.
+	// All other request parameters must match that call.
+	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Filter expression following AIP-160.
+	// Supported fields: `active` (bool), e.g. `active = true` or `active = false`.
+	// When omitted, both active and inactive invites are returned.
+	Filter        string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListConversationInvitesRequest) Reset() {
+	*x = ListConversationInvitesRequest{}
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListConversationInvitesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListConversationInvitesRequest) ProtoMessage() {}
+
+func (x *ListConversationInvitesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListConversationInvitesRequest.ProtoReflect.Descriptor instead.
+func (*ListConversationInvitesRequest) Descriptor() ([]byte, []int) {
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *ListConversationInvitesRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *ListConversationInvitesRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListConversationInvitesRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListConversationInvitesRequest) GetFilter() string {
+	if x != nil {
+		return x.Filter
+	}
+	return ""
+}
+
+type ListConversationInvitesResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The conversation invites in the specified conversation.
+	ConversationInvites []*ConversationInvite `protobuf:"bytes,1,rep,name=conversation_invites,json=conversationInvites,proto3" json:"conversation_invites,omitempty"`
+	// The token for the next page, if any.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListConversationInvitesResponse) Reset() {
+	*x = ListConversationInvitesResponse{}
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListConversationInvitesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListConversationInvitesResponse) ProtoMessage() {}
+
+func (x *ListConversationInvitesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListConversationInvitesResponse.ProtoReflect.Descriptor instead.
+func (*ListConversationInvitesResponse) Descriptor() ([]byte, []int) {
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *ListConversationInvitesResponse) GetConversationInvites() []*ConversationInvite {
+	if x != nil {
+		return x.ConversationInvites
+	}
+	return nil
+}
+
+func (x *ListConversationInvitesResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+type CreateConversationInviteRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The conversation to create an invite in.
+	//
+	// Format: `conversations/{conversation}`
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// The conversation invite to create.
+	ConversationInvite *ConversationInvite `protobuf:"bytes,2,opt,name=conversation_invite,json=conversationInvite,proto3" json:"conversation_invite,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *CreateConversationInviteRequest) Reset() {
+	*x = CreateConversationInviteRequest{}
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateConversationInviteRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateConversationInviteRequest) ProtoMessage() {}
+
+func (x *CreateConversationInviteRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateConversationInviteRequest.ProtoReflect.Descriptor instead.
+func (*CreateConversationInviteRequest) Descriptor() ([]byte, []int) {
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *CreateConversationInviteRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *CreateConversationInviteRequest) GetConversationInvite() *ConversationInvite {
+	if x != nil {
+		return x.ConversationInvite
+	}
+	return nil
+}
+
+type DeleteConversationInviteRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The conversation invite to delete.
+	//
+	// Format: `conversations/{conversation}/invites/{conversation_invite}`
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteConversationInviteRequest) Reset() {
+	*x = DeleteConversationInviteRequest{}
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteConversationInviteRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteConversationInviteRequest) ProtoMessage() {}
+
+func (x *DeleteConversationInviteRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteConversationInviteRequest.ProtoReflect.Descriptor instead.
+func (*DeleteConversationInviteRequest) Descriptor() ([]byte, []int) {
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *DeleteConversationInviteRequest) GetName() string {
 	if x != nil {
 		return x.Name
 	}
@@ -1595,7 +2091,7 @@ type GetMessageRequest struct {
 
 func (x *GetMessageRequest) Reset() {
 	*x = GetMessageRequest{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[28]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1607,7 +2103,7 @@ func (x *GetMessageRequest) String() string {
 func (*GetMessageRequest) ProtoMessage() {}
 
 func (x *GetMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[28]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1620,7 +2116,7 @@ func (x *GetMessageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMessageRequest.ProtoReflect.Descriptor instead.
 func (*GetMessageRequest) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{28}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *GetMessageRequest) GetName() string {
@@ -1648,7 +2144,7 @@ type ListMessagesRequest struct {
 
 func (x *ListMessagesRequest) Reset() {
 	*x = ListMessagesRequest{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[29]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1660,7 +2156,7 @@ func (x *ListMessagesRequest) String() string {
 func (*ListMessagesRequest) ProtoMessage() {}
 
 func (x *ListMessagesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[29]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1673,7 +2169,7 @@ func (x *ListMessagesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMessagesRequest.ProtoReflect.Descriptor instead.
 func (*ListMessagesRequest) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{29}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *ListMessagesRequest) GetParent() string {
@@ -1709,7 +2205,7 @@ type ListMessagesResponse struct {
 
 func (x *ListMessagesResponse) Reset() {
 	*x = ListMessagesResponse{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[30]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1721,7 +2217,7 @@ func (x *ListMessagesResponse) String() string {
 func (*ListMessagesResponse) ProtoMessage() {}
 
 func (x *ListMessagesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[30]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1734,7 +2230,7 @@ func (x *ListMessagesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMessagesResponse.ProtoReflect.Descriptor instead.
 func (*ListMessagesResponse) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{30}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *ListMessagesResponse) GetMessages() []*Message {
@@ -1772,7 +2268,7 @@ type BatchGetMessagesRequest struct {
 
 func (x *BatchGetMessagesRequest) Reset() {
 	*x = BatchGetMessagesRequest{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[31]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1784,7 +2280,7 @@ func (x *BatchGetMessagesRequest) String() string {
 func (*BatchGetMessagesRequest) ProtoMessage() {}
 
 func (x *BatchGetMessagesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[31]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1797,7 +2293,7 @@ func (x *BatchGetMessagesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchGetMessagesRequest.ProtoReflect.Descriptor instead.
 func (*BatchGetMessagesRequest) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{31}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *BatchGetMessagesRequest) GetParent() string {
@@ -1824,7 +2320,7 @@ type BatchGetMessagesResponse struct {
 
 func (x *BatchGetMessagesResponse) Reset() {
 	*x = BatchGetMessagesResponse{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[32]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1836,7 +2332,7 @@ func (x *BatchGetMessagesResponse) String() string {
 func (*BatchGetMessagesResponse) ProtoMessage() {}
 
 func (x *BatchGetMessagesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[32]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1849,7 +2345,7 @@ func (x *BatchGetMessagesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchGetMessagesResponse.ProtoReflect.Descriptor instead.
 func (*BatchGetMessagesResponse) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{32}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *BatchGetMessagesResponse) GetMessages() []*Message {
@@ -1879,7 +2375,7 @@ type LookupMessagesRequest struct {
 
 func (x *LookupMessagesRequest) Reset() {
 	*x = LookupMessagesRequest{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[33]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1891,7 +2387,7 @@ func (x *LookupMessagesRequest) String() string {
 func (*LookupMessagesRequest) ProtoMessage() {}
 
 func (x *LookupMessagesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[33]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1904,7 +2400,7 @@ func (x *LookupMessagesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LookupMessagesRequest.ProtoReflect.Descriptor instead.
 func (*LookupMessagesRequest) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{33}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *LookupMessagesRequest) GetParent() string {
@@ -1933,7 +2429,7 @@ type LookupMessagesResponse struct {
 
 func (x *LookupMessagesResponse) Reset() {
 	*x = LookupMessagesResponse{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[34]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1945,7 +2441,7 @@ func (x *LookupMessagesResponse) String() string {
 func (*LookupMessagesResponse) ProtoMessage() {}
 
 func (x *LookupMessagesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[34]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1958,7 +2454,7 @@ func (x *LookupMessagesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LookupMessagesResponse.ProtoReflect.Descriptor instead.
 func (*LookupMessagesResponse) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{34}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *LookupMessagesResponse) GetMessages() map[string]*Message {
@@ -1985,7 +2481,7 @@ type CreateMessageRequest struct {
 
 func (x *CreateMessageRequest) Reset() {
 	*x = CreateMessageRequest{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[35]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1997,7 +2493,7 @@ func (x *CreateMessageRequest) String() string {
 func (*CreateMessageRequest) ProtoMessage() {}
 
 func (x *CreateMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[35]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2010,7 +2506,7 @@ func (x *CreateMessageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateMessageRequest.ProtoReflect.Descriptor instead.
 func (*CreateMessageRequest) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{35}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *CreateMessageRequest) GetParent() string {
@@ -2048,7 +2544,7 @@ type UpdateMessageRequest struct {
 
 func (x *UpdateMessageRequest) Reset() {
 	*x = UpdateMessageRequest{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[36]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2060,7 +2556,7 @@ func (x *UpdateMessageRequest) String() string {
 func (*UpdateMessageRequest) ProtoMessage() {}
 
 func (x *UpdateMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[36]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2073,7 +2569,7 @@ func (x *UpdateMessageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateMessageRequest.ProtoReflect.Descriptor instead.
 func (*UpdateMessageRequest) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{36}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *UpdateMessageRequest) GetMessage() *Message {
@@ -2102,7 +2598,7 @@ type DeleteMessageRequest struct {
 
 func (x *DeleteMessageRequest) Reset() {
 	*x = DeleteMessageRequest{}
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[37]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2114,7 +2610,7 @@ func (x *DeleteMessageRequest) String() string {
 func (*DeleteMessageRequest) ProtoMessage() {}
 
 func (x *DeleteMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[37]
+	mi := &file_velony_conversation_api_v1_conversation_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2127,7 +2623,7 @@ func (x *DeleteMessageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteMessageRequest.ProtoReflect.Descriptor instead.
 func (*DeleteMessageRequest) Descriptor() ([]byte, []int) {
-	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{37}
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *DeleteMessageRequest) GetName() string {
@@ -2141,7 +2637,7 @@ var File_velony_conversation_api_v1_conversation_proto protoreflect.FileDescript
 
 const file_velony_conversation_api_v1_conversation_proto_rawDesc = "" +
 	"\n" +
-	"-velony/conversation/api/v1/conversation.proto\x12\x1avelony.conversation.api.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcd\x02\n" +
+	"-velony/conversation/api/v1/conversation.proto\x12\x1avelony.conversation.api.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcd\x02\n" +
 	"\fConversation\x12\x17\n" +
 	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12\x19\n" +
 	"\x05title\x18\x02 \x01(\tB\x03\xe0A\x02R\x05title\x12%\n" +
@@ -2166,7 +2662,26 @@ const file_velony_conversation_api_v1_conversation_proto_rawDesc = "" +
 	"\x05ADMIN\x10\x02\x12\n" +
 	"\n" +
 	"\x06MEMBER\x10\x03:\x81\x01\xeaA~\n" +
-	"\x1fapi.velony.app/ConversationUser\x126conversations/{conversation}/users/{conversation_user}*\x11conversationUsers2\x10conversationUser\"\xe8\x02\n" +
+	"\x1fapi.velony.app/ConversationUser\x126conversations/{conversation}/users/{conversation_user}*\x11conversationUsers2\x10conversationUser\"\x97\x05\n" +
+	"\x12ConversationInvite\x12\x17\n" +
+	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x124\n" +
+	"\x04user\x18\x02 \x01(\tB\x1b\xe0A\x03\xfaA\x15\n" +
+	"\x13api.velony.app/UserH\x00R\x04user\x88\x01\x01\x12\x17\n" +
+	"\x04code\x18\x03 \x01(\tB\x03\xe0A\x03R\x04code\x12 \n" +
+	"\tuse_count\x18\x04 \x01(\x05B\x03\xe0A\x03R\buseCount\x12/\n" +
+	"\rmax_use_count\x18\x05 \x01(\x05B\x06\xe0A\x01\xe0A\x05H\x01R\vmaxUseCount\x88\x01\x01\x123\n" +
+	"\x03ttl\x18\x06 \x01(\v2\x19.google.protobuf.DurationB\x06\xe0A\x04\xe0A\x01R\x03ttl\x12C\n" +
+	"\vexpire_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x06\xe0A\x03\xe0A\x05R\n" +
+	"expireTime\x12\x1b\n" +
+	"\x06active\x18\b \x01(\bB\x03\xe0A\x03R\x06active\x12C\n" +
+	"\vcreate_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x06\xe0A\x03\xe0A\x05R\n" +
+	"createTime\x12@\n" +
+	"\vupdate_time\x18\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"updateTime:\x8c\x01\xeaA\x88\x01\n" +
+	"!api.velony.app/ConversationInvite\x12:conversations/{conversation}/invites/{conversation_invite}*\x13conversationInvites2\x12conversationInviteB\a\n" +
+	"\x05_userB\x10\n" +
+	"\x0e_max_use_count\"\xe8\x02\n" +
 	"\aMessage\x12\x17\n" +
 	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x124\n" +
 	"\x04user\x18\x02 \x01(\tB\x1b\xe0A\x03\xfaA\x15\n" +
@@ -2209,10 +2724,20 @@ const file_velony_conversation_api_v1_conversation_proto_rawDesc = "" +
 	"updateMask\"T\n" +
 	"\x19DeleteConversationRequest\x127\n" +
 	"\x04name\x18\x01 \x01(\tB#\xe0A\x02\xfaA\x1d\n" +
-	"\x1bapi.velony.app/ConversationR\x04name\"R\n" +
+	"\x1bapi.velony.app/ConversationR\x04name\"n\n" +
+	"\x1aPreviewConversationRequest\x127\n" +
+	"\x04name\x18\x01 \x01(\tB#\xe0A\x02\xfaA\x1d\n" +
+	"\x1bapi.velony.app/ConversationR\x04name\x12\x17\n" +
+	"\x04code\x18\x02 \x01(\tB\x03\xe0A\x02R\x04code\"t\n" +
+	"\x1bPreviewConversationResponse\x12\x14\n" +
+	"\x05title\x18\x01 \x01(\tR\x05title\x12 \n" +
+	"\vdescription\x18\x02 \x01(\tR\vdescription\x12\x1d\n" +
+	"\n" +
+	"user_count\x18\x03 \x01(\x05R\tuserCount\"k\n" +
 	"\x17JoinConversationRequest\x127\n" +
 	"\x04name\x18\x01 \x01(\tB#\xe0A\x02\xfaA\x1d\n" +
-	"\x1bapi.velony.app/ConversationR\x04name\"S\n" +
+	"\x1bapi.velony.app/ConversationR\x04name\x12\x17\n" +
+	"\x04code\x18\x02 \x01(\tB\x03\xe0A\x02R\x04code\"S\n" +
 	"\x18LeaveConversationRequest\x127\n" +
 	"\x04name\x18\x01 \x01(\tB#\xe0A\x02\xfaA\x1d\n" +
 	"\x1bapi.velony.app/ConversationR\x04name\"\x1b\n" +
@@ -2261,7 +2786,24 @@ const file_velony_conversation_api_v1_conversation_proto_rawDesc = "" +
 	"\x1fapi.velony.app/ConversationUserR\x04name\"\\\n" +
 	"\x1dDemoteConversationUserRequest\x12;\n" +
 	"\x04name\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1fapi.velony.app/ConversationUserR\x04name\"G\n" +
+	"\x1fapi.velony.app/ConversationUserR\x04name\"\xc0\x01\n" +
+	"\x1eListConversationInvitesRequest\x12;\n" +
+	"\x06parent\x18\x01 \x01(\tB#\xe0A\x02\xfaA\x1d\n" +
+	"\x1bapi.velony.app/ConversationR\x06parent\x12 \n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\x12\x1b\n" +
+	"\x06filter\x18\x04 \x01(\tB\x03\xe0A\x01R\x06filter\"\xac\x01\n" +
+	"\x1fListConversationInvitesResponse\x12a\n" +
+	"\x14conversation_invites\x18\x01 \x03(\v2..velony.conversation.api.v1.ConversationInviteR\x13conversationInvites\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xc4\x01\n" +
+	"\x1fCreateConversationInviteRequest\x12;\n" +
+	"\x06parent\x18\x01 \x01(\tB#\xe0A\x02\xfaA\x1d\n" +
+	"\x1bapi.velony.app/ConversationR\x06parent\x12d\n" +
+	"\x13conversation_invite\x18\x02 \x01(\v2..velony.conversation.api.v1.ConversationInviteB\x03\xe0A\x01R\x12conversationInvite\"`\n" +
+	"\x1fDeleteConversationInviteRequest\x12=\n" +
+	"\x04name\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
+	"!api.velony.app/ConversationInviteR\x04name\"G\n" +
 	"\x11GetMessageRequest\x122\n" +
 	"\x04name\x18\x01 \x01(\tB\x1e\xe0A\x02\xfaA\x18\n" +
 	"\x16api.velony.app/MessageR\x04name\"\x98\x01\n" +
@@ -2303,7 +2845,7 @@ const file_velony_conversation_api_v1_conversation_proto_rawDesc = "" +
 	"updateMask\"J\n" +
 	"\x14DeleteMessageRequest\x122\n" +
 	"\x04name\x18\x01 \x01(\tB\x1e\xe0A\x02\xfaA\x18\n" +
-	"\x16api.velony.app/MessageR\x04name2\xbc#\n" +
+	"\x16api.velony.app/MessageR\x04name2\xdf)\n" +
 	"\x13ConversationService\x12\x9a\x01\n" +
 	"\x0fGetConversation\x122.velony.conversation.api.v1.GetConversationRequest\x1a(.velony.conversation.api.v1.Conversation\")\xdaA\x04name\x82\xd3\xe4\x93\x02\x1c\x12\x1a/v1/{name=conversations/*}\x12\x9b\x01\n" +
 	"\x11ListConversations\x124.velony.conversation.api.v1.ListConversationsRequest\x1a5.velony.conversation.api.v1.ListConversationsResponse\"\x19\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/conversations\x12\xb0\x01\n" +
@@ -2311,8 +2853,9 @@ const file_velony_conversation_api_v1_conversation_proto_rawDesc = "" +
 	"\x13LookupConversations\x126.velony.conversation.api.v1.LookupConversationsRequest\x1a7.velony.conversation.api.v1.LookupConversationsResponse\" \x82\xd3\xe4\x93\x02\x1a\x12\x18/v1/conversations:lookup\x12\xad\x01\n" +
 	"\x12CreateConversation\x125.velony.conversation.api.v1.CreateConversationRequest\x1a(.velony.conversation.api.v1.Conversation\"6\xdaA\fconversation\x82\xd3\xe4\x93\x02!:\fconversation\"\x11/v1/conversations\x12\xcf\x01\n" +
 	"\x12UpdateConversation\x125.velony.conversation.api.v1.UpdateConversationRequest\x1a(.velony.conversation.api.v1.Conversation\"X\xdaA\x18conversation,update_mask\x82\xd3\xe4\x93\x027:\fconversation2'/v1/{conversation.name=conversations/*}\x12\x8e\x01\n" +
-	"\x12DeleteConversation\x125.velony.conversation.api.v1.DeleteConversationRequest\x1a\x16.google.protobuf.Empty\")\xdaA\x04name\x82\xd3\xe4\x93\x02\x1c*\x1a/v1/{name=conversations/*}\x12\xa4\x01\n" +
-	"\x10JoinConversation\x123.velony.conversation.api.v1.JoinConversationRequest\x1a(.velony.conversation.api.v1.Conversation\"1\xdaA\x04name\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/{name=conversations/*}:join\x12\xb4\x01\n" +
+	"\x12DeleteConversation\x125.velony.conversation.api.v1.DeleteConversationRequest\x1a\x16.google.protobuf.Empty\")\xdaA\x04name\x82\xd3\xe4\x93\x02\x1c*\x1a/v1/{name=conversations/*}\x12\xbe\x01\n" +
+	"\x13PreviewConversation\x126.velony.conversation.api.v1.PreviewConversationRequest\x1a7.velony.conversation.api.v1.PreviewConversationResponse\"6\xdaA\tname,code\x82\xd3\xe4\x93\x02$\x12\"/v1/{name=conversations/*}:preview\x12\xa9\x01\n" +
+	"\x10JoinConversation\x123.velony.conversation.api.v1.JoinConversationRequest\x1a(.velony.conversation.api.v1.Conversation\"6\xdaA\tname,code\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/{name=conversations/*}:join\x12\xb4\x01\n" +
 	"\x11LeaveConversation\x124.velony.conversation.api.v1.LeaveConversationRequest\x1a5.velony.conversation.api.v1.LeaveConversationResponse\"2\xdaA\x04name\x82\xd3\xe4\x93\x02%:\x01*\" /v1/{name=conversations/*}:leave\x12\xae\x01\n" +
 	"\x13GetConversationUser\x126.velony.conversation.api.v1.GetConversationUserRequest\x1a,.velony.conversation.api.v1.ConversationUser\"1\xdaA\x04name\x82\xd3\xe4\x93\x02$\x12\"/v1/{name=conversations/*/users/*}\x12\xc1\x01\n" +
 	"\x15ListConversationUsers\x128.velony.conversation.api.v1.ListConversationUsersRequest\x1a9.velony.conversation.api.v1.ListConversationUsersResponse\"3\xdaA\x06parent\x82\xd3\xe4\x93\x02$\x12\"/v1/{parent=conversations/*}/users\x12\xcd\x01\n" +
@@ -2322,7 +2865,10 @@ const file_velony_conversation_api_v1_conversation_proto_rawDesc = "" +
 	"\x16DeleteConversationUser\x129.velony.conversation.api.v1.DeleteConversationUserRequest\x1a\x16.google.protobuf.Empty\"1\xdaA\x04name\x82\xd3\xe4\x93\x02$*\"/v1/{name=conversations/*/users/*}\x12\xbb\x01\n" +
 	"\x15ElectConversationUser\x128.velony.conversation.api.v1.ElectConversationUserRequest\x1a,.velony.conversation.api.v1.ConversationUser\":\xdaA\x04name\x82\xd3\xe4\x93\x02-:\x01*\"(/v1/{name=conversations/*/users/*}:elect\x12\xc1\x01\n" +
 	"\x17PromoteConversationUser\x12:.velony.conversation.api.v1.PromoteConversationUserRequest\x1a,.velony.conversation.api.v1.ConversationUser\"<\xdaA\x04name\x82\xd3\xe4\x93\x02/:\x01*\"*/v1/{name=conversations/*/users/*}:promote\x12\xbe\x01\n" +
-	"\x16DemoteConversationUser\x129.velony.conversation.api.v1.DemoteConversationUserRequest\x1a,.velony.conversation.api.v1.ConversationUser\";\xdaA\x04name\x82\xd3\xe4\x93\x02.:\x01*\")/v1/{name=conversations/*/users/*}:demote\x12\x96\x01\n" +
+	"\x16DemoteConversationUser\x129.velony.conversation.api.v1.DemoteConversationUserRequest\x1a,.velony.conversation.api.v1.ConversationUser\";\xdaA\x04name\x82\xd3\xe4\x93\x02.:\x01*\")/v1/{name=conversations/*/users/*}:demote\x12\xc9\x01\n" +
+	"\x17ListConversationInvites\x12:.velony.conversation.api.v1.ListConversationInvitesRequest\x1a;.velony.conversation.api.v1.ListConversationInvitesResponse\"5\xdaA\x06parent\x82\xd3\xe4\x93\x02&\x12$/v1/{parent=conversations/*}/invites\x12\xe7\x01\n" +
+	"\x18CreateConversationInvite\x12;.velony.conversation.api.v1.CreateConversationInviteRequest\x1a..velony.conversation.api.v1.ConversationInvite\"^\xdaA\x1aparent,conversation_invite\x82\xd3\xe4\x93\x02;:\x13conversation_invite\"$/v1/{parent=conversations/*}/invites\x12\xa4\x01\n" +
+	"\x18DeleteConversationInvite\x12;.velony.conversation.api.v1.DeleteConversationInviteRequest\x1a\x16.google.protobuf.Empty\"3\xdaA\x04name\x82\xd3\xe4\x93\x02&*$/v1/{name=conversations/*/invites/*}\x12\x96\x01\n" +
 	"\n" +
 	"GetMessage\x12-.velony.conversation.api.v1.GetMessageRequest\x1a#.velony.conversation.api.v1.Message\"4\xdaA\x04name\x82\xd3\xe4\x93\x02'\x12%/v1/{name=conversations/*/messages/*}\x12\xa9\x01\n" +
 	"\fListMessages\x12/.velony.conversation.api.v1.ListMessagesRequest\x1a0.velony.conversation.api.v1.ListMessagesResponse\"6\xdaA\x06parent\x82\xd3\xe4\x93\x02'\x12%/v1/{parent=conversations/*}/messages\x12\xb5\x01\n" +
@@ -2345,136 +2891,158 @@ func file_velony_conversation_api_v1_conversation_proto_rawDescGZIP() []byte {
 }
 
 var file_velony_conversation_api_v1_conversation_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_velony_conversation_api_v1_conversation_proto_msgTypes = make([]protoimpl.MessageInfo, 41)
+var file_velony_conversation_api_v1_conversation_proto_msgTypes = make([]protoimpl.MessageInfo, 48)
 var file_velony_conversation_api_v1_conversation_proto_goTypes = []any{
 	(ConversationUser_Role)(0),                // 0: velony.conversation.api.v1.ConversationUser.Role
 	(*Conversation)(nil),                      // 1: velony.conversation.api.v1.Conversation
 	(*ConversationUser)(nil),                  // 2: velony.conversation.api.v1.ConversationUser
-	(*Message)(nil),                           // 3: velony.conversation.api.v1.Message
-	(*GetConversationRequest)(nil),            // 4: velony.conversation.api.v1.GetConversationRequest
-	(*ListConversationsRequest)(nil),          // 5: velony.conversation.api.v1.ListConversationsRequest
-	(*ListConversationsResponse)(nil),         // 6: velony.conversation.api.v1.ListConversationsResponse
-	(*BatchGetConversationsRequest)(nil),      // 7: velony.conversation.api.v1.BatchGetConversationsRequest
-	(*BatchGetConversationsResponse)(nil),     // 8: velony.conversation.api.v1.BatchGetConversationsResponse
-	(*LookupConversationsRequest)(nil),        // 9: velony.conversation.api.v1.LookupConversationsRequest
-	(*LookupConversationsResponse)(nil),       // 10: velony.conversation.api.v1.LookupConversationsResponse
-	(*CreateConversationRequest)(nil),         // 11: velony.conversation.api.v1.CreateConversationRequest
-	(*UpdateConversationRequest)(nil),         // 12: velony.conversation.api.v1.UpdateConversationRequest
-	(*DeleteConversationRequest)(nil),         // 13: velony.conversation.api.v1.DeleteConversationRequest
-	(*JoinConversationRequest)(nil),           // 14: velony.conversation.api.v1.JoinConversationRequest
-	(*LeaveConversationRequest)(nil),          // 15: velony.conversation.api.v1.LeaveConversationRequest
-	(*LeaveConversationResponse)(nil),         // 16: velony.conversation.api.v1.LeaveConversationResponse
-	(*GetConversationUserRequest)(nil),        // 17: velony.conversation.api.v1.GetConversationUserRequest
-	(*ListConversationUsersRequest)(nil),      // 18: velony.conversation.api.v1.ListConversationUsersRequest
-	(*ListConversationUsersResponse)(nil),     // 19: velony.conversation.api.v1.ListConversationUsersResponse
-	(*BatchGetConversationUsersRequest)(nil),  // 20: velony.conversation.api.v1.BatchGetConversationUsersRequest
-	(*BatchGetConversationUsersResponse)(nil), // 21: velony.conversation.api.v1.BatchGetConversationUsersResponse
-	(*LookupConversationUsersRequest)(nil),    // 22: velony.conversation.api.v1.LookupConversationUsersRequest
-	(*LookupConversationUsersResponse)(nil),   // 23: velony.conversation.api.v1.LookupConversationUsersResponse
-	(*CreateConversationUserRequest)(nil),     // 24: velony.conversation.api.v1.CreateConversationUserRequest
-	(*DeleteConversationUserRequest)(nil),     // 25: velony.conversation.api.v1.DeleteConversationUserRequest
-	(*ElectConversationUserRequest)(nil),      // 26: velony.conversation.api.v1.ElectConversationUserRequest
-	(*PromoteConversationUserRequest)(nil),    // 27: velony.conversation.api.v1.PromoteConversationUserRequest
-	(*DemoteConversationUserRequest)(nil),     // 28: velony.conversation.api.v1.DemoteConversationUserRequest
-	(*GetMessageRequest)(nil),                 // 29: velony.conversation.api.v1.GetMessageRequest
-	(*ListMessagesRequest)(nil),               // 30: velony.conversation.api.v1.ListMessagesRequest
-	(*ListMessagesResponse)(nil),              // 31: velony.conversation.api.v1.ListMessagesResponse
-	(*BatchGetMessagesRequest)(nil),           // 32: velony.conversation.api.v1.BatchGetMessagesRequest
-	(*BatchGetMessagesResponse)(nil),          // 33: velony.conversation.api.v1.BatchGetMessagesResponse
-	(*LookupMessagesRequest)(nil),             // 34: velony.conversation.api.v1.LookupMessagesRequest
-	(*LookupMessagesResponse)(nil),            // 35: velony.conversation.api.v1.LookupMessagesResponse
-	(*CreateMessageRequest)(nil),              // 36: velony.conversation.api.v1.CreateMessageRequest
-	(*UpdateMessageRequest)(nil),              // 37: velony.conversation.api.v1.UpdateMessageRequest
-	(*DeleteMessageRequest)(nil),              // 38: velony.conversation.api.v1.DeleteMessageRequest
-	nil,                                       // 39: velony.conversation.api.v1.LookupConversationsResponse.ConversationsEntry
-	nil,                                       // 40: velony.conversation.api.v1.LookupConversationUsersResponse.ConversationUsersEntry
-	nil,                                       // 41: velony.conversation.api.v1.LookupMessagesResponse.MessagesEntry
-	(*timestamppb.Timestamp)(nil),             // 42: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),             // 43: google.protobuf.FieldMask
-	(*emptypb.Empty)(nil),                     // 44: google.protobuf.Empty
+	(*ConversationInvite)(nil),                // 3: velony.conversation.api.v1.ConversationInvite
+	(*Message)(nil),                           // 4: velony.conversation.api.v1.Message
+	(*GetConversationRequest)(nil),            // 5: velony.conversation.api.v1.GetConversationRequest
+	(*ListConversationsRequest)(nil),          // 6: velony.conversation.api.v1.ListConversationsRequest
+	(*ListConversationsResponse)(nil),         // 7: velony.conversation.api.v1.ListConversationsResponse
+	(*BatchGetConversationsRequest)(nil),      // 8: velony.conversation.api.v1.BatchGetConversationsRequest
+	(*BatchGetConversationsResponse)(nil),     // 9: velony.conversation.api.v1.BatchGetConversationsResponse
+	(*LookupConversationsRequest)(nil),        // 10: velony.conversation.api.v1.LookupConversationsRequest
+	(*LookupConversationsResponse)(nil),       // 11: velony.conversation.api.v1.LookupConversationsResponse
+	(*CreateConversationRequest)(nil),         // 12: velony.conversation.api.v1.CreateConversationRequest
+	(*UpdateConversationRequest)(nil),         // 13: velony.conversation.api.v1.UpdateConversationRequest
+	(*DeleteConversationRequest)(nil),         // 14: velony.conversation.api.v1.DeleteConversationRequest
+	(*PreviewConversationRequest)(nil),        // 15: velony.conversation.api.v1.PreviewConversationRequest
+	(*PreviewConversationResponse)(nil),       // 16: velony.conversation.api.v1.PreviewConversationResponse
+	(*JoinConversationRequest)(nil),           // 17: velony.conversation.api.v1.JoinConversationRequest
+	(*LeaveConversationRequest)(nil),          // 18: velony.conversation.api.v1.LeaveConversationRequest
+	(*LeaveConversationResponse)(nil),         // 19: velony.conversation.api.v1.LeaveConversationResponse
+	(*GetConversationUserRequest)(nil),        // 20: velony.conversation.api.v1.GetConversationUserRequest
+	(*ListConversationUsersRequest)(nil),      // 21: velony.conversation.api.v1.ListConversationUsersRequest
+	(*ListConversationUsersResponse)(nil),     // 22: velony.conversation.api.v1.ListConversationUsersResponse
+	(*BatchGetConversationUsersRequest)(nil),  // 23: velony.conversation.api.v1.BatchGetConversationUsersRequest
+	(*BatchGetConversationUsersResponse)(nil), // 24: velony.conversation.api.v1.BatchGetConversationUsersResponse
+	(*LookupConversationUsersRequest)(nil),    // 25: velony.conversation.api.v1.LookupConversationUsersRequest
+	(*LookupConversationUsersResponse)(nil),   // 26: velony.conversation.api.v1.LookupConversationUsersResponse
+	(*CreateConversationUserRequest)(nil),     // 27: velony.conversation.api.v1.CreateConversationUserRequest
+	(*DeleteConversationUserRequest)(nil),     // 28: velony.conversation.api.v1.DeleteConversationUserRequest
+	(*ElectConversationUserRequest)(nil),      // 29: velony.conversation.api.v1.ElectConversationUserRequest
+	(*PromoteConversationUserRequest)(nil),    // 30: velony.conversation.api.v1.PromoteConversationUserRequest
+	(*DemoteConversationUserRequest)(nil),     // 31: velony.conversation.api.v1.DemoteConversationUserRequest
+	(*ListConversationInvitesRequest)(nil),    // 32: velony.conversation.api.v1.ListConversationInvitesRequest
+	(*ListConversationInvitesResponse)(nil),   // 33: velony.conversation.api.v1.ListConversationInvitesResponse
+	(*CreateConversationInviteRequest)(nil),   // 34: velony.conversation.api.v1.CreateConversationInviteRequest
+	(*DeleteConversationInviteRequest)(nil),   // 35: velony.conversation.api.v1.DeleteConversationInviteRequest
+	(*GetMessageRequest)(nil),                 // 36: velony.conversation.api.v1.GetMessageRequest
+	(*ListMessagesRequest)(nil),               // 37: velony.conversation.api.v1.ListMessagesRequest
+	(*ListMessagesResponse)(nil),              // 38: velony.conversation.api.v1.ListMessagesResponse
+	(*BatchGetMessagesRequest)(nil),           // 39: velony.conversation.api.v1.BatchGetMessagesRequest
+	(*BatchGetMessagesResponse)(nil),          // 40: velony.conversation.api.v1.BatchGetMessagesResponse
+	(*LookupMessagesRequest)(nil),             // 41: velony.conversation.api.v1.LookupMessagesRequest
+	(*LookupMessagesResponse)(nil),            // 42: velony.conversation.api.v1.LookupMessagesResponse
+	(*CreateMessageRequest)(nil),              // 43: velony.conversation.api.v1.CreateMessageRequest
+	(*UpdateMessageRequest)(nil),              // 44: velony.conversation.api.v1.UpdateMessageRequest
+	(*DeleteMessageRequest)(nil),              // 45: velony.conversation.api.v1.DeleteMessageRequest
+	nil,                                       // 46: velony.conversation.api.v1.LookupConversationsResponse.ConversationsEntry
+	nil,                                       // 47: velony.conversation.api.v1.LookupConversationUsersResponse.ConversationUsersEntry
+	nil,                                       // 48: velony.conversation.api.v1.LookupMessagesResponse.MessagesEntry
+	(*timestamppb.Timestamp)(nil),             // 49: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),               // 50: google.protobuf.Duration
+	(*fieldmaskpb.FieldMask)(nil),             // 51: google.protobuf.FieldMask
+	(*emptypb.Empty)(nil),                     // 52: google.protobuf.Empty
 }
 var file_velony_conversation_api_v1_conversation_proto_depIdxs = []int32{
-	42, // 0: velony.conversation.api.v1.Conversation.create_time:type_name -> google.protobuf.Timestamp
-	42, // 1: velony.conversation.api.v1.Conversation.update_time:type_name -> google.protobuf.Timestamp
+	49, // 0: velony.conversation.api.v1.Conversation.create_time:type_name -> google.protobuf.Timestamp
+	49, // 1: velony.conversation.api.v1.Conversation.update_time:type_name -> google.protobuf.Timestamp
 	0,  // 2: velony.conversation.api.v1.ConversationUser.role:type_name -> velony.conversation.api.v1.ConversationUser.Role
-	42, // 3: velony.conversation.api.v1.ConversationUser.create_time:type_name -> google.protobuf.Timestamp
-	42, // 4: velony.conversation.api.v1.ConversationUser.update_time:type_name -> google.protobuf.Timestamp
-	42, // 5: velony.conversation.api.v1.Message.create_time:type_name -> google.protobuf.Timestamp
-	42, // 6: velony.conversation.api.v1.Message.update_time:type_name -> google.protobuf.Timestamp
-	1,  // 7: velony.conversation.api.v1.ListConversationsResponse.conversations:type_name -> velony.conversation.api.v1.Conversation
-	1,  // 8: velony.conversation.api.v1.BatchGetConversationsResponse.conversations:type_name -> velony.conversation.api.v1.Conversation
-	39, // 9: velony.conversation.api.v1.LookupConversationsResponse.conversations:type_name -> velony.conversation.api.v1.LookupConversationsResponse.ConversationsEntry
-	1,  // 10: velony.conversation.api.v1.CreateConversationRequest.conversation:type_name -> velony.conversation.api.v1.Conversation
-	1,  // 11: velony.conversation.api.v1.UpdateConversationRequest.conversation:type_name -> velony.conversation.api.v1.Conversation
-	43, // 12: velony.conversation.api.v1.UpdateConversationRequest.update_mask:type_name -> google.protobuf.FieldMask
-	2,  // 13: velony.conversation.api.v1.ListConversationUsersResponse.conversation_users:type_name -> velony.conversation.api.v1.ConversationUser
-	2,  // 14: velony.conversation.api.v1.BatchGetConversationUsersResponse.conversation_users:type_name -> velony.conversation.api.v1.ConversationUser
-	40, // 15: velony.conversation.api.v1.LookupConversationUsersResponse.conversation_users:type_name -> velony.conversation.api.v1.LookupConversationUsersResponse.ConversationUsersEntry
-	2,  // 16: velony.conversation.api.v1.CreateConversationUserRequest.conversation_user:type_name -> velony.conversation.api.v1.ConversationUser
-	3,  // 17: velony.conversation.api.v1.ListMessagesResponse.messages:type_name -> velony.conversation.api.v1.Message
-	3,  // 18: velony.conversation.api.v1.BatchGetMessagesResponse.messages:type_name -> velony.conversation.api.v1.Message
-	41, // 19: velony.conversation.api.v1.LookupMessagesResponse.messages:type_name -> velony.conversation.api.v1.LookupMessagesResponse.MessagesEntry
-	3,  // 20: velony.conversation.api.v1.CreateMessageRequest.message:type_name -> velony.conversation.api.v1.Message
-	3,  // 21: velony.conversation.api.v1.UpdateMessageRequest.message:type_name -> velony.conversation.api.v1.Message
-	43, // 22: velony.conversation.api.v1.UpdateMessageRequest.update_mask:type_name -> google.protobuf.FieldMask
-	1,  // 23: velony.conversation.api.v1.LookupConversationsResponse.ConversationsEntry.value:type_name -> velony.conversation.api.v1.Conversation
-	2,  // 24: velony.conversation.api.v1.LookupConversationUsersResponse.ConversationUsersEntry.value:type_name -> velony.conversation.api.v1.ConversationUser
-	3,  // 25: velony.conversation.api.v1.LookupMessagesResponse.MessagesEntry.value:type_name -> velony.conversation.api.v1.Message
-	4,  // 26: velony.conversation.api.v1.ConversationService.GetConversation:input_type -> velony.conversation.api.v1.GetConversationRequest
-	5,  // 27: velony.conversation.api.v1.ConversationService.ListConversations:input_type -> velony.conversation.api.v1.ListConversationsRequest
-	7,  // 28: velony.conversation.api.v1.ConversationService.BatchGetConversations:input_type -> velony.conversation.api.v1.BatchGetConversationsRequest
-	9,  // 29: velony.conversation.api.v1.ConversationService.LookupConversations:input_type -> velony.conversation.api.v1.LookupConversationsRequest
-	11, // 30: velony.conversation.api.v1.ConversationService.CreateConversation:input_type -> velony.conversation.api.v1.CreateConversationRequest
-	12, // 31: velony.conversation.api.v1.ConversationService.UpdateConversation:input_type -> velony.conversation.api.v1.UpdateConversationRequest
-	13, // 32: velony.conversation.api.v1.ConversationService.DeleteConversation:input_type -> velony.conversation.api.v1.DeleteConversationRequest
-	14, // 33: velony.conversation.api.v1.ConversationService.JoinConversation:input_type -> velony.conversation.api.v1.JoinConversationRequest
-	15, // 34: velony.conversation.api.v1.ConversationService.LeaveConversation:input_type -> velony.conversation.api.v1.LeaveConversationRequest
-	17, // 35: velony.conversation.api.v1.ConversationService.GetConversationUser:input_type -> velony.conversation.api.v1.GetConversationUserRequest
-	18, // 36: velony.conversation.api.v1.ConversationService.ListConversationUsers:input_type -> velony.conversation.api.v1.ListConversationUsersRequest
-	20, // 37: velony.conversation.api.v1.ConversationService.BatchGetConversationUsers:input_type -> velony.conversation.api.v1.BatchGetConversationUsersRequest
-	22, // 38: velony.conversation.api.v1.ConversationService.LookupConversationUsers:input_type -> velony.conversation.api.v1.LookupConversationUsersRequest
-	24, // 39: velony.conversation.api.v1.ConversationService.CreateConversationUser:input_type -> velony.conversation.api.v1.CreateConversationUserRequest
-	25, // 40: velony.conversation.api.v1.ConversationService.DeleteConversationUser:input_type -> velony.conversation.api.v1.DeleteConversationUserRequest
-	26, // 41: velony.conversation.api.v1.ConversationService.ElectConversationUser:input_type -> velony.conversation.api.v1.ElectConversationUserRequest
-	27, // 42: velony.conversation.api.v1.ConversationService.PromoteConversationUser:input_type -> velony.conversation.api.v1.PromoteConversationUserRequest
-	28, // 43: velony.conversation.api.v1.ConversationService.DemoteConversationUser:input_type -> velony.conversation.api.v1.DemoteConversationUserRequest
-	29, // 44: velony.conversation.api.v1.ConversationService.GetMessage:input_type -> velony.conversation.api.v1.GetMessageRequest
-	30, // 45: velony.conversation.api.v1.ConversationService.ListMessages:input_type -> velony.conversation.api.v1.ListMessagesRequest
-	32, // 46: velony.conversation.api.v1.ConversationService.BatchGetMessages:input_type -> velony.conversation.api.v1.BatchGetMessagesRequest
-	34, // 47: velony.conversation.api.v1.ConversationService.LookupMessages:input_type -> velony.conversation.api.v1.LookupMessagesRequest
-	36, // 48: velony.conversation.api.v1.ConversationService.CreateMessage:input_type -> velony.conversation.api.v1.CreateMessageRequest
-	37, // 49: velony.conversation.api.v1.ConversationService.UpdateMessage:input_type -> velony.conversation.api.v1.UpdateMessageRequest
-	38, // 50: velony.conversation.api.v1.ConversationService.DeleteMessage:input_type -> velony.conversation.api.v1.DeleteMessageRequest
-	1,  // 51: velony.conversation.api.v1.ConversationService.GetConversation:output_type -> velony.conversation.api.v1.Conversation
-	6,  // 52: velony.conversation.api.v1.ConversationService.ListConversations:output_type -> velony.conversation.api.v1.ListConversationsResponse
-	8,  // 53: velony.conversation.api.v1.ConversationService.BatchGetConversations:output_type -> velony.conversation.api.v1.BatchGetConversationsResponse
-	10, // 54: velony.conversation.api.v1.ConversationService.LookupConversations:output_type -> velony.conversation.api.v1.LookupConversationsResponse
-	1,  // 55: velony.conversation.api.v1.ConversationService.CreateConversation:output_type -> velony.conversation.api.v1.Conversation
-	1,  // 56: velony.conversation.api.v1.ConversationService.UpdateConversation:output_type -> velony.conversation.api.v1.Conversation
-	44, // 57: velony.conversation.api.v1.ConversationService.DeleteConversation:output_type -> google.protobuf.Empty
-	1,  // 58: velony.conversation.api.v1.ConversationService.JoinConversation:output_type -> velony.conversation.api.v1.Conversation
-	16, // 59: velony.conversation.api.v1.ConversationService.LeaveConversation:output_type -> velony.conversation.api.v1.LeaveConversationResponse
-	2,  // 60: velony.conversation.api.v1.ConversationService.GetConversationUser:output_type -> velony.conversation.api.v1.ConversationUser
-	19, // 61: velony.conversation.api.v1.ConversationService.ListConversationUsers:output_type -> velony.conversation.api.v1.ListConversationUsersResponse
-	21, // 62: velony.conversation.api.v1.ConversationService.BatchGetConversationUsers:output_type -> velony.conversation.api.v1.BatchGetConversationUsersResponse
-	23, // 63: velony.conversation.api.v1.ConversationService.LookupConversationUsers:output_type -> velony.conversation.api.v1.LookupConversationUsersResponse
-	2,  // 64: velony.conversation.api.v1.ConversationService.CreateConversationUser:output_type -> velony.conversation.api.v1.ConversationUser
-	44, // 65: velony.conversation.api.v1.ConversationService.DeleteConversationUser:output_type -> google.protobuf.Empty
-	2,  // 66: velony.conversation.api.v1.ConversationService.ElectConversationUser:output_type -> velony.conversation.api.v1.ConversationUser
-	2,  // 67: velony.conversation.api.v1.ConversationService.PromoteConversationUser:output_type -> velony.conversation.api.v1.ConversationUser
-	2,  // 68: velony.conversation.api.v1.ConversationService.DemoteConversationUser:output_type -> velony.conversation.api.v1.ConversationUser
-	3,  // 69: velony.conversation.api.v1.ConversationService.GetMessage:output_type -> velony.conversation.api.v1.Message
-	31, // 70: velony.conversation.api.v1.ConversationService.ListMessages:output_type -> velony.conversation.api.v1.ListMessagesResponse
-	33, // 71: velony.conversation.api.v1.ConversationService.BatchGetMessages:output_type -> velony.conversation.api.v1.BatchGetMessagesResponse
-	35, // 72: velony.conversation.api.v1.ConversationService.LookupMessages:output_type -> velony.conversation.api.v1.LookupMessagesResponse
-	3,  // 73: velony.conversation.api.v1.ConversationService.CreateMessage:output_type -> velony.conversation.api.v1.Message
-	3,  // 74: velony.conversation.api.v1.ConversationService.UpdateMessage:output_type -> velony.conversation.api.v1.Message
-	44, // 75: velony.conversation.api.v1.ConversationService.DeleteMessage:output_type -> google.protobuf.Empty
-	51, // [51:76] is the sub-list for method output_type
-	26, // [26:51] is the sub-list for method input_type
-	26, // [26:26] is the sub-list for extension type_name
-	26, // [26:26] is the sub-list for extension extendee
-	0,  // [0:26] is the sub-list for field type_name
+	49, // 3: velony.conversation.api.v1.ConversationUser.create_time:type_name -> google.protobuf.Timestamp
+	49, // 4: velony.conversation.api.v1.ConversationUser.update_time:type_name -> google.protobuf.Timestamp
+	50, // 5: velony.conversation.api.v1.ConversationInvite.ttl:type_name -> google.protobuf.Duration
+	49, // 6: velony.conversation.api.v1.ConversationInvite.expire_time:type_name -> google.protobuf.Timestamp
+	49, // 7: velony.conversation.api.v1.ConversationInvite.create_time:type_name -> google.protobuf.Timestamp
+	49, // 8: velony.conversation.api.v1.ConversationInvite.update_time:type_name -> google.protobuf.Timestamp
+	49, // 9: velony.conversation.api.v1.Message.create_time:type_name -> google.protobuf.Timestamp
+	49, // 10: velony.conversation.api.v1.Message.update_time:type_name -> google.protobuf.Timestamp
+	1,  // 11: velony.conversation.api.v1.ListConversationsResponse.conversations:type_name -> velony.conversation.api.v1.Conversation
+	1,  // 12: velony.conversation.api.v1.BatchGetConversationsResponse.conversations:type_name -> velony.conversation.api.v1.Conversation
+	46, // 13: velony.conversation.api.v1.LookupConversationsResponse.conversations:type_name -> velony.conversation.api.v1.LookupConversationsResponse.ConversationsEntry
+	1,  // 14: velony.conversation.api.v1.CreateConversationRequest.conversation:type_name -> velony.conversation.api.v1.Conversation
+	1,  // 15: velony.conversation.api.v1.UpdateConversationRequest.conversation:type_name -> velony.conversation.api.v1.Conversation
+	51, // 16: velony.conversation.api.v1.UpdateConversationRequest.update_mask:type_name -> google.protobuf.FieldMask
+	2,  // 17: velony.conversation.api.v1.ListConversationUsersResponse.conversation_users:type_name -> velony.conversation.api.v1.ConversationUser
+	2,  // 18: velony.conversation.api.v1.BatchGetConversationUsersResponse.conversation_users:type_name -> velony.conversation.api.v1.ConversationUser
+	47, // 19: velony.conversation.api.v1.LookupConversationUsersResponse.conversation_users:type_name -> velony.conversation.api.v1.LookupConversationUsersResponse.ConversationUsersEntry
+	2,  // 20: velony.conversation.api.v1.CreateConversationUserRequest.conversation_user:type_name -> velony.conversation.api.v1.ConversationUser
+	3,  // 21: velony.conversation.api.v1.ListConversationInvitesResponse.conversation_invites:type_name -> velony.conversation.api.v1.ConversationInvite
+	3,  // 22: velony.conversation.api.v1.CreateConversationInviteRequest.conversation_invite:type_name -> velony.conversation.api.v1.ConversationInvite
+	4,  // 23: velony.conversation.api.v1.ListMessagesResponse.messages:type_name -> velony.conversation.api.v1.Message
+	4,  // 24: velony.conversation.api.v1.BatchGetMessagesResponse.messages:type_name -> velony.conversation.api.v1.Message
+	48, // 25: velony.conversation.api.v1.LookupMessagesResponse.messages:type_name -> velony.conversation.api.v1.LookupMessagesResponse.MessagesEntry
+	4,  // 26: velony.conversation.api.v1.CreateMessageRequest.message:type_name -> velony.conversation.api.v1.Message
+	4,  // 27: velony.conversation.api.v1.UpdateMessageRequest.message:type_name -> velony.conversation.api.v1.Message
+	51, // 28: velony.conversation.api.v1.UpdateMessageRequest.update_mask:type_name -> google.protobuf.FieldMask
+	1,  // 29: velony.conversation.api.v1.LookupConversationsResponse.ConversationsEntry.value:type_name -> velony.conversation.api.v1.Conversation
+	2,  // 30: velony.conversation.api.v1.LookupConversationUsersResponse.ConversationUsersEntry.value:type_name -> velony.conversation.api.v1.ConversationUser
+	4,  // 31: velony.conversation.api.v1.LookupMessagesResponse.MessagesEntry.value:type_name -> velony.conversation.api.v1.Message
+	5,  // 32: velony.conversation.api.v1.ConversationService.GetConversation:input_type -> velony.conversation.api.v1.GetConversationRequest
+	6,  // 33: velony.conversation.api.v1.ConversationService.ListConversations:input_type -> velony.conversation.api.v1.ListConversationsRequest
+	8,  // 34: velony.conversation.api.v1.ConversationService.BatchGetConversations:input_type -> velony.conversation.api.v1.BatchGetConversationsRequest
+	10, // 35: velony.conversation.api.v1.ConversationService.LookupConversations:input_type -> velony.conversation.api.v1.LookupConversationsRequest
+	12, // 36: velony.conversation.api.v1.ConversationService.CreateConversation:input_type -> velony.conversation.api.v1.CreateConversationRequest
+	13, // 37: velony.conversation.api.v1.ConversationService.UpdateConversation:input_type -> velony.conversation.api.v1.UpdateConversationRequest
+	14, // 38: velony.conversation.api.v1.ConversationService.DeleteConversation:input_type -> velony.conversation.api.v1.DeleteConversationRequest
+	15, // 39: velony.conversation.api.v1.ConversationService.PreviewConversation:input_type -> velony.conversation.api.v1.PreviewConversationRequest
+	17, // 40: velony.conversation.api.v1.ConversationService.JoinConversation:input_type -> velony.conversation.api.v1.JoinConversationRequest
+	18, // 41: velony.conversation.api.v1.ConversationService.LeaveConversation:input_type -> velony.conversation.api.v1.LeaveConversationRequest
+	20, // 42: velony.conversation.api.v1.ConversationService.GetConversationUser:input_type -> velony.conversation.api.v1.GetConversationUserRequest
+	21, // 43: velony.conversation.api.v1.ConversationService.ListConversationUsers:input_type -> velony.conversation.api.v1.ListConversationUsersRequest
+	23, // 44: velony.conversation.api.v1.ConversationService.BatchGetConversationUsers:input_type -> velony.conversation.api.v1.BatchGetConversationUsersRequest
+	25, // 45: velony.conversation.api.v1.ConversationService.LookupConversationUsers:input_type -> velony.conversation.api.v1.LookupConversationUsersRequest
+	27, // 46: velony.conversation.api.v1.ConversationService.CreateConversationUser:input_type -> velony.conversation.api.v1.CreateConversationUserRequest
+	28, // 47: velony.conversation.api.v1.ConversationService.DeleteConversationUser:input_type -> velony.conversation.api.v1.DeleteConversationUserRequest
+	29, // 48: velony.conversation.api.v1.ConversationService.ElectConversationUser:input_type -> velony.conversation.api.v1.ElectConversationUserRequest
+	30, // 49: velony.conversation.api.v1.ConversationService.PromoteConversationUser:input_type -> velony.conversation.api.v1.PromoteConversationUserRequest
+	31, // 50: velony.conversation.api.v1.ConversationService.DemoteConversationUser:input_type -> velony.conversation.api.v1.DemoteConversationUserRequest
+	32, // 51: velony.conversation.api.v1.ConversationService.ListConversationInvites:input_type -> velony.conversation.api.v1.ListConversationInvitesRequest
+	34, // 52: velony.conversation.api.v1.ConversationService.CreateConversationInvite:input_type -> velony.conversation.api.v1.CreateConversationInviteRequest
+	35, // 53: velony.conversation.api.v1.ConversationService.DeleteConversationInvite:input_type -> velony.conversation.api.v1.DeleteConversationInviteRequest
+	36, // 54: velony.conversation.api.v1.ConversationService.GetMessage:input_type -> velony.conversation.api.v1.GetMessageRequest
+	37, // 55: velony.conversation.api.v1.ConversationService.ListMessages:input_type -> velony.conversation.api.v1.ListMessagesRequest
+	39, // 56: velony.conversation.api.v1.ConversationService.BatchGetMessages:input_type -> velony.conversation.api.v1.BatchGetMessagesRequest
+	41, // 57: velony.conversation.api.v1.ConversationService.LookupMessages:input_type -> velony.conversation.api.v1.LookupMessagesRequest
+	43, // 58: velony.conversation.api.v1.ConversationService.CreateMessage:input_type -> velony.conversation.api.v1.CreateMessageRequest
+	44, // 59: velony.conversation.api.v1.ConversationService.UpdateMessage:input_type -> velony.conversation.api.v1.UpdateMessageRequest
+	45, // 60: velony.conversation.api.v1.ConversationService.DeleteMessage:input_type -> velony.conversation.api.v1.DeleteMessageRequest
+	1,  // 61: velony.conversation.api.v1.ConversationService.GetConversation:output_type -> velony.conversation.api.v1.Conversation
+	7,  // 62: velony.conversation.api.v1.ConversationService.ListConversations:output_type -> velony.conversation.api.v1.ListConversationsResponse
+	9,  // 63: velony.conversation.api.v1.ConversationService.BatchGetConversations:output_type -> velony.conversation.api.v1.BatchGetConversationsResponse
+	11, // 64: velony.conversation.api.v1.ConversationService.LookupConversations:output_type -> velony.conversation.api.v1.LookupConversationsResponse
+	1,  // 65: velony.conversation.api.v1.ConversationService.CreateConversation:output_type -> velony.conversation.api.v1.Conversation
+	1,  // 66: velony.conversation.api.v1.ConversationService.UpdateConversation:output_type -> velony.conversation.api.v1.Conversation
+	52, // 67: velony.conversation.api.v1.ConversationService.DeleteConversation:output_type -> google.protobuf.Empty
+	16, // 68: velony.conversation.api.v1.ConversationService.PreviewConversation:output_type -> velony.conversation.api.v1.PreviewConversationResponse
+	1,  // 69: velony.conversation.api.v1.ConversationService.JoinConversation:output_type -> velony.conversation.api.v1.Conversation
+	19, // 70: velony.conversation.api.v1.ConversationService.LeaveConversation:output_type -> velony.conversation.api.v1.LeaveConversationResponse
+	2,  // 71: velony.conversation.api.v1.ConversationService.GetConversationUser:output_type -> velony.conversation.api.v1.ConversationUser
+	22, // 72: velony.conversation.api.v1.ConversationService.ListConversationUsers:output_type -> velony.conversation.api.v1.ListConversationUsersResponse
+	24, // 73: velony.conversation.api.v1.ConversationService.BatchGetConversationUsers:output_type -> velony.conversation.api.v1.BatchGetConversationUsersResponse
+	26, // 74: velony.conversation.api.v1.ConversationService.LookupConversationUsers:output_type -> velony.conversation.api.v1.LookupConversationUsersResponse
+	2,  // 75: velony.conversation.api.v1.ConversationService.CreateConversationUser:output_type -> velony.conversation.api.v1.ConversationUser
+	52, // 76: velony.conversation.api.v1.ConversationService.DeleteConversationUser:output_type -> google.protobuf.Empty
+	2,  // 77: velony.conversation.api.v1.ConversationService.ElectConversationUser:output_type -> velony.conversation.api.v1.ConversationUser
+	2,  // 78: velony.conversation.api.v1.ConversationService.PromoteConversationUser:output_type -> velony.conversation.api.v1.ConversationUser
+	2,  // 79: velony.conversation.api.v1.ConversationService.DemoteConversationUser:output_type -> velony.conversation.api.v1.ConversationUser
+	33, // 80: velony.conversation.api.v1.ConversationService.ListConversationInvites:output_type -> velony.conversation.api.v1.ListConversationInvitesResponse
+	3,  // 81: velony.conversation.api.v1.ConversationService.CreateConversationInvite:output_type -> velony.conversation.api.v1.ConversationInvite
+	52, // 82: velony.conversation.api.v1.ConversationService.DeleteConversationInvite:output_type -> google.protobuf.Empty
+	4,  // 83: velony.conversation.api.v1.ConversationService.GetMessage:output_type -> velony.conversation.api.v1.Message
+	38, // 84: velony.conversation.api.v1.ConversationService.ListMessages:output_type -> velony.conversation.api.v1.ListMessagesResponse
+	40, // 85: velony.conversation.api.v1.ConversationService.BatchGetMessages:output_type -> velony.conversation.api.v1.BatchGetMessagesResponse
+	42, // 86: velony.conversation.api.v1.ConversationService.LookupMessages:output_type -> velony.conversation.api.v1.LookupMessagesResponse
+	4,  // 87: velony.conversation.api.v1.ConversationService.CreateMessage:output_type -> velony.conversation.api.v1.Message
+	4,  // 88: velony.conversation.api.v1.ConversationService.UpdateMessage:output_type -> velony.conversation.api.v1.Message
+	52, // 89: velony.conversation.api.v1.ConversationService.DeleteMessage:output_type -> google.protobuf.Empty
+	61, // [61:90] is the sub-list for method output_type
+	32, // [32:61] is the sub-list for method input_type
+	32, // [32:32] is the sub-list for extension type_name
+	32, // [32:32] is the sub-list for extension extendee
+	0,  // [0:32] is the sub-list for field type_name
 }
 
 func init() { file_velony_conversation_api_v1_conversation_proto_init() }
@@ -2483,13 +3051,14 @@ func file_velony_conversation_api_v1_conversation_proto_init() {
 		return
 	}
 	file_velony_conversation_api_v1_conversation_proto_msgTypes[2].OneofWrappers = []any{}
+	file_velony_conversation_api_v1_conversation_proto_msgTypes[3].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_velony_conversation_api_v1_conversation_proto_rawDesc), len(file_velony_conversation_api_v1_conversation_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   41,
+			NumMessages:   48,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

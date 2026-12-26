@@ -7,18 +7,20 @@ import (
 )
 
 var (
-	ErrCannotActOnSelf          = errors.New("cannot perform this action on yourself")
-	ErrConversationMismatch     = errors.New("conversation mismatch")
-	ErrCannotElectOther         = errors.New("cannot elect another user")
-	ErrCannotPromoteOther       = errors.New("cannot promote another user")
-	ErrCannotDemoteOther        = errors.New("cannot demote another user")
-	ErrCannotKickOther          = errors.New("cannot kick another user")
-	ErrCannotAddUser            = errors.New("cannot add user")
-	ErrCannotUpdateConversation = errors.New("cannot update conversation")
-	ErrCannotDeleteConversation = errors.New("cannot delete conversation")
-	ErrCannotLeaveConversation  = errors.New("cannot leave conversation")
-	ErrCannotEditMessage        = errors.New("cannot edit message")
-	ErrCannotDeleteMessage      = errors.New("cannot delete message")
+	ErrCannotActOnSelf                = errors.New("cannot perform this action on yourself")
+	ErrConversationMismatch           = errors.New("conversation mismatch")
+	ErrCannotElectOther               = errors.New("cannot elect another user")
+	ErrCannotPromoteOther             = errors.New("cannot promote another user")
+	ErrCannotDemoteOther              = errors.New("cannot demote another user")
+	ErrCannotKickOther                = errors.New("cannot kick another user")
+	ErrCannotAddUser                  = errors.New("cannot add user")
+	ErrCannotCreateConversationInvite = errors.New("cannot create conversation invite")
+	ErrCannotDeleteConversationInvite = errors.New("cannot delete conversation invite")
+	ErrCannotUpdateConversation       = errors.New("cannot update conversation")
+	ErrCannotDeleteConversation       = errors.New("cannot delete conversation")
+	ErrCannotLeaveConversation        = errors.New("cannot leave conversation")
+	ErrCannotEditMessage              = errors.New("cannot edit message")
+	ErrCannotDeleteMessage            = errors.New("cannot delete message")
 )
 
 type ConversationUserPolicy struct {
@@ -106,6 +108,26 @@ func (p *ConversationUserPolicy) CanAddUser(conversationUser *entity.Conversatio
 	}
 
 	return ErrCannotAddUser
+}
+
+func (p *ConversationUserPolicy) CanCreateConversationInvite(conversationUser *entity.ConversationUser) error {
+	if conversationUser.Role().IsOwner() || conversationUser.Role().IsAdmin() {
+		return nil
+	}
+
+	return ErrCannotCreateConversationInvite
+}
+
+func (p *ConversationUserPolicy) CanDeleteConversationInvite(conversationUser *entity.ConversationUser, invite *entity.ConversationInvite) error {
+	if !conversationUser.ConversationID().Equal(invite.ConversationID()) {
+		return ErrConversationMismatch
+	}
+
+	if conversationUser.Role().IsOwner() || conversationUser.Role().IsAdmin() {
+		return nil
+	}
+
+	return ErrCannotDeleteConversationInvite
 }
 
 func (p *ConversationUserPolicy) CanUpdateConversation(conversationUser *entity.ConversationUser) error {

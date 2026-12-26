@@ -27,6 +27,7 @@ const (
 	ConversationService_CreateConversation_FullMethodName        = "/velony.conversation.api.v1.ConversationService/CreateConversation"
 	ConversationService_UpdateConversation_FullMethodName        = "/velony.conversation.api.v1.ConversationService/UpdateConversation"
 	ConversationService_DeleteConversation_FullMethodName        = "/velony.conversation.api.v1.ConversationService/DeleteConversation"
+	ConversationService_PreviewConversation_FullMethodName       = "/velony.conversation.api.v1.ConversationService/PreviewConversation"
 	ConversationService_JoinConversation_FullMethodName          = "/velony.conversation.api.v1.ConversationService/JoinConversation"
 	ConversationService_LeaveConversation_FullMethodName         = "/velony.conversation.api.v1.ConversationService/LeaveConversation"
 	ConversationService_GetConversationUser_FullMethodName       = "/velony.conversation.api.v1.ConversationService/GetConversationUser"
@@ -38,6 +39,9 @@ const (
 	ConversationService_ElectConversationUser_FullMethodName     = "/velony.conversation.api.v1.ConversationService/ElectConversationUser"
 	ConversationService_PromoteConversationUser_FullMethodName   = "/velony.conversation.api.v1.ConversationService/PromoteConversationUser"
 	ConversationService_DemoteConversationUser_FullMethodName    = "/velony.conversation.api.v1.ConversationService/DemoteConversationUser"
+	ConversationService_ListConversationInvites_FullMethodName   = "/velony.conversation.api.v1.ConversationService/ListConversationInvites"
+	ConversationService_CreateConversationInvite_FullMethodName  = "/velony.conversation.api.v1.ConversationService/CreateConversationInvite"
+	ConversationService_DeleteConversationInvite_FullMethodName  = "/velony.conversation.api.v1.ConversationService/DeleteConversationInvite"
 	ConversationService_GetMessage_FullMethodName                = "/velony.conversation.api.v1.ConversationService/GetMessage"
 	ConversationService_ListMessages_FullMethodName              = "/velony.conversation.api.v1.ConversationService/ListMessages"
 	ConversationService_BatchGetMessages_FullMethodName          = "/velony.conversation.api.v1.ConversationService/BatchGetMessages"
@@ -68,7 +72,9 @@ type ConversationServiceClient interface {
 	UpdateConversation(ctx context.Context, in *UpdateConversationRequest, opts ...grpc.CallOption) (*Conversation, error)
 	// Deletes a conversation.
 	DeleteConversation(ctx context.Context, in *DeleteConversationRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
-	// Joins a conversation.
+	// Previews a conversation using an invite code.
+	PreviewConversation(ctx context.Context, in *PreviewConversationRequest, opts ...grpc.CallOption) (*PreviewConversationResponse, error)
+	// Joins a conversation using an invite code.
 	JoinConversation(ctx context.Context, in *JoinConversationRequest, opts ...grpc.CallOption) (*Conversation, error)
 	// Leaves a conversation.
 	LeaveConversation(ctx context.Context, in *LeaveConversationRequest, opts ...grpc.CallOption) (*LeaveConversationResponse, error)
@@ -94,6 +100,12 @@ type ConversationServiceClient interface {
 	PromoteConversationUser(ctx context.Context, in *PromoteConversationUserRequest, opts ...grpc.CallOption) (*ConversationUser, error)
 	// Demotes a conversation user to member.
 	DemoteConversationUser(ctx context.Context, in *DemoteConversationUserRequest, opts ...grpc.CallOption) (*ConversationUser, error)
+	// Lists invites in a conversation.
+	ListConversationInvites(ctx context.Context, in *ListConversationInvitesRequest, opts ...grpc.CallOption) (*ListConversationInvitesResponse, error)
+	// Creates an invite in a conversation.
+	CreateConversationInvite(ctx context.Context, in *CreateConversationInviteRequest, opts ...grpc.CallOption) (*ConversationInvite, error)
+	// Deletes an invite from a conversation.
+	DeleteConversationInvite(ctx context.Context, in *DeleteConversationInviteRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Retrieves a message by resource name.
 	// Use `latest` as the message ID for the greatest `(create_time, id)` in the conversation.
 	GetMessage(ctx context.Context, in *GetMessageRequest, opts ...grpc.CallOption) (*Message, error)
@@ -188,6 +200,16 @@ func (c *conversationServiceClient) DeleteConversation(ctx context.Context, in *
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
 	err := c.cc.Invoke(ctx, ConversationService_DeleteConversation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *conversationServiceClient) PreviewConversation(ctx context.Context, in *PreviewConversationRequest, opts ...grpc.CallOption) (*PreviewConversationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PreviewConversationResponse)
+	err := c.cc.Invoke(ctx, ConversationService_PreviewConversation_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -304,6 +326,36 @@ func (c *conversationServiceClient) DemoteConversationUser(ctx context.Context, 
 	return out, nil
 }
 
+func (c *conversationServiceClient) ListConversationInvites(ctx context.Context, in *ListConversationInvitesRequest, opts ...grpc.CallOption) (*ListConversationInvitesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListConversationInvitesResponse)
+	err := c.cc.Invoke(ctx, ConversationService_ListConversationInvites_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *conversationServiceClient) CreateConversationInvite(ctx context.Context, in *CreateConversationInviteRequest, opts ...grpc.CallOption) (*ConversationInvite, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ConversationInvite)
+	err := c.cc.Invoke(ctx, ConversationService_CreateConversationInvite_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *conversationServiceClient) DeleteConversationInvite(ctx context.Context, in *DeleteConversationInviteRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, ConversationService_DeleteConversationInvite_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *conversationServiceClient) GetMessage(ctx context.Context, in *GetMessageRequest, opts ...grpc.CallOption) (*Message, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Message)
@@ -395,7 +447,9 @@ type ConversationServiceServer interface {
 	UpdateConversation(context.Context, *UpdateConversationRequest) (*Conversation, error)
 	// Deletes a conversation.
 	DeleteConversation(context.Context, *DeleteConversationRequest) (*emptypb.Empty, error)
-	// Joins a conversation.
+	// Previews a conversation using an invite code.
+	PreviewConversation(context.Context, *PreviewConversationRequest) (*PreviewConversationResponse, error)
+	// Joins a conversation using an invite code.
 	JoinConversation(context.Context, *JoinConversationRequest) (*Conversation, error)
 	// Leaves a conversation.
 	LeaveConversation(context.Context, *LeaveConversationRequest) (*LeaveConversationResponse, error)
@@ -421,6 +475,12 @@ type ConversationServiceServer interface {
 	PromoteConversationUser(context.Context, *PromoteConversationUserRequest) (*ConversationUser, error)
 	// Demotes a conversation user to member.
 	DemoteConversationUser(context.Context, *DemoteConversationUserRequest) (*ConversationUser, error)
+	// Lists invites in a conversation.
+	ListConversationInvites(context.Context, *ListConversationInvitesRequest) (*ListConversationInvitesResponse, error)
+	// Creates an invite in a conversation.
+	CreateConversationInvite(context.Context, *CreateConversationInviteRequest) (*ConversationInvite, error)
+	// Deletes an invite from a conversation.
+	DeleteConversationInvite(context.Context, *DeleteConversationInviteRequest) (*emptypb.Empty, error)
 	// Retrieves a message by resource name.
 	// Use `latest` as the message ID for the greatest `(create_time, id)` in the conversation.
 	GetMessage(context.Context, *GetMessageRequest) (*Message, error)
@@ -472,6 +532,9 @@ func (UnimplementedConversationServiceServer) UpdateConversation(context.Context
 func (UnimplementedConversationServiceServer) DeleteConversation(context.Context, *DeleteConversationRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteConversation not implemented")
 }
+func (UnimplementedConversationServiceServer) PreviewConversation(context.Context, *PreviewConversationRequest) (*PreviewConversationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PreviewConversation not implemented")
+}
 func (UnimplementedConversationServiceServer) JoinConversation(context.Context, *JoinConversationRequest) (*Conversation, error) {
 	return nil, status.Error(codes.Unimplemented, "method JoinConversation not implemented")
 }
@@ -504,6 +567,15 @@ func (UnimplementedConversationServiceServer) PromoteConversationUser(context.Co
 }
 func (UnimplementedConversationServiceServer) DemoteConversationUser(context.Context, *DemoteConversationUserRequest) (*ConversationUser, error) {
 	return nil, status.Error(codes.Unimplemented, "method DemoteConversationUser not implemented")
+}
+func (UnimplementedConversationServiceServer) ListConversationInvites(context.Context, *ListConversationInvitesRequest) (*ListConversationInvitesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListConversationInvites not implemented")
+}
+func (UnimplementedConversationServiceServer) CreateConversationInvite(context.Context, *CreateConversationInviteRequest) (*ConversationInvite, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateConversationInvite not implemented")
+}
+func (UnimplementedConversationServiceServer) DeleteConversationInvite(context.Context, *DeleteConversationInviteRequest) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteConversationInvite not implemented")
 }
 func (UnimplementedConversationServiceServer) GetMessage(context.Context, *GetMessageRequest) (*Message, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetMessage not implemented")
@@ -669,6 +741,24 @@ func _ConversationService_DeleteConversation_Handler(srv interface{}, ctx contex
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ConversationServiceServer).DeleteConversation(ctx, req.(*DeleteConversationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ConversationService_PreviewConversation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PreviewConversationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationServiceServer).PreviewConversation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationService_PreviewConversation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationServiceServer).PreviewConversation(ctx, req.(*PreviewConversationRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -871,6 +961,60 @@ func _ConversationService_DemoteConversationUser_Handler(srv interface{}, ctx co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ConversationService_ListConversationInvites_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListConversationInvitesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationServiceServer).ListConversationInvites(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationService_ListConversationInvites_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationServiceServer).ListConversationInvites(ctx, req.(*ListConversationInvitesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ConversationService_CreateConversationInvite_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateConversationInviteRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationServiceServer).CreateConversationInvite(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationService_CreateConversationInvite_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationServiceServer).CreateConversationInvite(ctx, req.(*CreateConversationInviteRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ConversationService_DeleteConversationInvite_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteConversationInviteRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationServiceServer).DeleteConversationInvite(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationService_DeleteConversationInvite_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationServiceServer).DeleteConversationInvite(ctx, req.(*DeleteConversationInviteRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ConversationService_GetMessage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetMessageRequest)
 	if err := dec(in); err != nil {
@@ -1033,6 +1177,10 @@ var ConversationService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ConversationService_DeleteConversation_Handler,
 		},
 		{
+			MethodName: "PreviewConversation",
+			Handler:    _ConversationService_PreviewConversation_Handler,
+		},
+		{
 			MethodName: "JoinConversation",
 			Handler:    _ConversationService_JoinConversation_Handler,
 		},
@@ -1075,6 +1223,18 @@ var ConversationService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DemoteConversationUser",
 			Handler:    _ConversationService_DemoteConversationUser_Handler,
+		},
+		{
+			MethodName: "ListConversationInvites",
+			Handler:    _ConversationService_ListConversationInvites_Handler,
+		},
+		{
+			MethodName: "CreateConversationInvite",
+			Handler:    _ConversationService_CreateConversationInvite_Handler,
+		},
+		{
+			MethodName: "DeleteConversationInvite",
+			Handler:    _ConversationService_DeleteConversationInvite_Handler,
 		},
 		{
 			MethodName: "GetMessage",

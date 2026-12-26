@@ -2,6 +2,7 @@ package command
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/velonyapp/conversation/internal/application/common"
@@ -15,6 +16,7 @@ type JoinConversation struct {
 	ActorID string
 
 	ConversationID string
+	Code           string
 }
 
 type JoinConversationResult struct {
@@ -28,23 +30,26 @@ func (JoinConversation) resultType() JoinConversationResult {
 type JoinConversationHandler Handler[JoinConversation, JoinConversationResult]
 
 type joinConversationHandler struct {
-	conversationRepo     repo.Conversation
-	userRepo             repo.User
-	conversationUserRepo repo.ConversationUser
-	unitOfWork           port.UnitOfWork
+	conversationRepo       repo.Conversation
+	userRepo               repo.User
+	conversationUserRepo   repo.ConversationUser
+	conversationInviteRepo repo.ConversationInvite
+	unitOfWork             port.UnitOfWork
 }
 
 func NewJoinConversationHandler(
 	conversationRepo repo.Conversation,
 	userRepo repo.User,
 	conversationUserRepo repo.ConversationUser,
+	conversationInviteRepo repo.ConversationInvite,
 	unitOfWork port.UnitOfWork,
 ) JoinConversationHandler {
 	return &joinConversationHandler{
-		conversationUserRepo: conversationUserRepo,
-		userRepo:             userRepo,
-		conversationRepo:     conversationRepo,
-		unitOfWork:           unitOfWork,
+		conversationRepo:       conversationRepo,
+		userRepo:               userRepo,
+		conversationUserRepo:   conversationUserRepo,
+		conversationInviteRepo: conversationInviteRepo,
+		unitOfWork:             unitOfWork,
 	}
 }
 
@@ -57,6 +62,7 @@ func (h *joinConversationHandler) Handle(
 	actorID := vo.NewUserID(cmd.ActorID)
 
 	conversationID, _ := vo.NewConversationID(cmd.ConversationID)
+	code, _ := vo.NewConversationInviteCode(cmd.Code)
 
 	actor, err := h.userRepo.FindByID(ctx, actorID)
 	if err != nil {
@@ -74,6 +80,21 @@ func (h *joinConversationHandler) Handle(
 		return JoinConversationResult{}, common.ErrConversationNotFound
 	}
 
+	invite, err := h.conversationInviteRepo.FindByConversationIDAndCode(ctx,
+		conversation.ID(),
+		code,
+	)
+	if err != nil {
+		return JoinConversationResult{}, err
+	}
+	if invite == nil {
+		return JoinConversationResult{}, common.ErrConversationInviteNotFound
+	}
+
+	if err := invite.Use(now); err != nil {
+		return JoinConversationResult{}, err
+	}
+
 	conversationUser := entity.NewConversationUser(
 		conversation.ID(),
 		actor.ID(),
@@ -82,20 +103,34 @@ func (h *joinConversationHandler) Handle(
 	)
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
-		return h.conversationUserRepo.Save(ctx, conversationUser)
+		if err := h.conversationUserRepo.Save(ctx, conversationUser); err != nil {
+			return err
+		}
+
+		return h.conversationInviteRepo.Save(ctx, invite)
 	}); err != nil {
+		if errors.Is(err, repo.ErrConversationUserAlreadyExists) {
+			return JoinConversationResult{
+				Conversation: common.ConversationResult{
+					ID:          conversation.ID().String(),
+					Title:       conversation.Title().String(),
+					Description: conversation.Description().String(),
+					CreateTime:  conversation.CreateTime(),
+					UpdateTime:  conversation.UpdateTime(),
+				},
+			}, nil
+		}
+
 		return JoinConversationResult{}, err
 	}
 
-	conversationResult := common.ConversationResult{
-		ID:          conversation.ID().String(),
-		Title:       conversation.Title().String(),
-		Description: conversation.Description().String(),
-		CreateTime:  conversation.CreateTime(),
-		UpdateTime:  conversation.UpdateTime(),
-	}
-
 	return JoinConversationResult{
-		Conversation: conversationResult,
+		Conversation: common.ConversationResult{
+			ID:          conversation.ID().String(),
+			Title:       conversation.Title().String(),
+			Description: conversation.Description().String(),
+			CreateTime:  conversation.CreateTime(),
+			UpdateTime:  conversation.UpdateTime(),
+		},
 	}, nil
 }

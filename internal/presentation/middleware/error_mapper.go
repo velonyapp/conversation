@@ -49,6 +49,14 @@ func NewErrorMapper() ErrorMapper {
 					return reply, kerrors.BadRequest("",
 						presentationservice.ErrInvalidConversationUserBatchSize.Error(),
 					)
+				case errors.Is(err, presentationservice.ErrInvalidConversationInviteResourceName):
+					return reply, kerrors.BadRequest("",
+						presentationservice.ErrInvalidConversationInviteResourceName.Error(),
+					)
+				case errors.Is(err, presentationservice.ErrInvalidConversationInviteFilter):
+					return reply, kerrors.BadRequest("",
+						presentationservice.ErrInvalidConversationInviteFilter.Error(),
+					)
 				case errors.Is(err, presentationservice.ErrInvalidMessageResourceName):
 					return reply, kerrors.BadRequest("",
 						presentationservice.ErrInvalidMessageResourceName.Error(),
@@ -87,6 +95,10 @@ func NewErrorMapper() ErrorMapper {
 					return reply, kerrors.NotFound("",
 						applicationcommon.ErrConversationUserNotFound.Error(),
 					)
+				case errors.Is(err, applicationcommon.ErrConversationInviteNotFound):
+					return reply, kerrors.NotFound("",
+						applicationcommon.ErrConversationInviteNotFound.Error(),
+					)
 				case errors.Is(err, applicationcommon.ErrMessageNotFound):
 					return reply, kerrors.NotFound("",
 						applicationcommon.ErrMessageNotFound.Error(),
@@ -100,6 +112,26 @@ func NewErrorMapper() ErrorMapper {
 				case errors.Is(err, domainentity.ErrConversationUserRemoved):
 					return reply, kerrors.NotFound("",
 						applicationcommon.ErrConversationUserNotFound.Error(),
+					)
+				case errors.Is(err, domainentity.ErrConversationInviteDeleted):
+					return reply, kerrors.NotFound("",
+						applicationcommon.ErrConversationInviteNotFound.Error(),
+					)
+				case errors.Is(err, domainentity.ErrConversationInviteExpired):
+					return reply, kerrors.BadRequest("",
+						domainentity.ErrConversationInviteExpired.Error(),
+					)
+				case errors.Is(err, domainentity.ErrConversationInviteExhausted):
+					return reply, kerrors.BadRequest("",
+						domainentity.ErrConversationInviteExhausted.Error(),
+					)
+				case errors.Is(err, domainentity.ErrConversationInviteMaxUseCountInvalid):
+					return reply, kerrors.BadRequest("",
+						domainentity.ErrConversationInviteMaxUseCountInvalid.Error(),
+					)
+				case errors.Is(err, domainentity.ErrConversationInviteExpireTimeInvalid):
+					return reply, kerrors.BadRequest("",
+						domainentity.ErrConversationInviteExpireTimeInvalid.Error(),
 					)
 				case errors.Is(err, domainentity.ErrMessageDeleted):
 					return reply, kerrors.NotFound("",
@@ -118,6 +150,14 @@ func NewErrorMapper() ErrorMapper {
 				case errors.Is(err, domainrepo.ErrConversationUserVersionConflict):
 					return reply, kerrors.Conflict("",
 						domainrepo.ErrConversationUserVersionConflict.Error(),
+					)
+				case errors.Is(err, domainrepo.ErrConversationInviteCodeConflict):
+					return reply, kerrors.Conflict("",
+						domainrepo.ErrConversationInviteCodeConflict.Error(),
+					)
+				case errors.Is(err, domainrepo.ErrConversationInviteVersionConflict):
+					return reply, kerrors.Conflict("",
+						domainrepo.ErrConversationInviteVersionConflict.Error(),
 					)
 				case errors.Is(err, domainrepo.ErrMessageVersionConflict):
 					return reply, kerrors.Conflict("",
@@ -152,6 +192,14 @@ func NewErrorMapper() ErrorMapper {
 				case errors.Is(err, domainservice.ErrCannotAddUser):
 					return reply, kerrors.Forbidden("",
 						domainservice.ErrCannotAddUser.Error(),
+					)
+				case errors.Is(err, domainservice.ErrCannotCreateConversationInvite):
+					return reply, kerrors.Forbidden("",
+						domainservice.ErrCannotCreateConversationInvite.Error(),
+					)
+				case errors.Is(err, domainservice.ErrCannotDeleteConversationInvite):
+					return reply, kerrors.Forbidden("",
+						domainservice.ErrCannotDeleteConversationInvite.Error(),
 					)
 				case errors.Is(err, domainservice.ErrCannotUpdateConversation):
 					return reply, kerrors.Forbidden("",

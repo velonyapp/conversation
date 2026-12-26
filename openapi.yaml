@@ -119,6 +119,90 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/velony.conversation.api.v1.Conversation'
+    /v1/conversations/{conversation}/invites:
+        get:
+            tags:
+                - ConversationService
+            description: Lists invites in a conversation.
+            operationId: ConversationService_ListConversationInvites
+            parameters:
+                - name: conversation
+                  in: path
+                  description: The conversation id.
+                  required: true
+                  schema:
+                    type: string
+                - name: pageSize
+                  in: query
+                  description: "The maximum number of conversation invites to return.\r\n Defaults to 20; values above 100 are treated as 100."
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  description: "A page token from a previous `ListConversationInvites` call.\r\n All other request parameters must match that call."
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: "Filter expression following AIP-160.\r\n Supported fields: `active` (bool), e.g. `active = true` or `active = false`.\r\n When omitted, both active and inactive invites are returned."
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.conversation.api.v1.ListConversationInvitesResponse'
+        post:
+            tags:
+                - ConversationService
+            description: Creates an invite in a conversation.
+            operationId: ConversationService_CreateConversationInvite
+            parameters:
+                - name: conversation
+                  in: path
+                  description: The conversation id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/velony.conversation.api.v1.ConversationInvite'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.conversation.api.v1.ConversationInvite'
+    /v1/conversations/{conversation}/invites/{invite}:
+        delete:
+            tags:
+                - ConversationService
+            description: Deletes an invite from a conversation.
+            operationId: ConversationService_DeleteConversationInvite
+            parameters:
+                - name: conversation
+                  in: path
+                  description: The conversation id.
+                  required: true
+                  schema:
+                    type: string
+                - name: invite
+                  in: path
+                  description: The invite id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
     /v1/conversations/{conversation}/messages:
         get:
             tags:
@@ -577,7 +661,7 @@ paths:
         post:
             tags:
                 - ConversationService
-            description: Joins a conversation.
+            description: Joins a conversation using an invite code.
             operationId: ConversationService_JoinConversation
             parameters:
                 - name: conversation
@@ -625,6 +709,31 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/velony.conversation.api.v1.LeaveConversationResponse'
+    /v1/conversations/{conversation}:preview:
+        get:
+            tags:
+                - ConversationService
+            description: Previews a conversation using an invite code.
+            operationId: ConversationService_PreviewConversation
+            parameters:
+                - name: conversation
+                  in: path
+                  description: The conversation id.
+                  required: true
+                  schema:
+                    type: string
+                - name: code
+                  in: query
+                  description: The invite code authorizing access to the preview.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.conversation.api.v1.PreviewConversationResponse'
     /v1/conversations:batchGet:
         get:
             tags:
@@ -717,6 +826,53 @@ components:
                     type: string
                     description: The time when the conversation was last updated.
                     format: date-time
+        velony.conversation.api.v1.ConversationInvite:
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: "The resource name of the conversation invite.\r\n\r\n Format: `conversations/{conversation}/invites/{conversation_invite}`"
+                user:
+                    readOnly: true
+                    type: string
+                    description: "The user who created the invite, if they still exist.\r\n\r\n Format: `users/{user}`"
+                code:
+                    readOnly: true
+                    type: string
+                    description: The 16-character base64url invite code (12 random bytes).
+                useCount:
+                    readOnly: true
+                    type: integer
+                    description: The number of times this invite has been used.
+                    format: int32
+                maxUseCount:
+                    type: integer
+                    description: "The maximum number of times this invite can be used.\r\n If unset, the invite has no usage limit. Must be positive if set."
+                    format: int32
+                ttl:
+                    writeOnly: true
+                    pattern: ^-?(?:0|[1-9][0-9]{0,11})(?:\.[0-9]{1,9})?s$
+                    type: string
+                    description: "Input only. Relative time-to-live from creation.\r\n Defaults to 7 days if omitted."
+                expireTime:
+                    readOnly: true
+                    type: string
+                    description: The time when the invite expires.
+                    format: date-time
+                active:
+                    readOnly: true
+                    type: boolean
+                    description: Whether the invite is currently active (not expired and not exhausted).
+                createTime:
+                    readOnly: true
+                    type: string
+                    description: The time when the invite was created.
+                    format: date-time
+                updateTime:
+                    readOnly: true
+                    type: string
+                    description: The time when the invite was last updated.
+                    format: date-time
         velony.conversation.api.v1.ConversationUser:
             required:
                 - user
@@ -762,11 +918,15 @@ components:
         velony.conversation.api.v1.JoinConversationRequest:
             required:
                 - name
+                - code
             type: object
             properties:
                 name:
                     type: string
                     description: "The conversation to join.\r\n\r\n Format: `conversations/{conversation}`"
+                code:
+                    type: string
+                    description: The invite code required to join the conversation.
         velony.conversation.api.v1.LeaveConversationRequest:
             required:
                 - name
@@ -778,6 +938,17 @@ components:
         velony.conversation.api.v1.LeaveConversationResponse:
             type: object
             properties: {}
+        velony.conversation.api.v1.ListConversationInvitesResponse:
+            type: object
+            properties:
+                conversationInvites:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/velony.conversation.api.v1.ConversationInvite'
+                    description: The conversation invites in the specified conversation.
+                nextPageToken:
+                    type: string
+                    description: The token for the next page, if any.
         velony.conversation.api.v1.ListConversationUsersResponse:
             type: object
             properties:
@@ -860,6 +1031,19 @@ components:
                     type: string
                     description: The time when the message was last edited.
                     format: date-time
+        velony.conversation.api.v1.PreviewConversationResponse:
+            type: object
+            properties:
+                title:
+                    type: string
+                    description: The conversation title.
+                description:
+                    type: string
+                    description: The conversation description.
+                userCount:
+                    type: integer
+                    description: The number of users currently in the conversation.
+                    format: int32
         velony.conversation.api.v1.PromoteConversationUserRequest:
             required:
                 - name
