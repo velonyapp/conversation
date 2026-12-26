@@ -122,6 +122,7 @@ type ConversationServiceHTTPServer interface {
 
 func RegisterConversationServiceHTTPServer(s *http.Server, srv ConversationServiceHTTPServer) {
 	r := s.Route("/")
+	r.Handle("GET", "/v1/{name:conversations/[^/]+}:preview", _ConversationService_PreviewConversation0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/{name:conversations/[^/]+}", _ConversationService_GetConversation0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/conversations", _ConversationService_ListConversations0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/conversations:batchGet", _ConversationService_BatchGetConversations0_HTTP_Handler(srv))
@@ -129,7 +130,6 @@ func RegisterConversationServiceHTTPServer(s *http.Server, srv ConversationServi
 	r.Handle("POST", "/v1/conversations", _ConversationService_CreateConversation0_HTTP_Handler(srv))
 	r.Handle("PATCH", "/v1/{conversation.name:conversations/[^/]+}", _ConversationService_UpdateConversation0_HTTP_Handler(srv))
 	r.Handle("DELETE", "/v1/{name:conversations/[^/]+}", _ConversationService_DeleteConversation0_HTTP_Handler(srv))
-	r.Handle("GET", "/v1/{name:conversations/[^/]+}:preview", _ConversationService_PreviewConversation0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{name:conversations/[^/]+}:join", _ConversationService_JoinConversation0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{name:conversations/[^/]+}:leave", _ConversationService_LeaveConversation0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/{name:conversations/[^/]+/users/[^/]+}", _ConversationService_GetConversationUser0_HTTP_Handler(srv))
@@ -151,6 +151,28 @@ func RegisterConversationServiceHTTPServer(s *http.Server, srv ConversationServi
 	r.Handle("POST", "/v1/{parent:conversations/[^/]+}/messages", _ConversationService_CreateMessage0_HTTP_Handler(srv))
 	r.Handle("PATCH", "/v1/{message.name:conversations/[^/]+/messages/[^/]+}", _ConversationService_UpdateMessage0_HTTP_Handler(srv))
 	r.Handle("DELETE", "/v1/{name:conversations/[^/]+/messages/[^/]+}", _ConversationService_DeleteMessage0_HTTP_Handler(srv))
+}
+
+func _ConversationService_PreviewConversation0_HTTP_Handler(srv ConversationServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in PreviewConversationRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationConversationServicePreviewConversation)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.PreviewConversation(ctx, req.(*PreviewConversationRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*PreviewConversationResponse)
+		return ctx.Result(200, reply)
+	}
 }
 
 func _ConversationService_GetConversation0_HTTP_Handler(srv ConversationServiceHTTPServer) func(ctx http.Context) error {
@@ -297,28 +319,6 @@ func _ConversationService_DeleteConversation0_HTTP_Handler(srv ConversationServi
 			return err
 		}
 		reply := out.(*emptypb.Empty)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _ConversationService_PreviewConversation0_HTTP_Handler(srv ConversationServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in PreviewConversationRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationConversationServicePreviewConversation)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.PreviewConversation(ctx, req.(*PreviewConversationRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*PreviewConversationResponse)
 		return ctx.Result(200, reply)
 	}
 }

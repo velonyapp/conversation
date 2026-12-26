@@ -20,6 +20,7 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	ConversationService_PreviewConversation_FullMethodName       = "/velony.conversation.api.v1.ConversationService/PreviewConversation"
 	ConversationService_GetConversation_FullMethodName           = "/velony.conversation.api.v1.ConversationService/GetConversation"
 	ConversationService_ListConversations_FullMethodName         = "/velony.conversation.api.v1.ConversationService/ListConversations"
 	ConversationService_BatchGetConversations_FullMethodName     = "/velony.conversation.api.v1.ConversationService/BatchGetConversations"
@@ -27,7 +28,6 @@ const (
 	ConversationService_CreateConversation_FullMethodName        = "/velony.conversation.api.v1.ConversationService/CreateConversation"
 	ConversationService_UpdateConversation_FullMethodName        = "/velony.conversation.api.v1.ConversationService/UpdateConversation"
 	ConversationService_DeleteConversation_FullMethodName        = "/velony.conversation.api.v1.ConversationService/DeleteConversation"
-	ConversationService_PreviewConversation_FullMethodName       = "/velony.conversation.api.v1.ConversationService/PreviewConversation"
 	ConversationService_JoinConversation_FullMethodName          = "/velony.conversation.api.v1.ConversationService/JoinConversation"
 	ConversationService_LeaveConversation_FullMethodName         = "/velony.conversation.api.v1.ConversationService/LeaveConversation"
 	ConversationService_GetConversationUser_FullMethodName       = "/velony.conversation.api.v1.ConversationService/GetConversationUser"
@@ -57,6 +57,8 @@ const (
 //
 // Provides conversation, participant, and message management operations.
 type ConversationServiceClient interface {
+	// Previews a conversation using an invite code.
+	PreviewConversation(ctx context.Context, in *PreviewConversationRequest, opts ...grpc.CallOption) (*PreviewConversationResponse, error)
 	// Retrieves a conversation by resource name.
 	GetConversation(ctx context.Context, in *GetConversationRequest, opts ...grpc.CallOption) (*Conversation, error)
 	// Lists conversations for the currently authenticated user.
@@ -72,8 +74,6 @@ type ConversationServiceClient interface {
 	UpdateConversation(ctx context.Context, in *UpdateConversationRequest, opts ...grpc.CallOption) (*Conversation, error)
 	// Deletes a conversation.
 	DeleteConversation(ctx context.Context, in *DeleteConversationRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
-	// Previews a conversation using an invite code.
-	PreviewConversation(ctx context.Context, in *PreviewConversationRequest, opts ...grpc.CallOption) (*PreviewConversationResponse, error)
 	// Joins a conversation using an invite code.
 	JoinConversation(ctx context.Context, in *JoinConversationRequest, opts ...grpc.CallOption) (*Conversation, error)
 	// Leaves a conversation.
@@ -134,6 +134,16 @@ type conversationServiceClient struct {
 
 func NewConversationServiceClient(cc grpc.ClientConnInterface) ConversationServiceClient {
 	return &conversationServiceClient{cc}
+}
+
+func (c *conversationServiceClient) PreviewConversation(ctx context.Context, in *PreviewConversationRequest, opts ...grpc.CallOption) (*PreviewConversationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PreviewConversationResponse)
+	err := c.cc.Invoke(ctx, ConversationService_PreviewConversation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *conversationServiceClient) GetConversation(ctx context.Context, in *GetConversationRequest, opts ...grpc.CallOption) (*Conversation, error) {
@@ -200,16 +210,6 @@ func (c *conversationServiceClient) DeleteConversation(ctx context.Context, in *
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
 	err := c.cc.Invoke(ctx, ConversationService_DeleteConversation_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *conversationServiceClient) PreviewConversation(ctx context.Context, in *PreviewConversationRequest, opts ...grpc.CallOption) (*PreviewConversationResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(PreviewConversationResponse)
-	err := c.cc.Invoke(ctx, ConversationService_PreviewConversation_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -432,6 +432,8 @@ func (c *conversationServiceClient) DeleteMessage(ctx context.Context, in *Delet
 //
 // Provides conversation, participant, and message management operations.
 type ConversationServiceServer interface {
+	// Previews a conversation using an invite code.
+	PreviewConversation(context.Context, *PreviewConversationRequest) (*PreviewConversationResponse, error)
 	// Retrieves a conversation by resource name.
 	GetConversation(context.Context, *GetConversationRequest) (*Conversation, error)
 	// Lists conversations for the currently authenticated user.
@@ -447,8 +449,6 @@ type ConversationServiceServer interface {
 	UpdateConversation(context.Context, *UpdateConversationRequest) (*Conversation, error)
 	// Deletes a conversation.
 	DeleteConversation(context.Context, *DeleteConversationRequest) (*emptypb.Empty, error)
-	// Previews a conversation using an invite code.
-	PreviewConversation(context.Context, *PreviewConversationRequest) (*PreviewConversationResponse, error)
 	// Joins a conversation using an invite code.
 	JoinConversation(context.Context, *JoinConversationRequest) (*Conversation, error)
 	// Leaves a conversation.
@@ -511,6 +511,9 @@ type ConversationServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedConversationServiceServer struct{}
 
+func (UnimplementedConversationServiceServer) PreviewConversation(context.Context, *PreviewConversationRequest) (*PreviewConversationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PreviewConversation not implemented")
+}
 func (UnimplementedConversationServiceServer) GetConversation(context.Context, *GetConversationRequest) (*Conversation, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetConversation not implemented")
 }
@@ -531,9 +534,6 @@ func (UnimplementedConversationServiceServer) UpdateConversation(context.Context
 }
 func (UnimplementedConversationServiceServer) DeleteConversation(context.Context, *DeleteConversationRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteConversation not implemented")
-}
-func (UnimplementedConversationServiceServer) PreviewConversation(context.Context, *PreviewConversationRequest) (*PreviewConversationResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method PreviewConversation not implemented")
 }
 func (UnimplementedConversationServiceServer) JoinConversation(context.Context, *JoinConversationRequest) (*Conversation, error) {
 	return nil, status.Error(codes.Unimplemented, "method JoinConversation not implemented")
@@ -617,6 +617,24 @@ func RegisterConversationServiceServer(s grpc.ServiceRegistrar, srv Conversation
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&ConversationService_ServiceDesc, srv)
+}
+
+func _ConversationService_PreviewConversation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PreviewConversationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationServiceServer).PreviewConversation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationService_PreviewConversation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationServiceServer).PreviewConversation(ctx, req.(*PreviewConversationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _ConversationService_GetConversation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -741,24 +759,6 @@ func _ConversationService_DeleteConversation_Handler(srv interface{}, ctx contex
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ConversationServiceServer).DeleteConversation(ctx, req.(*DeleteConversationRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _ConversationService_PreviewConversation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(PreviewConversationRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ConversationServiceServer).PreviewConversation(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: ConversationService_PreviewConversation_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ConversationServiceServer).PreviewConversation(ctx, req.(*PreviewConversationRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1149,6 +1149,10 @@ var ConversationService_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*ConversationServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
+			MethodName: "PreviewConversation",
+			Handler:    _ConversationService_PreviewConversation_Handler,
+		},
+		{
 			MethodName: "GetConversation",
 			Handler:    _ConversationService_GetConversation_Handler,
 		},
@@ -1175,10 +1179,6 @@ var ConversationService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeleteConversation",
 			Handler:    _ConversationService_DeleteConversation_Handler,
-		},
-		{
-			MethodName: "PreviewConversation",
-			Handler:    _ConversationService_PreviewConversation_Handler,
 		},
 		{
 			MethodName: "JoinConversation",

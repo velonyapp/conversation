@@ -2847,15 +2847,15 @@ const file_velony_conversation_api_v1_conversation_proto_rawDesc = "" +
 	"\x14DeleteMessageRequest\x122\n" +
 	"\x04name\x18\x01 \x01(\tB\x1e\xe0A\x02\xfaA\x18\n" +
 	"\x16api.velony.app/MessageR\x04name2\xdf)\n" +
-	"\x13ConversationService\x12\x9a\x01\n" +
+	"\x13ConversationService\x12\xbe\x01\n" +
+	"\x13PreviewConversation\x126.velony.conversation.api.v1.PreviewConversationRequest\x1a7.velony.conversation.api.v1.PreviewConversationResponse\"6\xdaA\tname,code\x82\xd3\xe4\x93\x02$\x12\"/v1/{name=conversations/*}:preview\x12\x9a\x01\n" +
 	"\x0fGetConversation\x122.velony.conversation.api.v1.GetConversationRequest\x1a(.velony.conversation.api.v1.Conversation\")\xdaA\x04name\x82\xd3\xe4\x93\x02\x1c\x12\x1a/v1/{name=conversations/*}\x12\x9b\x01\n" +
 	"\x11ListConversations\x124.velony.conversation.api.v1.ListConversationsRequest\x1a5.velony.conversation.api.v1.ListConversationsResponse\"\x19\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/conversations\x12\xb0\x01\n" +
 	"\x15BatchGetConversations\x128.velony.conversation.api.v1.BatchGetConversationsRequest\x1a9.velony.conversation.api.v1.BatchGetConversationsResponse\"\"\x82\xd3\xe4\x93\x02\x1c\x12\x1a/v1/conversations:batchGet\x12\xa8\x01\n" +
 	"\x13LookupConversations\x126.velony.conversation.api.v1.LookupConversationsRequest\x1a7.velony.conversation.api.v1.LookupConversationsResponse\" \x82\xd3\xe4\x93\x02\x1a\x12\x18/v1/conversations:lookup\x12\xad\x01\n" +
 	"\x12CreateConversation\x125.velony.conversation.api.v1.CreateConversationRequest\x1a(.velony.conversation.api.v1.Conversation\"6\xdaA\fconversation\x82\xd3\xe4\x93\x02!:\fconversation\"\x11/v1/conversations\x12\xcf\x01\n" +
 	"\x12UpdateConversation\x125.velony.conversation.api.v1.UpdateConversationRequest\x1a(.velony.conversation.api.v1.Conversation\"X\xdaA\x18conversation,update_mask\x82\xd3\xe4\x93\x027:\fconversation2'/v1/{conversation.name=conversations/*}\x12\x8e\x01\n" +
-	"\x12DeleteConversation\x125.velony.conversation.api.v1.DeleteConversationRequest\x1a\x16.google.protobuf.Empty\")\xdaA\x04name\x82\xd3\xe4\x93\x02\x1c*\x1a/v1/{name=conversations/*}\x12\xbe\x01\n" +
-	"\x13PreviewConversation\x126.velony.conversation.api.v1.PreviewConversationRequest\x1a7.velony.conversation.api.v1.PreviewConversationResponse\"6\xdaA\tname,code\x82\xd3\xe4\x93\x02$\x12\"/v1/{name=conversations/*}:preview\x12\xa9\x01\n" +
+	"\x12DeleteConversation\x125.velony.conversation.api.v1.DeleteConversationRequest\x1a\x16.google.protobuf.Empty\")\xdaA\x04name\x82\xd3\xe4\x93\x02\x1c*\x1a/v1/{name=conversations/*}\x12\xa9\x01\n" +
 	"\x10JoinConversation\x123.velony.conversation.api.v1.JoinConversationRequest\x1a(.velony.conversation.api.v1.Conversation\"6\xdaA\tname,code\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/{name=conversations/*}:join\x12\xb4\x01\n" +
 	"\x11LeaveConversation\x124.velony.conversation.api.v1.LeaveConversationRequest\x1a5.velony.conversation.api.v1.LeaveConversationResponse\"2\xdaA\x04name\x82\xd3\xe4\x93\x02%:\x01*\" /v1/{name=conversations/*}:leave\x12\xae\x01\n" +
 	"\x13GetConversationUser\x126.velony.conversation.api.v1.GetConversationUserRequest\x1a,.velony.conversation.api.v1.ConversationUser\"1\xdaA\x04name\x82\xd3\xe4\x93\x02$\x12\"/v1/{name=conversations/*/users/*}\x12\xc1\x01\n" +
@@ -2981,14 +2981,14 @@ var file_velony_conversation_api_v1_conversation_proto_depIdxs = []int32{
 	1,  // 29: velony.conversation.api.v1.LookupConversationsResponse.ConversationsEntry.value:type_name -> velony.conversation.api.v1.Conversation
 	2,  // 30: velony.conversation.api.v1.LookupConversationUsersResponse.ConversationUsersEntry.value:type_name -> velony.conversation.api.v1.ConversationUser
 	4,  // 31: velony.conversation.api.v1.LookupMessagesResponse.MessagesEntry.value:type_name -> velony.conversation.api.v1.Message
-	5,  // 32: velony.conversation.api.v1.ConversationService.GetConversation:input_type -> velony.conversation.api.v1.GetConversationRequest
-	6,  // 33: velony.conversation.api.v1.ConversationService.ListConversations:input_type -> velony.conversation.api.v1.ListConversationsRequest
-	8,  // 34: velony.conversation.api.v1.ConversationService.BatchGetConversations:input_type -> velony.conversation.api.v1.BatchGetConversationsRequest
-	10, // 35: velony.conversation.api.v1.ConversationService.LookupConversations:input_type -> velony.conversation.api.v1.LookupConversationsRequest
-	12, // 36: velony.conversation.api.v1.ConversationService.CreateConversation:input_type -> velony.conversation.api.v1.CreateConversationRequest
-	13, // 37: velony.conversation.api.v1.ConversationService.UpdateConversation:input_type -> velony.conversation.api.v1.UpdateConversationRequest
-	14, // 38: velony.conversation.api.v1.ConversationService.DeleteConversation:input_type -> velony.conversation.api.v1.DeleteConversationRequest
-	15, // 39: velony.conversation.api.v1.ConversationService.PreviewConversation:input_type -> velony.conversation.api.v1.PreviewConversationRequest
+	15, // 32: velony.conversation.api.v1.ConversationService.PreviewConversation:input_type -> velony.conversation.api.v1.PreviewConversationRequest
+	5,  // 33: velony.conversation.api.v1.ConversationService.GetConversation:input_type -> velony.conversation.api.v1.GetConversationRequest
+	6,  // 34: velony.conversation.api.v1.ConversationService.ListConversations:input_type -> velony.conversation.api.v1.ListConversationsRequest
+	8,  // 35: velony.conversation.api.v1.ConversationService.BatchGetConversations:input_type -> velony.conversation.api.v1.BatchGetConversationsRequest
+	10, // 36: velony.conversation.api.v1.ConversationService.LookupConversations:input_type -> velony.conversation.api.v1.LookupConversationsRequest
+	12, // 37: velony.conversation.api.v1.ConversationService.CreateConversation:input_type -> velony.conversation.api.v1.CreateConversationRequest
+	13, // 38: velony.conversation.api.v1.ConversationService.UpdateConversation:input_type -> velony.conversation.api.v1.UpdateConversationRequest
+	14, // 39: velony.conversation.api.v1.ConversationService.DeleteConversation:input_type -> velony.conversation.api.v1.DeleteConversationRequest
 	17, // 40: velony.conversation.api.v1.ConversationService.JoinConversation:input_type -> velony.conversation.api.v1.JoinConversationRequest
 	18, // 41: velony.conversation.api.v1.ConversationService.LeaveConversation:input_type -> velony.conversation.api.v1.LeaveConversationRequest
 	20, // 42: velony.conversation.api.v1.ConversationService.GetConversationUser:input_type -> velony.conversation.api.v1.GetConversationUserRequest
@@ -3010,14 +3010,14 @@ var file_velony_conversation_api_v1_conversation_proto_depIdxs = []int32{
 	43, // 58: velony.conversation.api.v1.ConversationService.CreateMessage:input_type -> velony.conversation.api.v1.CreateMessageRequest
 	44, // 59: velony.conversation.api.v1.ConversationService.UpdateMessage:input_type -> velony.conversation.api.v1.UpdateMessageRequest
 	45, // 60: velony.conversation.api.v1.ConversationService.DeleteMessage:input_type -> velony.conversation.api.v1.DeleteMessageRequest
-	1,  // 61: velony.conversation.api.v1.ConversationService.GetConversation:output_type -> velony.conversation.api.v1.Conversation
-	7,  // 62: velony.conversation.api.v1.ConversationService.ListConversations:output_type -> velony.conversation.api.v1.ListConversationsResponse
-	9,  // 63: velony.conversation.api.v1.ConversationService.BatchGetConversations:output_type -> velony.conversation.api.v1.BatchGetConversationsResponse
-	11, // 64: velony.conversation.api.v1.ConversationService.LookupConversations:output_type -> velony.conversation.api.v1.LookupConversationsResponse
-	1,  // 65: velony.conversation.api.v1.ConversationService.CreateConversation:output_type -> velony.conversation.api.v1.Conversation
-	1,  // 66: velony.conversation.api.v1.ConversationService.UpdateConversation:output_type -> velony.conversation.api.v1.Conversation
-	52, // 67: velony.conversation.api.v1.ConversationService.DeleteConversation:output_type -> google.protobuf.Empty
-	16, // 68: velony.conversation.api.v1.ConversationService.PreviewConversation:output_type -> velony.conversation.api.v1.PreviewConversationResponse
+	16, // 61: velony.conversation.api.v1.ConversationService.PreviewConversation:output_type -> velony.conversation.api.v1.PreviewConversationResponse
+	1,  // 62: velony.conversation.api.v1.ConversationService.GetConversation:output_type -> velony.conversation.api.v1.Conversation
+	7,  // 63: velony.conversation.api.v1.ConversationService.ListConversations:output_type -> velony.conversation.api.v1.ListConversationsResponse
+	9,  // 64: velony.conversation.api.v1.ConversationService.BatchGetConversations:output_type -> velony.conversation.api.v1.BatchGetConversationsResponse
+	11, // 65: velony.conversation.api.v1.ConversationService.LookupConversations:output_type -> velony.conversation.api.v1.LookupConversationsResponse
+	1,  // 66: velony.conversation.api.v1.ConversationService.CreateConversation:output_type -> velony.conversation.api.v1.Conversation
+	1,  // 67: velony.conversation.api.v1.ConversationService.UpdateConversation:output_type -> velony.conversation.api.v1.Conversation
+	52, // 68: velony.conversation.api.v1.ConversationService.DeleteConversation:output_type -> google.protobuf.Empty
 	1,  // 69: velony.conversation.api.v1.ConversationService.JoinConversation:output_type -> velony.conversation.api.v1.Conversation
 	19, // 70: velony.conversation.api.v1.ConversationService.LeaveConversation:output_type -> velony.conversation.api.v1.LeaveConversationResponse
 	2,  // 71: velony.conversation.api.v1.ConversationService.GetConversationUser:output_type -> velony.conversation.api.v1.ConversationUser
