@@ -25,6 +25,8 @@ func NewBus(
 	deleteMessageHandler DeleteMessageHandler,
 	createUserHandler CreateUserHandler,
 	deleteUserHandler DeleteUserHandler,
+	createAgentHandler CreateAgentHandler,
+	deleteAgentHandler DeleteAgentHandler,
 ) *Bus {
 	bus := &Bus{}
 
@@ -45,6 +47,8 @@ func NewBus(
 	register(bus, deleteMessageHandler)
 	register(bus, createUserHandler)
 	register(bus, deleteUserHandler)
+	register(bus, createAgentHandler)
+	register(bus, deleteAgentHandler)
 
 	return bus
 }

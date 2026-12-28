@@ -11,6 +11,10 @@ CREATE TABLE users (
     id CHAR(36) PRIMARY KEY
 ) ENGINE = InnoDB;
 
+CREATE TABLE agents (
+    id CHAR(36) PRIMARY KEY
+) ENGINE = InnoDB;
+
 CREATE TABLE conversation_users (
     id              CHAR(36) PRIMARY KEY,
     conversation_id CHAR(36) NOT NULL,

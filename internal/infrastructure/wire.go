@@ -12,6 +12,7 @@ var ProviderSet = wire.NewSet(
 	mysql.NewUnitOfWork,
 	mysql.NewConversationRepo,
 	mysql.NewUserRepo,
+	mysql.NewAgentRepo,
 	mysql.NewConversationUserRepo,
 	mysql.NewConversationInviteRepo,
 	mysql.NewMessageRepo,

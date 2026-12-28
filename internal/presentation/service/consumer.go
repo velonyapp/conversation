@@ -45,3 +45,31 @@ func (s *Consumer) DeleteUser(ctx context.Context, req DeleteUserRequest) error 
 
 	return nil
 }
+
+type CreateAgentRequest struct {
+	AgentID string
+}
+
+func (s *Consumer) CreateAgent(ctx context.Context, req CreateAgentRequest) error {
+	if _, err := command.Send(ctx, s.commandBus, command.CreateAgent{
+		AgentID: req.AgentID,
+	}); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+type DeleteAgentRequest struct {
+	AgentID string
+}
+
+func (s *Consumer) DeleteAgent(ctx context.Context, req DeleteAgentRequest) error {
+	if _, err := command.Send(ctx, s.commandBus, command.DeleteAgent{
+		AgentID: req.AgentID,
+	}); err != nil {
+		return err
+	}
+
+	return nil
+}

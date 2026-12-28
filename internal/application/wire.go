@@ -27,6 +27,8 @@ var ProviderSet = wire.NewSet(
 	command.NewDeleteMessageHandler,
 	command.NewCreateUserHandler,
 	command.NewDeleteUserHandler,
+	command.NewCreateAgentHandler,
+	command.NewDeleteAgentHandler,
 	query.NewBus,
 	query.NewGetConversationHandler,
 	query.NewListConversationsHandler,
