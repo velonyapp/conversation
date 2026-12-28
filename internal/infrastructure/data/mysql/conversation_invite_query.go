@@ -37,8 +37,11 @@ type queryConversationInviteScanner interface {
 }
 
 type conversationInviteCursor struct {
-	Time time.Time `json:"time"`
-	ID   string    `json:"id"`
+	ConversationID string    `json:"conversation_id"`
+	UserID         string    `json:"user_id"`
+	Active         *bool     `json:"active,omitempty"`
+	Time           time.Time `json:"time"`
+	ID             string    `json:"id"`
 }
 
 func (q *conversationInviteQuery) List(ctx context.Context, scope query.ConversationInviteScope, filter query.ConversationInviteFilter, now time.Time, pageSize int32, pageToken string) ([]common.ConversationInviteResult, string, error) {
@@ -95,6 +98,10 @@ func (q *conversationInviteQuery) List(ctx context.Context, scope query.Conversa
 
 		var cursor conversationInviteCursor
 		if unmarshalErr := json.Unmarshal(data, &cursor); unmarshalErr != nil ||
+			cursor.ConversationID != scope.ConversationID.String() ||
+			cursor.UserID != scope.UserID.String() ||
+			(cursor.Active == nil) != (filter.Active == nil) ||
+			(cursor.Active != nil && *cursor.Active != *filter.Active) ||
 			cursor.Time.IsZero() ||
 			cursor.ID == "" {
 			return nil, "", common.ErrInvalidPageToken
@@ -131,8 +138,11 @@ func (q *conversationInviteQuery) List(ctx context.Context, scope query.Conversa
 	for rows.Next() {
 		if len(invites) == int(pageSize) {
 			nextCursor := conversationInviteCursor{
-				Time: invites[len(invites)-1].CreateTime,
-				ID:   invites[len(invites)-1].ID,
+				ConversationID: scope.ConversationID.String(),
+				UserID:         scope.UserID.String(),
+				Active:         filter.Active,
+				Time:           invites[len(invites)-1].CreateTime,
+				ID:             invites[len(invites)-1].ID,
 			}
 
 			data, err := json.Marshal(nextCursor)

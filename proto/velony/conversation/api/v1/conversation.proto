@@ -13,6 +13,13 @@ import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/velonyapp/conversation/gen/api/v1;apiv1";
 
+option (google.api.resource_definition) = {
+  type    : "api.velony.app/User"
+  pattern : "users/{user}"
+  singular: "user"
+  plural  : "users"
+};
+
 // Provides conversation, participant, and message management operations.
 service ConversationService {
   option (google.api.default_host) = "api.velony.app";
@@ -45,6 +52,7 @@ service ConversationService {
     option (google.api.http) = {
       get: "/v1/conversations:batchGet"
     };
+    option (google.api.method_signature) = "names";
   }
 
   // Looks up multiple conversations by their resource names.
@@ -53,6 +61,7 @@ service ConversationService {
     option (google.api.http) = {
       get: "/v1/conversations:lookup"
     };
+    option (google.api.method_signature) = "names";
   }
 
   // Creates a conversation.
@@ -122,6 +131,7 @@ service ConversationService {
     option (google.api.http) = {
       get: "/v1/{parent=conversations/*}/users:batchGet"
     };
+    option (google.api.method_signature) = "parent,names";
   }
 
   // Looks up multiple conversation users by their resource names.
@@ -131,6 +141,7 @@ service ConversationService {
     option (google.api.http) = {
       get: "/v1/{parent=conversations/*}/users:lookup"
     };
+    option (google.api.method_signature) = "parent,names";
   }
 
   // Adds a user to a conversation.
@@ -226,6 +237,7 @@ service ConversationService {
     option (google.api.http) = {
       get: "/v1/{parent=conversations/*}/messages:batchGet"
     };
+    option (google.api.method_signature) = "parent,names";
   }
 
   // Looks up multiple messages by their resource names.
@@ -236,6 +248,7 @@ service ConversationService {
     option (google.api.http) = {
       get: "/v1/{parent=conversations/*}/messages:lookup"
     };
+    option (google.api.method_signature) = "parent,names";
   }
 
   // Creates a message in a conversation.
@@ -652,7 +665,7 @@ message ListConversationUsersRequest {
   string parent = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-      type: "api.velony.app/Conversation"
+      child_type: "api.velony.app/ConversationUser"
     }
   ];
 
@@ -685,7 +698,7 @@ message BatchGetConversationUsersRequest {
   string parent = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-      type: "api.velony.app/Conversation"
+      child_type: "api.velony.app/ConversationUser"
     }
   ];
 
@@ -716,7 +729,7 @@ message LookupConversationUsersRequest {
   string parent = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-      type: "api.velony.app/Conversation"
+      child_type: "api.velony.app/ConversationUser"
     }
   ];
 
@@ -747,7 +760,7 @@ message CreateConversationUserRequest {
   string parent = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-      type: "api.velony.app/Conversation"
+      child_type: "api.velony.app/ConversationUser"
     }
   ];
 
@@ -812,7 +825,7 @@ message ListConversationInvitesRequest {
   string parent = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-      type: "api.velony.app/Conversation"
+      child_type: "api.velony.app/ConversationInvite"
     }
   ];
 
@@ -851,7 +864,7 @@ message CreateConversationInviteRequest {
   string parent = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-      type: "api.velony.app/Conversation"
+      child_type: "api.velony.app/ConversationInvite"
     }
   ];
 
@@ -894,7 +907,7 @@ message ListMessagesRequest {
   string parent = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-      type: "api.velony.app/Conversation"
+      child_type: "api.velony.app/Message"
     }
   ];
 
@@ -928,7 +941,7 @@ message BatchGetMessagesRequest {
   string parent = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-      type: "api.velony.app/Conversation"
+      child_type: "api.velony.app/Message"
     }
   ];
 
@@ -960,7 +973,7 @@ message LookupMessagesRequest {
   string parent = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-      type: "api.velony.app/Conversation"
+      child_type: "api.velony.app/Message"
     }
   ];
 
@@ -991,7 +1004,7 @@ message CreateMessageRequest {
   string parent = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-      type: "api.velony.app/Conversation"
+      child_type: "api.velony.app/Message"
     }
   ];
 

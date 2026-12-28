@@ -192,9 +192,11 @@ func (q *conversationUserQuery) BatchFind(ctx context.Context, conversationUserI
 }
 
 type conversationUserCursor struct {
-	Role uint8     `json:"role"`
-	Time time.Time `json:"time"`
-	ID   string    `json:"id"`
+	ConversationID string    `json:"conversation_id"`
+	UserID         string    `json:"user_id"`
+	Role           uint8     `json:"role"`
+	Time           time.Time `json:"time"`
+	ID             string    `json:"id"`
 }
 
 func (q *conversationUserQuery) List(ctx context.Context, scope query.ConversationUserScope, pageSize int32, pageToken string) ([]common.ConversationUserResult, string, error) {
@@ -235,6 +237,8 @@ func (q *conversationUserQuery) List(ctx context.Context, scope query.Conversati
 
 		var cursor conversationUserCursor
 		if unmarshalErr := json.Unmarshal(data, &cursor); unmarshalErr != nil ||
+			cursor.ConversationID != scope.ConversationID.String() ||
+			cursor.UserID != scope.UserID.String() ||
 			cursor.Time.IsZero() ||
 			cursor.ID == "" {
 			return nil, "", common.ErrInvalidPageToken
@@ -285,9 +289,11 @@ func (q *conversationUserQuery) List(ctx context.Context, scope query.Conversati
 	for rows.Next() {
 		if len(conversationUsers) == int(pageSize) {
 			nextCursor := conversationUserCursor{
-				Role: formatConversationUserRole(conversationUsers[len(conversationUsers)-1].Role),
-				Time: conversationUsers[len(conversationUsers)-1].UpdateTime,
-				ID:   conversationUsers[len(conversationUsers)-1].ID,
+				ConversationID: scope.ConversationID.String(),
+				UserID:         scope.UserID.String(),
+				Role:           formatConversationUserRole(conversationUsers[len(conversationUsers)-1].Role),
+				Time:           conversationUsers[len(conversationUsers)-1].UpdateTime,
+				ID:             conversationUsers[len(conversationUsers)-1].ID,
 			}
 
 			data, err := json.Marshal(nextCursor)

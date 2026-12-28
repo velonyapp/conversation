@@ -2745,36 +2745,32 @@ const file_velony_conversation_api_v1_conversation_proto_rawDesc = "" +
 	"\x19LeaveConversationResponse\"Y\n" +
 	"\x1aGetConversationUserRequest\x12;\n" +
 	"\x04name\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1fapi.velony.app/ConversationUserR\x04name\"\xa1\x01\n" +
-	"\x1cListConversationUsersRequest\x12;\n" +
-	"\x06parent\x18\x01 \x01(\tB#\xe0A\x02\xfaA\x1d\n" +
-	"\x1bapi.velony.app/ConversationR\x06parent\x12 \n" +
+	"\x1fapi.velony.app/ConversationUserR\x04name\"\xa5\x01\n" +
+	"\x1cListConversationUsersRequest\x12?\n" +
+	"\x06parent\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\x12\x1fapi.velony.app/ConversationUserR\x06parent\x12 \n" +
 	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"\xa4\x01\n" +
 	"\x1dListConversationUsersResponse\x12[\n" +
 	"\x12conversation_users\x18\x01 \x03(\v2,.velony.conversation.api.v1.ConversationUserR\x11conversationUsers\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x9e\x01\n" +
-	" BatchGetConversationUsersRequest\x12;\n" +
-	"\x06parent\x18\x01 \x01(\tB#\xe0A\x02\xfaA\x1d\n" +
-	"\x1bapi.velony.app/ConversationR\x06parent\x12=\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa2\x01\n" +
+	" BatchGetConversationUsersRequest\x12?\n" +
+	"\x06parent\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\x12\x1fapi.velony.app/ConversationUserR\x06parent\x12=\n" +
 	"\x05names\x18\x02 \x03(\tB'\xe0A\x02\xfaA!\n" +
 	"\x1fapi.velony.app/ConversationUserR\x05names\"\x80\x01\n" +
 	"!BatchGetConversationUsersResponse\x12[\n" +
-	"\x12conversation_users\x18\x01 \x03(\v2,.velony.conversation.api.v1.ConversationUserR\x11conversationUsers\"\x9c\x01\n" +
-	"\x1eLookupConversationUsersRequest\x12;\n" +
-	"\x06parent\x18\x01 \x01(\tB#\xe0A\x02\xfaA\x1d\n" +
-	"\x1bapi.velony.app/ConversationR\x06parent\x12=\n" +
+	"\x12conversation_users\x18\x01 \x03(\v2,.velony.conversation.api.v1.ConversationUserR\x11conversationUsers\"\xa0\x01\n" +
+	"\x1eLookupConversationUsersRequest\x12?\n" +
+	"\x06parent\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\x12\x1fapi.velony.app/ConversationUserR\x06parent\x12=\n" +
 	"\x05names\x18\x02 \x03(\tB'\xe0A\x02\xfaA!\n" +
 	"\x1fapi.velony.app/ConversationUserR\x05names\"\x99\x02\n" +
 	"\x1fLookupConversationUsersResponse\x12\x81\x01\n" +
 	"\x12conversation_users\x18\x01 \x03(\v2R.velony.conversation.api.v1.LookupConversationUsersResponse.ConversationUsersEntryR\x11conversationUsers\x1ar\n" +
 	"\x16ConversationUsersEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12B\n" +
-	"\x05value\x18\x02 \x01(\v2,.velony.conversation.api.v1.ConversationUserR\x05value:\x028\x01\"\xbc\x01\n" +
-	"\x1dCreateConversationUserRequest\x12;\n" +
-	"\x06parent\x18\x01 \x01(\tB#\xe0A\x02\xfaA\x1d\n" +
-	"\x1bapi.velony.app/ConversationR\x06parent\x12^\n" +
+	"\x05value\x18\x02 \x01(\v2,.velony.conversation.api.v1.ConversationUserR\x05value:\x028\x01\"\xc0\x01\n" +
+	"\x1dCreateConversationUserRequest\x12?\n" +
+	"\x06parent\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\x12\x1fapi.velony.app/ConversationUserR\x06parent\x12^\n" +
 	"\x11conversation_user\x18\x02 \x01(\v2,.velony.conversation.api.v1.ConversationUserB\x03\xe0A\x02R\x10conversationUser\"\\\n" +
 	"\x1dDeleteConversationUserRequest\x12;\n" +
 	"\x04name\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
@@ -2787,56 +2783,50 @@ const file_velony_conversation_api_v1_conversation_proto_rawDesc = "" +
 	"\x1fapi.velony.app/ConversationUserR\x04name\"\\\n" +
 	"\x1dDemoteConversationUserRequest\x12;\n" +
 	"\x04name\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1fapi.velony.app/ConversationUserR\x04name\"\xc0\x01\n" +
-	"\x1eListConversationInvitesRequest\x12;\n" +
-	"\x06parent\x18\x01 \x01(\tB#\xe0A\x02\xfaA\x1d\n" +
-	"\x1bapi.velony.app/ConversationR\x06parent\x12 \n" +
+	"\x1fapi.velony.app/ConversationUserR\x04name\"\xc6\x01\n" +
+	"\x1eListConversationInvitesRequest\x12A\n" +
+	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\x12!api.velony.app/ConversationInviteR\x06parent\x12 \n" +
 	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\x12\x1b\n" +
 	"\x06filter\x18\x04 \x01(\tB\x03\xe0A\x01R\x06filter\"\xac\x01\n" +
 	"\x1fListConversationInvitesResponse\x12a\n" +
 	"\x14conversation_invites\x18\x01 \x03(\v2..velony.conversation.api.v1.ConversationInviteR\x13conversationInvites\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xc4\x01\n" +
-	"\x1fCreateConversationInviteRequest\x12;\n" +
-	"\x06parent\x18\x01 \x01(\tB#\xe0A\x02\xfaA\x1d\n" +
-	"\x1bapi.velony.app/ConversationR\x06parent\x12d\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xca\x01\n" +
+	"\x1fCreateConversationInviteRequest\x12A\n" +
+	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\x12!api.velony.app/ConversationInviteR\x06parent\x12d\n" +
 	"\x13conversation_invite\x18\x02 \x01(\v2..velony.conversation.api.v1.ConversationInviteB\x03\xe0A\x01R\x12conversationInvite\"`\n" +
 	"\x1fDeleteConversationInviteRequest\x12=\n" +
 	"\x04name\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
 	"!api.velony.app/ConversationInviteR\x04name\"G\n" +
 	"\x11GetMessageRequest\x122\n" +
 	"\x04name\x18\x01 \x01(\tB\x1e\xe0A\x02\xfaA\x18\n" +
-	"\x16api.velony.app/MessageR\x04name\"\x98\x01\n" +
-	"\x13ListMessagesRequest\x12;\n" +
-	"\x06parent\x18\x01 \x01(\tB#\xe0A\x02\xfaA\x1d\n" +
-	"\x1bapi.velony.app/ConversationR\x06parent\x12 \n" +
+	"\x16api.velony.app/MessageR\x04name\"\x93\x01\n" +
+	"\x13ListMessagesRequest\x126\n" +
+	"\x06parent\x18\x01 \x01(\tB\x1e\xe0A\x02\xfaA\x18\x12\x16api.velony.app/MessageR\x06parent\x12 \n" +
 	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"\x7f\n" +
 	"\x14ListMessagesResponse\x12?\n" +
 	"\bmessages\x18\x01 \x03(\v2#.velony.conversation.api.v1.MessageR\bmessages\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x8c\x01\n" +
-	"\x17BatchGetMessagesRequest\x12;\n" +
-	"\x06parent\x18\x01 \x01(\tB#\xe0A\x02\xfaA\x1d\n" +
-	"\x1bapi.velony.app/ConversationR\x06parent\x124\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x87\x01\n" +
+	"\x17BatchGetMessagesRequest\x126\n" +
+	"\x06parent\x18\x01 \x01(\tB\x1e\xe0A\x02\xfaA\x18\x12\x16api.velony.app/MessageR\x06parent\x124\n" +
 	"\x05names\x18\x02 \x03(\tB\x1e\xe0A\x02\xfaA\x18\n" +
 	"\x16api.velony.app/MessageR\x05names\"[\n" +
 	"\x18BatchGetMessagesResponse\x12?\n" +
-	"\bmessages\x18\x01 \x03(\v2#.velony.conversation.api.v1.MessageR\bmessages\"\x8a\x01\n" +
-	"\x15LookupMessagesRequest\x12;\n" +
-	"\x06parent\x18\x01 \x01(\tB#\xe0A\x02\xfaA\x1d\n" +
-	"\x1bapi.velony.app/ConversationR\x06parent\x124\n" +
+	"\bmessages\x18\x01 \x03(\v2#.velony.conversation.api.v1.MessageR\bmessages\"\x85\x01\n" +
+	"\x15LookupMessagesRequest\x126\n" +
+	"\x06parent\x18\x01 \x01(\tB\x1e\xe0A\x02\xfaA\x18\x12\x16api.velony.app/MessageR\x06parent\x124\n" +
 	"\x05names\x18\x02 \x03(\tB\x1e\xe0A\x02\xfaA\x18\n" +
 	"\x16api.velony.app/MessageR\x05names\"\xd8\x01\n" +
 	"\x16LookupMessagesResponse\x12\\\n" +
 	"\bmessages\x18\x01 \x03(\v2@.velony.conversation.api.v1.LookupMessagesResponse.MessagesEntryR\bmessages\x1a`\n" +
 	"\rMessagesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x129\n" +
-	"\x05value\x18\x02 \x01(\v2#.velony.conversation.api.v1.MessageR\x05value:\x028\x01\"\xbb\x01\n" +
-	"\x14CreateMessageRequest\x12;\n" +
-	"\x06parent\x18\x01 \x01(\tB#\xe0A\x02\xfaA\x1d\n" +
-	"\x1bapi.velony.app/ConversationR\x06parent\x12\"\n" +
+	"\x05value\x18\x02 \x01(\v2#.velony.conversation.api.v1.MessageR\x05value:\x028\x01\"\xb6\x01\n" +
+	"\x14CreateMessageRequest\x126\n" +
+	"\x06parent\x18\x01 \x01(\tB\x1e\xe0A\x02\xfaA\x18\x12\x16api.velony.app/MessageR\x06parent\x12\"\n" +
 	"\n" +
 	"message_id\x18\x02 \x01(\tB\x03\xe0A\x02R\tmessageId\x12B\n" +
 	"\amessage\x18\x03 \x01(\v2#.velony.conversation.api.v1.MessageB\x03\xe0A\x02R\amessage\"\x9c\x01\n" +
@@ -2846,22 +2836,22 @@ const file_velony_conversation_api_v1_conversation_proto_rawDesc = "" +
 	"updateMask\"J\n" +
 	"\x14DeleteMessageRequest\x122\n" +
 	"\x04name\x18\x01 \x01(\tB\x1e\xe0A\x02\xfaA\x18\n" +
-	"\x16api.velony.app/MessageR\x04name2\xdf)\n" +
+	"\x16api.velony.app/MessageR\x04name2\xab*\n" +
 	"\x13ConversationService\x12\xbe\x01\n" +
 	"\x13PreviewConversation\x126.velony.conversation.api.v1.PreviewConversationRequest\x1a7.velony.conversation.api.v1.PreviewConversationResponse\"6\xdaA\tname,code\x82\xd3\xe4\x93\x02$\x12\"/v1/{name=conversations/*}:preview\x12\x9a\x01\n" +
 	"\x0fGetConversation\x122.velony.conversation.api.v1.GetConversationRequest\x1a(.velony.conversation.api.v1.Conversation\")\xdaA\x04name\x82\xd3\xe4\x93\x02\x1c\x12\x1a/v1/{name=conversations/*}\x12\x9b\x01\n" +
-	"\x11ListConversations\x124.velony.conversation.api.v1.ListConversationsRequest\x1a5.velony.conversation.api.v1.ListConversationsResponse\"\x19\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/conversations\x12\xb0\x01\n" +
-	"\x15BatchGetConversations\x128.velony.conversation.api.v1.BatchGetConversationsRequest\x1a9.velony.conversation.api.v1.BatchGetConversationsResponse\"\"\x82\xd3\xe4\x93\x02\x1c\x12\x1a/v1/conversations:batchGet\x12\xa8\x01\n" +
-	"\x13LookupConversations\x126.velony.conversation.api.v1.LookupConversationsRequest\x1a7.velony.conversation.api.v1.LookupConversationsResponse\" \x82\xd3\xe4\x93\x02\x1a\x12\x18/v1/conversations:lookup\x12\xad\x01\n" +
+	"\x11ListConversations\x124.velony.conversation.api.v1.ListConversationsRequest\x1a5.velony.conversation.api.v1.ListConversationsResponse\"\x19\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/conversations\x12\xb8\x01\n" +
+	"\x15BatchGetConversations\x128.velony.conversation.api.v1.BatchGetConversationsRequest\x1a9.velony.conversation.api.v1.BatchGetConversationsResponse\"*\xdaA\x05names\x82\xd3\xe4\x93\x02\x1c\x12\x1a/v1/conversations:batchGet\x12\xb0\x01\n" +
+	"\x13LookupConversations\x126.velony.conversation.api.v1.LookupConversationsRequest\x1a7.velony.conversation.api.v1.LookupConversationsResponse\"(\xdaA\x05names\x82\xd3\xe4\x93\x02\x1a\x12\x18/v1/conversations:lookup\x12\xad\x01\n" +
 	"\x12CreateConversation\x125.velony.conversation.api.v1.CreateConversationRequest\x1a(.velony.conversation.api.v1.Conversation\"6\xdaA\fconversation\x82\xd3\xe4\x93\x02!:\fconversation\"\x11/v1/conversations\x12\xcf\x01\n" +
 	"\x12UpdateConversation\x125.velony.conversation.api.v1.UpdateConversationRequest\x1a(.velony.conversation.api.v1.Conversation\"X\xdaA\x18conversation,update_mask\x82\xd3\xe4\x93\x027:\fconversation2'/v1/{conversation.name=conversations/*}\x12\x8e\x01\n" +
 	"\x12DeleteConversation\x125.velony.conversation.api.v1.DeleteConversationRequest\x1a\x16.google.protobuf.Empty\")\xdaA\x04name\x82\xd3\xe4\x93\x02\x1c*\x1a/v1/{name=conversations/*}\x12\xa9\x01\n" +
 	"\x10JoinConversation\x123.velony.conversation.api.v1.JoinConversationRequest\x1a(.velony.conversation.api.v1.Conversation\"6\xdaA\tname,code\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/{name=conversations/*}:join\x12\xb4\x01\n" +
 	"\x11LeaveConversation\x124.velony.conversation.api.v1.LeaveConversationRequest\x1a5.velony.conversation.api.v1.LeaveConversationResponse\"2\xdaA\x04name\x82\xd3\xe4\x93\x02%:\x01*\" /v1/{name=conversations/*}:leave\x12\xae\x01\n" +
 	"\x13GetConversationUser\x126.velony.conversation.api.v1.GetConversationUserRequest\x1a,.velony.conversation.api.v1.ConversationUser\"1\xdaA\x04name\x82\xd3\xe4\x93\x02$\x12\"/v1/{name=conversations/*/users/*}\x12\xc1\x01\n" +
-	"\x15ListConversationUsers\x128.velony.conversation.api.v1.ListConversationUsersRequest\x1a9.velony.conversation.api.v1.ListConversationUsersResponse\"3\xdaA\x06parent\x82\xd3\xe4\x93\x02$\x12\"/v1/{parent=conversations/*}/users\x12\xcd\x01\n" +
-	"\x19BatchGetConversationUsers\x12<.velony.conversation.api.v1.BatchGetConversationUsersRequest\x1a=.velony.conversation.api.v1.BatchGetConversationUsersResponse\"3\x82\xd3\xe4\x93\x02-\x12+/v1/{parent=conversations/*}/users:batchGet\x12\xc5\x01\n" +
-	"\x17LookupConversationUsers\x12:.velony.conversation.api.v1.LookupConversationUsersRequest\x1a;.velony.conversation.api.v1.LookupConversationUsersResponse\"1\x82\xd3\xe4\x93\x02+\x12)/v1/{parent=conversations/*}/users:lookup\x12\xdb\x01\n" +
+	"\x15ListConversationUsers\x128.velony.conversation.api.v1.ListConversationUsersRequest\x1a9.velony.conversation.api.v1.ListConversationUsersResponse\"3\xdaA\x06parent\x82\xd3\xe4\x93\x02$\x12\"/v1/{parent=conversations/*}/users\x12\xdc\x01\n" +
+	"\x19BatchGetConversationUsers\x12<.velony.conversation.api.v1.BatchGetConversationUsersRequest\x1a=.velony.conversation.api.v1.BatchGetConversationUsersResponse\"B\xdaA\fparent,names\x82\xd3\xe4\x93\x02-\x12+/v1/{parent=conversations/*}/users:batchGet\x12\xd4\x01\n" +
+	"\x17LookupConversationUsers\x12:.velony.conversation.api.v1.LookupConversationUsersRequest\x1a;.velony.conversation.api.v1.LookupConversationUsersResponse\"@\xdaA\fparent,names\x82\xd3\xe4\x93\x02+\x12)/v1/{parent=conversations/*}/users:lookup\x12\xdb\x01\n" +
 	"\x16CreateConversationUser\x129.velony.conversation.api.v1.CreateConversationUserRequest\x1a,.velony.conversation.api.v1.ConversationUser\"X\xdaA\x18parent,conversation_user\x82\xd3\xe4\x93\x027:\x11conversation_user\"\"/v1/{parent=conversations/*}/users\x12\x9e\x01\n" +
 	"\x16DeleteConversationUser\x129.velony.conversation.api.v1.DeleteConversationUserRequest\x1a\x16.google.protobuf.Empty\"1\xdaA\x04name\x82\xd3\xe4\x93\x02$*\"/v1/{name=conversations/*/users/*}\x12\xbb\x01\n" +
 	"\x15ElectConversationUser\x128.velony.conversation.api.v1.ElectConversationUserRequest\x1a,.velony.conversation.api.v1.ConversationUser\":\xdaA\x04name\x82\xd3\xe4\x93\x02-:\x01*\"(/v1/{name=conversations/*/users/*}:elect\x12\xc1\x01\n" +
@@ -2872,12 +2862,13 @@ const file_velony_conversation_api_v1_conversation_proto_rawDesc = "" +
 	"\x18DeleteConversationInvite\x12;.velony.conversation.api.v1.DeleteConversationInviteRequest\x1a\x16.google.protobuf.Empty\"3\xdaA\x04name\x82\xd3\xe4\x93\x02&*$/v1/{name=conversations/*/invites/*}\x12\x96\x01\n" +
 	"\n" +
 	"GetMessage\x12-.velony.conversation.api.v1.GetMessageRequest\x1a#.velony.conversation.api.v1.Message\"4\xdaA\x04name\x82\xd3\xe4\x93\x02'\x12%/v1/{name=conversations/*/messages/*}\x12\xa9\x01\n" +
-	"\fListMessages\x12/.velony.conversation.api.v1.ListMessagesRequest\x1a0.velony.conversation.api.v1.ListMessagesResponse\"6\xdaA\x06parent\x82\xd3\xe4\x93\x02'\x12%/v1/{parent=conversations/*}/messages\x12\xb5\x01\n" +
-	"\x10BatchGetMessages\x123.velony.conversation.api.v1.BatchGetMessagesRequest\x1a4.velony.conversation.api.v1.BatchGetMessagesResponse\"6\x82\xd3\xe4\x93\x020\x12./v1/{parent=conversations/*}/messages:batchGet\x12\xad\x01\n" +
-	"\x0eLookupMessages\x121.velony.conversation.api.v1.LookupMessagesRequest\x1a2.velony.conversation.api.v1.LookupMessagesResponse\"4\x82\xd3\xe4\x93\x02.\x12,/v1/{parent=conversations/*}/messages:lookup\x12\xba\x01\n" +
+	"\fListMessages\x12/.velony.conversation.api.v1.ListMessagesRequest\x1a0.velony.conversation.api.v1.ListMessagesResponse\"6\xdaA\x06parent\x82\xd3\xe4\x93\x02'\x12%/v1/{parent=conversations/*}/messages\x12\xc4\x01\n" +
+	"\x10BatchGetMessages\x123.velony.conversation.api.v1.BatchGetMessagesRequest\x1a4.velony.conversation.api.v1.BatchGetMessagesResponse\"E\xdaA\fparent,names\x82\xd3\xe4\x93\x020\x12./v1/{parent=conversations/*}/messages:batchGet\x12\xbc\x01\n" +
+	"\x0eLookupMessages\x121.velony.conversation.api.v1.LookupMessagesRequest\x1a2.velony.conversation.api.v1.LookupMessagesResponse\"C\xdaA\fparent,names\x82\xd3\xe4\x93\x02.\x12,/v1/{parent=conversations/*}/messages:lookup\x12\xba\x01\n" +
 	"\rCreateMessage\x120.velony.conversation.api.v1.CreateMessageRequest\x1a#.velony.conversation.api.v1.Message\"R\xdaA\x19parent,message,message_id\x82\xd3\xe4\x93\x020:\amessage\"%/v1/{parent=conversations/*}/messages\x12\xbc\x01\n" +
 	"\rUpdateMessage\x120.velony.conversation.api.v1.UpdateMessageRequest\x1a#.velony.conversation.api.v1.Message\"T\xdaA\x13message,update_mask\x82\xd3\xe4\x93\x028:\amessage2-/v1/{message.name=conversations/*/messages/*}\x12\x8f\x01\n" +
-	"\rDeleteMessage\x120.velony.conversation.api.v1.DeleteMessageRequest\x1a\x16.google.protobuf.Empty\"4\xdaA\x04name\x82\xd3\xe4\x93\x02'*%/v1/{name=conversations/*/messages/*}\x1a\x11\xcaA\x0eapi.velony.appB4Z2github.com/velonyapp/conversation/gen/api/v1;apiv1b\x06proto3"
+	"\rDeleteMessage\x120.velony.conversation.api.v1.DeleteMessageRequest\x1a\x16.google.protobuf.Empty\"4\xdaA\x04name\x82\xd3\xe4\x93\x02'*%/v1/{name=conversations/*/messages/*}\x1a\x11\xcaA\x0eapi.velony.appBg\xeaA0\n" +
+	"\x13api.velony.app/User\x12\fusers/{user}*\x05users2\x04userZ2github.com/velonyapp/conversation/gen/api/v1;apiv1b\x06proto3"
 
 var (
 	file_velony_conversation_api_v1_conversation_proto_rawDescOnce sync.Once

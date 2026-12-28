@@ -278,7 +278,7 @@ func (s *API) UpdateConversation(ctx context.Context, req *v1.UpdateConversation
 	}
 
 	var title, description *string
-	if req.UpdateMask == nil || req.UpdateMask.Paths == nil {
+	if req.UpdateMask == nil || len(req.UpdateMask.Paths) == 0 {
 		if req.Conversation.Title != "" {
 			value := req.Conversation.Title
 			title = &value
@@ -291,6 +291,10 @@ func (s *API) UpdateConversation(ctx context.Context, req *v1.UpdateConversation
 		for _, path := range req.UpdateMask.Paths {
 			switch path {
 			case "*":
+				if len(req.UpdateMask.Paths) > 1 {
+					return nil, ErrInvalidUpdateMaskPath
+				}
+
 				titleValue := req.Conversation.Title
 				title = &titleValue
 
@@ -1114,7 +1118,7 @@ func (s *API) UpdateMessage(ctx context.Context, req *v1.UpdateMessageRequest) (
 	}
 
 	var content *string
-	if req.UpdateMask == nil || req.UpdateMask.Paths == nil {
+	if req.UpdateMask == nil || len(req.UpdateMask.Paths) == 0 {
 		if req.Message.Content != "" {
 			value := req.Message.Content
 			content = &value
@@ -1123,6 +1127,10 @@ func (s *API) UpdateMessage(ctx context.Context, req *v1.UpdateMessageRequest) (
 		for _, path := range req.UpdateMask.Paths {
 			switch path {
 			case "*":
+				if len(req.UpdateMask.Paths) > 1 {
+					return nil, ErrInvalidUpdateMaskPath
+				}
+
 				value := req.Message.Content
 				content = &value
 

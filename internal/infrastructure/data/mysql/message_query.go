@@ -337,8 +337,10 @@ func (q *messageQuery) BatchFindLatest(ctx context.Context, conversationIDs []vo
 }
 
 type messageCursor struct {
-	Time time.Time `json:"time"`
-	ID   string    `json:"id"`
+	ConversationID string    `json:"conversation_id"`
+	UserID         string    `json:"user_id"`
+	Time           time.Time `json:"time"`
+	ID             string    `json:"id"`
 }
 
 func (q *messageQuery) List(ctx context.Context, scope query.MessageScope, pageSize int32, pageToken string) ([]common.MessageResult, string, error) {
@@ -379,6 +381,8 @@ func (q *messageQuery) List(ctx context.Context, scope query.MessageScope, pageS
 
 		var cursor messageCursor
 		if unmarshalErr := json.Unmarshal(data, &cursor); unmarshalErr != nil ||
+			cursor.ConversationID != scope.ConversationID.String() ||
+			cursor.UserID != scope.UserID.String() ||
 			cursor.Time.IsZero() ||
 			cursor.ID == "" {
 			return nil, "", common.ErrInvalidPageToken
@@ -428,8 +432,10 @@ func (q *messageQuery) List(ctx context.Context, scope query.MessageScope, pageS
 	for rows.Next() {
 		if len(messages) == int(pageSize) {
 			nextCursor := messageCursor{
-				Time: messages[len(messages)-1].CreateTime,
-				ID:   messages[len(messages)-1].ID,
+				ConversationID: scope.ConversationID.String(),
+				UserID:         scope.UserID.String(),
+				Time:           messages[len(messages)-1].CreateTime,
+				ID:             messages[len(messages)-1].ID,
 			}
 
 			data, err := json.Marshal(nextCursor)
