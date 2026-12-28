@@ -14,6 +14,8 @@ var (
 	ErrCannotDemoteOther              = errors.New("cannot demote another user")
 	ErrCannotKickOther                = errors.New("cannot kick another user")
 	ErrCannotAddUser                  = errors.New("cannot add user")
+	ErrCannotAddAgent                 = errors.New("cannot add agent")
+	ErrCannotRemoveAgent              = errors.New("cannot remove agent")
 	ErrCannotCreateConversationInvite = errors.New("cannot create conversation invite")
 	ErrCannotDeleteConversationInvite = errors.New("cannot delete conversation invite")
 	ErrCannotUpdateConversation       = errors.New("cannot update conversation")
@@ -108,6 +110,26 @@ func (p *ConversationUserPolicy) CanAddUser(conversationUser *entity.Conversatio
 	}
 
 	return ErrCannotAddUser
+}
+
+func (p *ConversationUserPolicy) CanAddAgent(conversationUser *entity.ConversationUser) error {
+	if conversationUser.Role().IsOwner() || conversationUser.Role().IsAdmin() {
+		return nil
+	}
+
+	return ErrCannotAddAgent
+}
+
+func (p *ConversationUserPolicy) CanRemoveAgent(conversationUser *entity.ConversationUser, conversationAgent *entity.ConversationAgent) error {
+	if !conversationUser.ConversationID().Equal(conversationAgent.ConversationID()) {
+		return ErrConversationMismatch
+	}
+
+	if conversationUser.Role().IsOwner() || conversationUser.Role().IsAdmin() {
+		return nil
+	}
+
+	return ErrCannotRemoveAgent
 }
 
 func (p *ConversationUserPolicy) CanCreateConversationInvite(conversationUser *entity.ConversationUser) error {

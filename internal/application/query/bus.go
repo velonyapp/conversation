@@ -17,6 +17,10 @@ func NewBus(
 	listConversationUsersHandler ListConversationUsersHandler,
 	batchGetConversationUsersHandler BatchGetConversationUsersHandler,
 	lookupConversationUsersHandler LookupConversationUsersHandler,
+	getConversationAgentHandler GetConversationAgentHandler,
+	listConversationAgentsHandler ListConversationAgentsHandler,
+	batchGetConversationAgentsHandler BatchGetConversationAgentsHandler,
+	lookupConversationAgentsHandler LookupConversationAgentsHandler,
 	listConversationInvitesHandler ListConversationInvitesHandler,
 	getMessageHandler GetMessageHandler,
 	listMessagesHandler ListMessagesHandler,
@@ -34,6 +38,10 @@ func NewBus(
 	register(bus, listConversationUsersHandler)
 	register(bus, batchGetConversationUsersHandler)
 	register(bus, lookupConversationUsersHandler)
+	register(bus, getConversationAgentHandler)
+	register(bus, listConversationAgentsHandler)
+	register(bus, batchGetConversationAgentsHandler)
+	register(bus, lookupConversationAgentsHandler)
 	register(bus, listConversationInvitesHandler)
 	register(bus, getMessageHandler)
 	register(bus, listMessagesHandler)

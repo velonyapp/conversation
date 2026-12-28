@@ -18,6 +18,12 @@ type ConversationUserResult struct {
 	UpdateTime time.Time
 }
 
+type ConversationAgentResult struct {
+	ID         string
+	AgentID    string
+	CreateTime time.Time
+}
+
 type ConversationInviteResult struct {
 	ID             string
 	ConversationID string

@@ -18,28 +18,34 @@ var _ = new(context.Context)
 
 const _ = http.SupportPackageIsVersion3
 
+const OperationConversationServiceBatchGetConversationAgents = "/velony.conversation.api.v1.ConversationService/BatchGetConversationAgents"
 const OperationConversationServiceBatchGetConversationUsers = "/velony.conversation.api.v1.ConversationService/BatchGetConversationUsers"
 const OperationConversationServiceBatchGetConversations = "/velony.conversation.api.v1.ConversationService/BatchGetConversations"
 const OperationConversationServiceBatchGetMessages = "/velony.conversation.api.v1.ConversationService/BatchGetMessages"
 const OperationConversationServiceCreateConversation = "/velony.conversation.api.v1.ConversationService/CreateConversation"
+const OperationConversationServiceCreateConversationAgent = "/velony.conversation.api.v1.ConversationService/CreateConversationAgent"
 const OperationConversationServiceCreateConversationInvite = "/velony.conversation.api.v1.ConversationService/CreateConversationInvite"
 const OperationConversationServiceCreateConversationUser = "/velony.conversation.api.v1.ConversationService/CreateConversationUser"
 const OperationConversationServiceCreateMessage = "/velony.conversation.api.v1.ConversationService/CreateMessage"
 const OperationConversationServiceDeleteConversation = "/velony.conversation.api.v1.ConversationService/DeleteConversation"
+const OperationConversationServiceDeleteConversationAgent = "/velony.conversation.api.v1.ConversationService/DeleteConversationAgent"
 const OperationConversationServiceDeleteConversationInvite = "/velony.conversation.api.v1.ConversationService/DeleteConversationInvite"
 const OperationConversationServiceDeleteConversationUser = "/velony.conversation.api.v1.ConversationService/DeleteConversationUser"
 const OperationConversationServiceDeleteMessage = "/velony.conversation.api.v1.ConversationService/DeleteMessage"
 const OperationConversationServiceDemoteConversationUser = "/velony.conversation.api.v1.ConversationService/DemoteConversationUser"
 const OperationConversationServiceElectConversationUser = "/velony.conversation.api.v1.ConversationService/ElectConversationUser"
 const OperationConversationServiceGetConversation = "/velony.conversation.api.v1.ConversationService/GetConversation"
+const OperationConversationServiceGetConversationAgent = "/velony.conversation.api.v1.ConversationService/GetConversationAgent"
 const OperationConversationServiceGetConversationUser = "/velony.conversation.api.v1.ConversationService/GetConversationUser"
 const OperationConversationServiceGetMessage = "/velony.conversation.api.v1.ConversationService/GetMessage"
 const OperationConversationServiceJoinConversation = "/velony.conversation.api.v1.ConversationService/JoinConversation"
 const OperationConversationServiceLeaveConversation = "/velony.conversation.api.v1.ConversationService/LeaveConversation"
+const OperationConversationServiceListConversationAgents = "/velony.conversation.api.v1.ConversationService/ListConversationAgents"
 const OperationConversationServiceListConversationInvites = "/velony.conversation.api.v1.ConversationService/ListConversationInvites"
 const OperationConversationServiceListConversationUsers = "/velony.conversation.api.v1.ConversationService/ListConversationUsers"
 const OperationConversationServiceListConversations = "/velony.conversation.api.v1.ConversationService/ListConversations"
 const OperationConversationServiceListMessages = "/velony.conversation.api.v1.ConversationService/ListMessages"
+const OperationConversationServiceLookupConversationAgents = "/velony.conversation.api.v1.ConversationService/LookupConversationAgents"
 const OperationConversationServiceLookupConversationUsers = "/velony.conversation.api.v1.ConversationService/LookupConversationUsers"
 const OperationConversationServiceLookupConversations = "/velony.conversation.api.v1.ConversationService/LookupConversations"
 const OperationConversationServiceLookupMessages = "/velony.conversation.api.v1.ConversationService/LookupMessages"
@@ -49,6 +55,8 @@ const OperationConversationServiceUpdateConversation = "/velony.conversation.api
 const OperationConversationServiceUpdateMessage = "/velony.conversation.api.v1.ConversationService/UpdateMessage"
 
 type ConversationServiceHTTPServer interface {
+	// BatchGetConversationAgents Retrieves multiple conversation agents by their resource names.
+	BatchGetConversationAgents(context.Context, *BatchGetConversationAgentsRequest) (*BatchGetConversationAgentsResponse, error)
 	// BatchGetConversationUsers Retrieves multiple conversation users by their resource names.
 	// Names may use `me` as the conversation user ID for the authenticated user.
 	BatchGetConversationUsers(context.Context, *BatchGetConversationUsersRequest) (*BatchGetConversationUsersResponse, error)
@@ -60,6 +68,8 @@ type ConversationServiceHTTPServer interface {
 	BatchGetMessages(context.Context, *BatchGetMessagesRequest) (*BatchGetMessagesResponse, error)
 	// CreateConversation Creates a conversation.
 	CreateConversation(context.Context, *CreateConversationRequest) (*Conversation, error)
+	// CreateConversationAgent Adds an agent to a conversation.
+	CreateConversationAgent(context.Context, *CreateConversationAgentRequest) (*ConversationAgent, error)
 	// CreateConversationInvite Creates an invite in a conversation.
 	CreateConversationInvite(context.Context, *CreateConversationInviteRequest) (*ConversationInvite, error)
 	// CreateConversationUser Adds a user to a conversation.
@@ -68,6 +78,8 @@ type ConversationServiceHTTPServer interface {
 	CreateMessage(context.Context, *CreateMessageRequest) (*Message, error)
 	// DeleteConversation Deletes a conversation.
 	DeleteConversation(context.Context, *DeleteConversationRequest) (*emptypb.Empty, error)
+	// DeleteConversationAgent Removes an agent from a conversation.
+	DeleteConversationAgent(context.Context, *DeleteConversationAgentRequest) (*emptypb.Empty, error)
 	// DeleteConversationInvite Deletes an invite from a conversation.
 	DeleteConversationInvite(context.Context, *DeleteConversationInviteRequest) (*emptypb.Empty, error)
 	// DeleteConversationUser Removes a user from a conversation.
@@ -80,6 +92,8 @@ type ConversationServiceHTTPServer interface {
 	ElectConversationUser(context.Context, *ElectConversationUserRequest) (*ConversationUser, error)
 	// GetConversation Retrieves a conversation by resource name.
 	GetConversation(context.Context, *GetConversationRequest) (*Conversation, error)
+	// GetConversationAgent Retrieves a conversation agent by resource name.
+	GetConversationAgent(context.Context, *GetConversationAgentRequest) (*ConversationAgent, error)
 	// GetConversationUser Retrieves a conversation user by resource name.
 	// Use `me` as the conversation user ID for the authenticated user.
 	GetConversationUser(context.Context, *GetConversationUserRequest) (*ConversationUser, error)
@@ -90,6 +104,8 @@ type ConversationServiceHTTPServer interface {
 	JoinConversation(context.Context, *JoinConversationRequest) (*Conversation, error)
 	// LeaveConversation Leaves a conversation.
 	LeaveConversation(context.Context, *LeaveConversationRequest) (*LeaveConversationResponse, error)
+	// ListConversationAgents Lists agents in a conversation.
+	ListConversationAgents(context.Context, *ListConversationAgentsRequest) (*ListConversationAgentsResponse, error)
 	// ListConversationInvites Lists invites in a conversation.
 	ListConversationInvites(context.Context, *ListConversationInvitesRequest) (*ListConversationInvitesResponse, error)
 	// ListConversationUsers Lists users in a conversation.
@@ -98,6 +114,9 @@ type ConversationServiceHTTPServer interface {
 	ListConversations(context.Context, *ListConversationsRequest) (*ListConversationsResponse, error)
 	// ListMessages Lists messages in a conversation.
 	ListMessages(context.Context, *ListMessagesRequest) (*ListMessagesResponse, error)
+	// LookupConversationAgents Looks up multiple conversation agents by their resource names.
+	// Returns only conversation agents that exist and are accessible to the current user.
+	LookupConversationAgents(context.Context, *LookupConversationAgentsRequest) (*LookupConversationAgentsResponse, error)
 	// LookupConversationUsers Looks up multiple conversation users by their resource names.
 	// Returns only conversation users that exist and are accessible to the current user.
 	// Names may use `me` as the conversation user ID for the authenticated user.
@@ -141,6 +160,12 @@ func RegisterConversationServiceHTTPServer(s *http.Server, srv ConversationServi
 	r.Handle("POST", "/v1/{name:conversations/[^/]+/users/[^/]+}:elect", _ConversationService_ElectConversationUser0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{name:conversations/[^/]+/users/[^/]+}:promote", _ConversationService_PromoteConversationUser0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{name:conversations/[^/]+/users/[^/]+}:demote", _ConversationService_DemoteConversationUser0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/{name:conversations/[^/]+/agents/[^/]+}", _ConversationService_GetConversationAgent0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/{parent:conversations/[^/]+}/agents", _ConversationService_ListConversationAgents0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/{parent:conversations/[^/]+}/agents:batchGet", _ConversationService_BatchGetConversationAgents0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/{parent:conversations/[^/]+}/agents:lookup", _ConversationService_LookupConversationAgents0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1/{parent:conversations/[^/]+}/agents", _ConversationService_CreateConversationAgent0_HTTP_Handler(srv))
+	r.Handle("DELETE", "/v1/{name:conversations/[^/]+/agents/[^/]+}", _ConversationService_DeleteConversationAgent0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/{parent:conversations/[^/]+}/invites", _ConversationService_ListConversationInvites0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{parent:conversations/[^/]+}/invites", _ConversationService_CreateConversationInvite0_HTTP_Handler(srv))
 	r.Handle("DELETE", "/v1/{name:conversations/[^/]+/invites/[^/]+}", _ConversationService_DeleteConversationInvite0_HTTP_Handler(srv))
@@ -568,6 +593,141 @@ func _ConversationService_DemoteConversationUser0_HTTP_Handler(srv ConversationS
 	}
 }
 
+func _ConversationService_GetConversationAgent0_HTTP_Handler(srv ConversationServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in GetConversationAgentRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationConversationServiceGetConversationAgent)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetConversationAgent(ctx, req.(*GetConversationAgentRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ConversationAgent)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _ConversationService_ListConversationAgents0_HTTP_Handler(srv ConversationServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ListConversationAgentsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationConversationServiceListConversationAgents)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListConversationAgents(ctx, req.(*ListConversationAgentsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListConversationAgentsResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _ConversationService_BatchGetConversationAgents0_HTTP_Handler(srv ConversationServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in BatchGetConversationAgentsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationConversationServiceBatchGetConversationAgents)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.BatchGetConversationAgents(ctx, req.(*BatchGetConversationAgentsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*BatchGetConversationAgentsResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _ConversationService_LookupConversationAgents0_HTTP_Handler(srv ConversationServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in LookupConversationAgentsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationConversationServiceLookupConversationAgents)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.LookupConversationAgents(ctx, req.(*LookupConversationAgentsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*LookupConversationAgentsResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _ConversationService_CreateConversationAgent0_HTTP_Handler(srv ConversationServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in CreateConversationAgentRequest
+		if err := ctx.Bind(&in.ConversationAgent); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationConversationServiceCreateConversationAgent)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.CreateConversationAgent(ctx, req.(*CreateConversationAgentRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ConversationAgent)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _ConversationService_DeleteConversationAgent0_HTTP_Handler(srv ConversationServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in DeleteConversationAgentRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationConversationServiceDeleteConversationAgent)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.DeleteConversationAgent(ctx, req.(*DeleteConversationAgentRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*emptypb.Empty)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _ConversationService_ListConversationInvites0_HTTP_Handler(srv ConversationServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in ListConversationInvitesRequest
@@ -798,6 +958,8 @@ func _ConversationService_DeleteMessage0_HTTP_Handler(srv ConversationServiceHTT
 }
 
 type ConversationServiceHTTPClient interface {
+	// BatchGetConversationAgents Retrieves multiple conversation agents by their resource names.
+	BatchGetConversationAgents(ctx context.Context, req *BatchGetConversationAgentsRequest, opts ...http.CallOption) (rsp *BatchGetConversationAgentsResponse, err error)
 	// BatchGetConversationUsers Retrieves multiple conversation users by their resource names.
 	// Names may use `me` as the conversation user ID for the authenticated user.
 	BatchGetConversationUsers(ctx context.Context, req *BatchGetConversationUsersRequest, opts ...http.CallOption) (rsp *BatchGetConversationUsersResponse, err error)
@@ -809,6 +971,8 @@ type ConversationServiceHTTPClient interface {
 	BatchGetMessages(ctx context.Context, req *BatchGetMessagesRequest, opts ...http.CallOption) (rsp *BatchGetMessagesResponse, err error)
 	// CreateConversation Creates a conversation.
 	CreateConversation(ctx context.Context, req *CreateConversationRequest, opts ...http.CallOption) (rsp *Conversation, err error)
+	// CreateConversationAgent Adds an agent to a conversation.
+	CreateConversationAgent(ctx context.Context, req *CreateConversationAgentRequest, opts ...http.CallOption) (rsp *ConversationAgent, err error)
 	// CreateConversationInvite Creates an invite in a conversation.
 	CreateConversationInvite(ctx context.Context, req *CreateConversationInviteRequest, opts ...http.CallOption) (rsp *ConversationInvite, err error)
 	// CreateConversationUser Adds a user to a conversation.
@@ -817,6 +981,8 @@ type ConversationServiceHTTPClient interface {
 	CreateMessage(ctx context.Context, req *CreateMessageRequest, opts ...http.CallOption) (rsp *Message, err error)
 	// DeleteConversation Deletes a conversation.
 	DeleteConversation(ctx context.Context, req *DeleteConversationRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	// DeleteConversationAgent Removes an agent from a conversation.
+	DeleteConversationAgent(ctx context.Context, req *DeleteConversationAgentRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	// DeleteConversationInvite Deletes an invite from a conversation.
 	DeleteConversationInvite(ctx context.Context, req *DeleteConversationInviteRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	// DeleteConversationUser Removes a user from a conversation.
@@ -829,6 +995,8 @@ type ConversationServiceHTTPClient interface {
 	ElectConversationUser(ctx context.Context, req *ElectConversationUserRequest, opts ...http.CallOption) (rsp *ConversationUser, err error)
 	// GetConversation Retrieves a conversation by resource name.
 	GetConversation(ctx context.Context, req *GetConversationRequest, opts ...http.CallOption) (rsp *Conversation, err error)
+	// GetConversationAgent Retrieves a conversation agent by resource name.
+	GetConversationAgent(ctx context.Context, req *GetConversationAgentRequest, opts ...http.CallOption) (rsp *ConversationAgent, err error)
 	// GetConversationUser Retrieves a conversation user by resource name.
 	// Use `me` as the conversation user ID for the authenticated user.
 	GetConversationUser(ctx context.Context, req *GetConversationUserRequest, opts ...http.CallOption) (rsp *ConversationUser, err error)
@@ -839,6 +1007,8 @@ type ConversationServiceHTTPClient interface {
 	JoinConversation(ctx context.Context, req *JoinConversationRequest, opts ...http.CallOption) (rsp *Conversation, err error)
 	// LeaveConversation Leaves a conversation.
 	LeaveConversation(ctx context.Context, req *LeaveConversationRequest, opts ...http.CallOption) (rsp *LeaveConversationResponse, err error)
+	// ListConversationAgents Lists agents in a conversation.
+	ListConversationAgents(ctx context.Context, req *ListConversationAgentsRequest, opts ...http.CallOption) (rsp *ListConversationAgentsResponse, err error)
 	// ListConversationInvites Lists invites in a conversation.
 	ListConversationInvites(ctx context.Context, req *ListConversationInvitesRequest, opts ...http.CallOption) (rsp *ListConversationInvitesResponse, err error)
 	// ListConversationUsers Lists users in a conversation.
@@ -847,6 +1017,9 @@ type ConversationServiceHTTPClient interface {
 	ListConversations(ctx context.Context, req *ListConversationsRequest, opts ...http.CallOption) (rsp *ListConversationsResponse, err error)
 	// ListMessages Lists messages in a conversation.
 	ListMessages(ctx context.Context, req *ListMessagesRequest, opts ...http.CallOption) (rsp *ListMessagesResponse, err error)
+	// LookupConversationAgents Looks up multiple conversation agents by their resource names.
+	// Returns only conversation agents that exist and are accessible to the current user.
+	LookupConversationAgents(ctx context.Context, req *LookupConversationAgentsRequest, opts ...http.CallOption) (rsp *LookupConversationAgentsResponse, err error)
 	// LookupConversationUsers Looks up multiple conversation users by their resource names.
 	// Returns only conversation users that exist and are accessible to the current user.
 	// Names may use `me` as the conversation user ID for the authenticated user.
@@ -875,6 +1048,23 @@ type ConversationServiceHTTPClientImpl struct {
 
 func NewConversationServiceHTTPClient(client *http.Client) ConversationServiceHTTPClient {
 	return &ConversationServiceHTTPClientImpl{client}
+}
+
+// BatchGetConversationAgents Retrieves multiple conversation agents by their resource names.
+func (c *ConversationServiceHTTPClientImpl) BatchGetConversationAgents(ctx context.Context, in *BatchGetConversationAgentsRequest, opts ...http.CallOption) (*BatchGetConversationAgentsResponse, error) {
+	var out BatchGetConversationAgentsResponse
+	pattern := "/v1/{parent=conversations/*}/agents:batchGet"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationConversationServiceBatchGetConversationAgents),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // BatchGetConversationUsers Retrieves multiple conversation users by their resource names.
@@ -949,6 +1139,24 @@ func (c *ConversationServiceHTTPClientImpl) CreateConversation(ctx context.Conte
 	return &out, nil
 }
 
+// CreateConversationAgent Adds an agent to a conversation.
+func (c *ConversationServiceHTTPClientImpl) CreateConversationAgent(ctx context.Context, in *CreateConversationAgentRequest, opts ...http.CallOption) (*ConversationAgent, error) {
+	var out ConversationAgent
+	pattern := "/v1/{parent=conversations/*}/agents"
+	path := http.BuildPath(pattern, in, http.WithQueryParams(), http.WithOmitFields("conversationAgent"))
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationConversationServiceCreateConversationAgent),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in.ConversationAgent, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // CreateConversationInvite Creates an invite in a conversation.
 func (c *ConversationServiceHTTPClientImpl) CreateConversationInvite(ctx context.Context, in *CreateConversationInviteRequest, opts ...http.CallOption) (*ConversationInvite, error) {
 	var out ConversationInvite
@@ -1011,6 +1219,23 @@ func (c *ConversationServiceHTTPClientImpl) DeleteConversation(ctx context.Conte
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.Operation(OperationConversationServiceDeleteConversation),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DeleteConversationAgent Removes an agent from a conversation.
+func (c *ConversationServiceHTTPClientImpl) DeleteConversationAgent(ctx context.Context, in *DeleteConversationAgentRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
+	var out emptypb.Empty
+	pattern := "/v1/{name=conversations/*/agents/*}"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationConversationServiceDeleteConversationAgent),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
@@ -1124,6 +1349,23 @@ func (c *ConversationServiceHTTPClientImpl) GetConversation(ctx context.Context,
 	return &out, nil
 }
 
+// GetConversationAgent Retrieves a conversation agent by resource name.
+func (c *ConversationServiceHTTPClientImpl) GetConversationAgent(ctx context.Context, in *GetConversationAgentRequest, opts ...http.CallOption) (*ConversationAgent, error) {
+	var out ConversationAgent
+	pattern := "/v1/{name=conversations/*/agents/*}"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationConversationServiceGetConversationAgent),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // GetConversationUser Retrieves a conversation user by resource name.
 // Use `me` as the conversation user ID for the authenticated user.
 func (c *ConversationServiceHTTPClientImpl) GetConversationUser(ctx context.Context, in *GetConversationUserRequest, opts ...http.CallOption) (*ConversationUser, error) {
@@ -1196,6 +1438,23 @@ func (c *ConversationServiceHTTPClientImpl) LeaveConversation(ctx context.Contex
 	return &out, nil
 }
 
+// ListConversationAgents Lists agents in a conversation.
+func (c *ConversationServiceHTTPClientImpl) ListConversationAgents(ctx context.Context, in *ListConversationAgentsRequest, opts ...http.CallOption) (*ListConversationAgentsResponse, error) {
+	var out ListConversationAgentsResponse
+	pattern := "/v1/{parent=conversations/*}/agents"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationConversationServiceListConversationAgents),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // ListConversationInvites Lists invites in a conversation.
 func (c *ConversationServiceHTTPClientImpl) ListConversationInvites(ctx context.Context, in *ListConversationInvitesRequest, opts ...http.CallOption) (*ListConversationInvitesResponse, error) {
 	var out ListConversationInvitesResponse
@@ -1255,6 +1514,24 @@ func (c *ConversationServiceHTTPClientImpl) ListMessages(ctx context.Context, in
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.Operation(OperationConversationServiceListMessages),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// LookupConversationAgents Looks up multiple conversation agents by their resource names.
+// Returns only conversation agents that exist and are accessible to the current user.
+func (c *ConversationServiceHTTPClientImpl) LookupConversationAgents(ctx context.Context, in *LookupConversationAgentsRequest, opts ...http.CallOption) (*LookupConversationAgentsResponse, error) {
+	var out LookupConversationAgentsResponse
+	pattern := "/v1/{parent=conversations/*}/agents:lookup"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationConversationServiceLookupConversationAgents),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)

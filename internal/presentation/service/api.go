@@ -26,13 +26,17 @@ var (
 	ErrInvalidConversationUserResourceName = errors.New("invalid conversation user resource name")
 	ErrInvalidConversationUserBatchSize    = errors.New("cannot fetch more than 100 conversation users at once")
 
+	ErrInvalidConversationAgentResourceName = errors.New("invalid conversation agent resource name")
+	ErrInvalidConversationAgentBatchSize    = errors.New("cannot fetch more than 100 conversation agents at once")
+
 	ErrInvalidConversationInviteResourceName = errors.New("invalid conversation invite resource name")
 	ErrInvalidConversationInviteFilter       = errors.New("invalid conversation invite filter")
 
 	ErrInvalidMessageResourceName = errors.New("invalid message resource name")
 	ErrInvalidMessageBatchSize    = errors.New("cannot fetch more than 100 messages at once")
 
-	ErrInvalidUserResourceName = errors.New("invalid user resource name")
+	ErrInvalidUserResourceName  = errors.New("invalid user resource name")
+	ErrInvalidAgentResourceName = errors.New("invalid agent resource name")
 
 	ErrInvalidUpdateMaskPath = errors.New("invalid update mask path")
 	ErrInvalidPageSize       = errors.New("invalid page size")
@@ -50,6 +54,11 @@ const (
 	conversationUserMaximumPageSize  = 100
 	conversationUserMaximumBatchSize = 100
 
+	conversationAgentResourcePattern  = "conversations/{conversation}/agents/{conversation_agent}"
+	conversationAgentDefaultPageSize  = 20
+	conversationAgentMaximumPageSize  = 100
+	conversationAgentMaximumBatchSize = 100
+
 	conversationInviteResourcePattern = "conversations/{conversation}/invites/{conversation_invite}"
 	conversationInviteDefaultPageSize = 20
 	conversationInviteMaximumPageSize = 100
@@ -59,7 +68,8 @@ const (
 	messageMaximumPageSize  = 100
 	messageMaximumBatchSize = 100
 
-	userResourcePattern = "users/{user}"
+	userResourcePattern  = "users/{user}"
+	agentResourcePattern = "agents/{agent}"
 )
 
 type API struct {
@@ -756,6 +766,235 @@ func (s *API) DemoteConversationUser(ctx context.Context, req *v1.DemoteConversa
 	}, nil
 }
 
+func (s *API) GetConversationAgent(ctx context.Context, req *v1.GetConversationAgentRequest) (*v1.ConversationAgent, error) {
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	conversationID, conversationAgentID, err := parseConversationAgentName(req.Name)
+	if err != nil {
+		return nil, err
+	}
+
+	result, err := query.Send(ctx, s.queryBus, query.GetConversationAgent{
+		ActorID:             subject,
+		ConversationID:      conversationID,
+		ConversationAgentID: conversationAgentID,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return &v1.ConversationAgent{
+		Name:       formatConversationAgentName(conversationID, result.ConversationAgent.ID),
+		Agent:      formatAgentName(result.ConversationAgent.AgentID),
+		CreateTime: timestamppb.New(result.ConversationAgent.CreateTime),
+	}, nil
+}
+
+func (s *API) ListConversationAgents(ctx context.Context, req *v1.ListConversationAgentsRequest) (*v1.ListConversationAgentsResponse, error) {
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	conversationID, err := parseConversationName(req.Parent)
+	if err != nil {
+		return nil, err
+	}
+
+	if req.PageSize < 0 {
+		return nil, ErrInvalidPageSize
+	}
+	if req.PageSize == 0 {
+		req.PageSize = conversationAgentDefaultPageSize
+	}
+	req.PageSize = min(req.PageSize, conversationAgentMaximumPageSize)
+
+	result, err := query.Send(ctx, s.queryBus, query.ListConversationAgents{
+		ActorID:        subject,
+		ConversationID: conversationID,
+		PageSize:       req.PageSize,
+		PageToken:      req.PageToken,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	conversationAgents := make([]*v1.ConversationAgent, len(result.ConversationAgents))
+	for i, conversationAgent := range result.ConversationAgents {
+		conversationAgents[i] = &v1.ConversationAgent{
+			Name:       formatConversationAgentName(conversationID, conversationAgent.ID),
+			Agent:      formatAgentName(conversationAgent.AgentID),
+			CreateTime: timestamppb.New(conversationAgent.CreateTime),
+		}
+	}
+
+	return &v1.ListConversationAgentsResponse{
+		ConversationAgents: conversationAgents,
+		NextPageToken:      result.NextPageToken,
+	}, nil
+}
+
+func (s *API) BatchGetConversationAgents(ctx context.Context, req *v1.BatchGetConversationAgentsRequest) (*v1.BatchGetConversationAgentsResponse, error) {
+	if len(req.Names) > conversationAgentMaximumBatchSize {
+		return nil, ErrInvalidConversationAgentBatchSize
+	}
+
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	conversationID, err := parseConversationName(req.Parent)
+	if err != nil {
+		return nil, err
+	}
+	conversationAgentIDs := make([]string, len(req.Names))
+	for i, name := range req.Names {
+		nameConversationID, conversationAgentID, err := parseConversationAgentName(name)
+		if err != nil {
+			return nil, err
+		}
+		if nameConversationID != conversationID {
+			return nil, ErrInvalidConversationAgentResourceName
+		}
+
+		conversationAgentIDs[i] = conversationAgentID
+	}
+
+	result, err := query.Send(ctx, s.queryBus, query.BatchGetConversationAgents{
+		ActorID:              subject,
+		ConversationID:       conversationID,
+		ConversationAgentIDs: conversationAgentIDs,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	conversationAgents := make([]*v1.ConversationAgent, len(result.ConversationAgents))
+	for i, conversationAgent := range result.ConversationAgents {
+		conversationAgents[i] = &v1.ConversationAgent{
+			Name:       formatConversationAgentName(conversationID, conversationAgent.ID),
+			Agent:      formatAgentName(conversationAgent.AgentID),
+			CreateTime: timestamppb.New(conversationAgent.CreateTime),
+		}
+	}
+
+	return &v1.BatchGetConversationAgentsResponse{
+		ConversationAgents: conversationAgents,
+	}, nil
+}
+
+func (s *API) LookupConversationAgents(ctx context.Context, req *v1.LookupConversationAgentsRequest) (*v1.LookupConversationAgentsResponse, error) {
+	if len(req.Names) > conversationAgentMaximumBatchSize {
+		return nil, ErrInvalidConversationAgentBatchSize
+	}
+
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	conversationID, err := parseConversationName(req.Parent)
+	if err != nil {
+		return nil, err
+	}
+	conversationAgentIDs := make([]string, len(req.Names))
+	for i, name := range req.Names {
+		nameConversationID, conversationAgentID, err := parseConversationAgentName(name)
+		if err != nil {
+			return nil, err
+		}
+		if nameConversationID != conversationID {
+			return nil, ErrInvalidConversationAgentResourceName
+		}
+
+		conversationAgentIDs[i] = conversationAgentID
+	}
+
+	result, err := query.Send(ctx, s.queryBus, query.LookupConversationAgents{
+		ActorID:              subject,
+		ConversationID:       conversationID,
+		ConversationAgentIDs: conversationAgentIDs,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	conversationAgents := make(map[string]*v1.ConversationAgent, len(result.ConversationAgents))
+	for i, name := range req.Names {
+		conversationAgent, ok := result.ConversationAgents[conversationAgentIDs[i]]
+		if !ok {
+			continue
+		}
+
+		conversationAgents[name] = &v1.ConversationAgent{
+			Name:       formatConversationAgentName(conversationID, conversationAgent.ID),
+			Agent:      formatAgentName(conversationAgent.AgentID),
+			CreateTime: timestamppb.New(conversationAgent.CreateTime),
+		}
+	}
+
+	return &v1.LookupConversationAgentsResponse{
+		ConversationAgents: conversationAgents,
+	}, nil
+}
+
+func (s *API) CreateConversationAgent(ctx context.Context, req *v1.CreateConversationAgentRequest) (*v1.ConversationAgent, error) {
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	conversationID, err := parseConversationName(req.Parent)
+	if err != nil {
+		return nil, err
+	}
+	agentID, err := parseAgentName(req.ConversationAgent.Agent)
+	if err != nil {
+		return nil, err
+	}
+
+	result, err := command.Send(ctx, s.commandBus, command.AddConversationAgent{
+		ActorID:        subject,
+		ConversationID: conversationID,
+		AgentID:        agentID,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return &v1.ConversationAgent{
+		Name:       formatConversationAgentName(conversationID, result.ConversationAgent.ID),
+		Agent:      formatAgentName(result.ConversationAgent.AgentID),
+		CreateTime: timestamppb.New(result.ConversationAgent.CreateTime),
+	}, nil
+}
+
+func (s *API) DeleteConversationAgent(ctx context.Context, req *v1.DeleteConversationAgentRequest) (*emptypb.Empty, error) {
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	conversationID, conversationAgentID, err := parseConversationAgentName(req.Name)
+	if err != nil {
+		return nil, err
+	}
+
+	if _, err := command.Send(ctx, s.commandBus, command.RemoveConversationAgent{
+		ActorID:        subject,
+		ConversationID: conversationID,
+		TargetID:       conversationAgentID,
+	}); err != nil {
+		return nil, err
+	}
+
+	return &emptypb.Empty{}, nil
+}
+
 func (s *API) ListConversationInvites(ctx context.Context, req *v1.ListConversationInvitesRequest) (*v1.ListConversationInvitesResponse, error) {
 	subject, err := parseSubject(ctx)
 	if err != nil {
@@ -1390,6 +1629,19 @@ func formatUserName(userID string) string {
 	return resourcename.Sprint(userResourcePattern, userID)
 }
 
+func parseAgentName(name string) (string, error) {
+	var agentID string
+	if err := resourcename.Sscan(name, agentResourcePattern, &agentID); err != nil {
+		return "", ErrInvalidAgentResourceName
+	}
+
+	return agentID, nil
+}
+
+func formatAgentName(agentID string) string {
+	return resourcename.Sprint(agentResourcePattern, agentID)
+}
+
 func parseConversationUserName(name string) (string, string, error) {
 	var conversationID, conversationUserID string
 	if err := resourcename.Sscan(name, conversationUserResourcePattern, &conversationID, &conversationUserID); err != nil {
@@ -1401,6 +1653,19 @@ func parseConversationUserName(name string) (string, string, error) {
 
 func formatConversationUserName(conversationID string, conversationUserID string) string {
 	return resourcename.Sprint(conversationUserResourcePattern, conversationID, conversationUserID)
+}
+
+func parseConversationAgentName(name string) (string, string, error) {
+	var conversationID, conversationAgentID string
+	if err := resourcename.Sscan(name, conversationAgentResourcePattern, &conversationID, &conversationAgentID); err != nil {
+		return "", "", ErrInvalidConversationAgentResourceName
+	}
+
+	return conversationID, conversationAgentID, nil
+}
+
+func formatConversationAgentName(conversationID string, conversationAgentID string) string {
+	return resourcename.Sprint(conversationAgentResourcePattern, conversationID, conversationAgentID)
 }
 
 func parseConversationInviteName(name string) (string, string, error) {

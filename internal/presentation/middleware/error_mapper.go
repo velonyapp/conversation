@@ -46,6 +46,14 @@ func NewErrorMapper() ErrorMapper {
 					return reply, kerrors.BadRequest("",
 						presentationservice.ErrInvalidConversationUserBatchSize.Error(),
 					)
+				case errors.Is(err, presentationservice.ErrInvalidConversationAgentResourceName):
+					return reply, kerrors.BadRequest("",
+						presentationservice.ErrInvalidConversationAgentResourceName.Error(),
+					)
+				case errors.Is(err, presentationservice.ErrInvalidConversationAgentBatchSize):
+					return reply, kerrors.BadRequest("",
+						presentationservice.ErrInvalidConversationAgentBatchSize.Error(),
+					)
 				case errors.Is(err, presentationservice.ErrInvalidConversationInviteResourceName):
 					return reply, kerrors.BadRequest("",
 						presentationservice.ErrInvalidConversationInviteResourceName.Error(),
@@ -65,6 +73,10 @@ func NewErrorMapper() ErrorMapper {
 				case errors.Is(err, presentationservice.ErrInvalidUserResourceName):
 					return reply, kerrors.BadRequest("",
 						presentationservice.ErrInvalidUserResourceName.Error(),
+					)
+				case errors.Is(err, presentationservice.ErrInvalidAgentResourceName):
+					return reply, kerrors.BadRequest("",
+						presentationservice.ErrInvalidAgentResourceName.Error(),
 					)
 				case errors.Is(err, presentationservice.ErrInvalidUpdateMaskPath):
 					return reply, kerrors.BadRequest("",
@@ -96,9 +108,17 @@ func NewErrorMapper() ErrorMapper {
 					return reply, kerrors.NotFound("",
 						applicationcommon.ErrUserNotFound.Error(),
 					)
+				case errors.Is(err, applicationcommon.ErrAgentNotFound):
+					return reply, kerrors.NotFound("",
+						applicationcommon.ErrAgentNotFound.Error(),
+					)
 				case errors.Is(err, applicationcommon.ErrConversationUserNotFound):
 					return reply, kerrors.NotFound("",
 						applicationcommon.ErrConversationUserNotFound.Error(),
+					)
+				case errors.Is(err, applicationcommon.ErrConversationAgentNotFound):
+					return reply, kerrors.NotFound("",
+						applicationcommon.ErrConversationAgentNotFound.Error(),
 					)
 				case errors.Is(err, applicationcommon.ErrConversationInviteNotFound):
 					return reply, kerrors.NotFound("",
@@ -123,6 +143,10 @@ func NewErrorMapper() ErrorMapper {
 				case errors.Is(err, applicationcommon.ErrConversationUserAlreadyExists):
 					return reply, kerrors.Conflict(apiv1.ErrorReason_CONVERSATION_USER_ALREADY_EXISTS.String(),
 						applicationcommon.ErrConversationUserAlreadyExists.Error(),
+					)
+				case errors.Is(err, applicationcommon.ErrConversationAgentAlreadyExists):
+					return reply, kerrors.Conflict(apiv1.ErrorReason_CONVERSATION_AGENT_ALREADY_EXISTS.String(),
+						applicationcommon.ErrConversationAgentAlreadyExists.Error(),
 					)
 				case errors.Is(err, applicationcommon.ErrCannotActOnSelf):
 					return reply, kerrors.BadRequest("",

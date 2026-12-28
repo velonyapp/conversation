@@ -38,6 +38,26 @@ CREATE TABLE conversation_users (
         ON DELETE CASCADE
 ) ENGINE = InnoDB;
 
+CREATE TABLE conversation_agents (
+    id              CHAR(36) PRIMARY KEY,
+    conversation_id CHAR(36) NOT NULL,
+    agent_id        CHAR(36) NOT NULL,
+    create_time     TIMESTAMP(6) NOT NULL,
+
+    INDEX idx_conversation_agents_conversation_id_create_time (conversation_id, create_time),
+
+    UNIQUE KEY uq_conversation_agents_agent_id_conversation_id (agent_id, conversation_id),
+
+    CONSTRAINT fk_conversation_agents_conversation_id
+        FOREIGN KEY (conversation_id)
+        REFERENCES conversations (id)
+        ON DELETE CASCADE,
+    CONSTRAINT fk_conversation_agents_agent_id
+        FOREIGN KEY (agent_id)
+        REFERENCES agents (id)
+        ON DELETE CASCADE
+) ENGINE = InnoDB;
+
 CREATE TABLE conversation_invites (
     id              CHAR(36) PRIMARY KEY,
     conversation_id CHAR(36) NOT NULL,

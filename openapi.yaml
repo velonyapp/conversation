@@ -119,6 +119,164 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/velony.conversation.api.v1.Conversation'
+    /v1/conversations/{conversation}/agents:
+        get:
+            tags:
+                - ConversationService
+            description: Lists agents in a conversation.
+            operationId: ConversationService_ListConversationAgents
+            parameters:
+                - name: conversation
+                  in: path
+                  description: The conversation id.
+                  required: true
+                  schema:
+                    type: string
+                - name: pageSize
+                  in: query
+                  description: "The maximum number of conversation agents to return.\r\n Defaults to 20; values above 100 are treated as 100."
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  description: "A page token from a previous `ListConversationAgents` call.\r\n All other request parameters must match that call."
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.conversation.api.v1.ListConversationAgentsResponse'
+        post:
+            tags:
+                - ConversationService
+            description: Adds an agent to a conversation.
+            operationId: ConversationService_CreateConversationAgent
+            parameters:
+                - name: conversation
+                  in: path
+                  description: The conversation id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/velony.conversation.api.v1.ConversationAgent'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.conversation.api.v1.ConversationAgent'
+    /v1/conversations/{conversation}/agents/{agent}:
+        get:
+            tags:
+                - ConversationService
+            description: Retrieves a conversation agent by resource name.
+            operationId: ConversationService_GetConversationAgent
+            parameters:
+                - name: conversation
+                  in: path
+                  description: The conversation id.
+                  required: true
+                  schema:
+                    type: string
+                - name: agent
+                  in: path
+                  description: The agent id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.conversation.api.v1.ConversationAgent'
+        delete:
+            tags:
+                - ConversationService
+            description: Removes an agent from a conversation.
+            operationId: ConversationService_DeleteConversationAgent
+            parameters:
+                - name: conversation
+                  in: path
+                  description: The conversation id.
+                  required: true
+                  schema:
+                    type: string
+                - name: agent
+                  in: path
+                  description: The agent id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /v1/conversations/{conversation}/agents:batchGet:
+        get:
+            tags:
+                - ConversationService
+            description: Retrieves multiple conversation agents by their resource names.
+            operationId: ConversationService_BatchGetConversationAgents
+            parameters:
+                - name: conversation
+                  in: path
+                  description: The conversation id.
+                  required: true
+                  schema:
+                    type: string
+                - name: names
+                  in: query
+                  description: "The conversation agents to retrieve.\r\n A maximum of `100` conversation agents can be retrieved in a batch.\r\n\r\n Format: `conversations/{conversation}/agents/{conversation_agent}`"
+                  schema:
+                    type: array
+                    items:
+                        type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.conversation.api.v1.BatchGetConversationAgentsResponse'
+    /v1/conversations/{conversation}/agents:lookup:
+        get:
+            tags:
+                - ConversationService
+            description: "Looks up multiple conversation agents by their resource names.\r\n Returns only conversation agents that exist and are accessible to the current user."
+            operationId: ConversationService_LookupConversationAgents
+            parameters:
+                - name: conversation
+                  in: path
+                  description: The conversation id.
+                  required: true
+                  schema:
+                    type: string
+                - name: names
+                  in: query
+                  description: "The conversation agents to look up.\r\n A maximum of `100` conversation agents can be looked up in a request.\r\n\r\n Format: `conversations/{conversation}/agents/{conversation_agent}`"
+                  schema:
+                    type: array
+                    items:
+                        type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.conversation.api.v1.LookupConversationAgentsResponse'
     /v1/conversations/{conversation}/invites:
         get:
             tags:
@@ -778,6 +936,14 @@ paths:
                                 $ref: '#/components/schemas/velony.conversation.api.v1.LookupConversationsResponse'
 components:
     schemas:
+        velony.conversation.api.v1.BatchGetConversationAgentsResponse:
+            type: object
+            properties:
+                conversationAgents:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/velony.conversation.api.v1.ConversationAgent'
+                    description: The requested conversation agents.
         velony.conversation.api.v1.BatchGetConversationUsersResponse:
             type: object
             properties:
@@ -825,6 +991,22 @@ components:
                     readOnly: true
                     type: string
                     description: The time when the conversation was last updated.
+                    format: date-time
+        velony.conversation.api.v1.ConversationAgent:
+            required:
+                - agent
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: "The resource name of the conversation agent.\r\n\r\n Format: `conversations/{conversation}/agents/{conversation_agent}`"
+                agent:
+                    type: string
+                    description: "The agent associated with the conversation.\r\n\r\n Format: `agents/{agent}`"
+                createTime:
+                    readOnly: true
+                    type: string
+                    description: The time when the agent was added to the conversation.
                     format: date-time
         velony.conversation.api.v1.ConversationInvite:
             type: object
@@ -938,6 +1120,17 @@ components:
         velony.conversation.api.v1.LeaveConversationResponse:
             type: object
             properties: {}
+        velony.conversation.api.v1.ListConversationAgentsResponse:
+            type: object
+            properties:
+                conversationAgents:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/velony.conversation.api.v1.ConversationAgent'
+                    description: The conversation agents in the specified conversation.
+                nextPageToken:
+                    type: string
+                    description: The token for the next page, if any.
         velony.conversation.api.v1.ListConversationInvitesResponse:
             type: object
             properties:
@@ -982,6 +1175,14 @@ components:
                 nextPageToken:
                     type: string
                     description: The token for the next page, if any.
+        velony.conversation.api.v1.LookupConversationAgentsResponse:
+            type: object
+            properties:
+                conversationAgents:
+                    type: object
+                    additionalProperties:
+                        $ref: '#/components/schemas/velony.conversation.api.v1.ConversationAgent'
+                    description: "The conversation agents found, keyed by the requested resource names.\r\n Conversation agents that do not exist or are inaccessible are omitted."
         velony.conversation.api.v1.LookupConversationUsersResponse:
             type: object
             properties:

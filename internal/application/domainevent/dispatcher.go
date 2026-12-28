@@ -22,6 +22,8 @@ func NewDispatcher(
 	conversationUserAddedHandler *ConversationUserAddedHandler,
 	conversationUserUpdatedHandler *ConversationUserUpdatedHandler,
 	conversationUserRemovedHandler *ConversationUserRemovedHandler,
+	conversationAgentAddedHandler *ConversationAgentAddedHandler,
+	conversationAgentRemovedHandler *ConversationAgentRemovedHandler,
 	messageCreatedHandler *MessageCreatedHandler,
 	messageEditedHandler *MessageEditedHandler,
 	messageDeletedHandler *MessageDeletedHandler,
@@ -41,6 +43,8 @@ func NewDispatcher(
 	registerHandler(dispatcher, conversationUserAddedHandler)
 	registerHandler(dispatcher, conversationUserUpdatedHandler)
 	registerHandler(dispatcher, conversationUserRemovedHandler)
+	registerHandler(dispatcher, conversationAgentAddedHandler)
+	registerHandler(dispatcher, conversationAgentRemovedHandler)
 	registerHandler(dispatcher, messageCreatedHandler)
 	registerHandler(dispatcher, messageEditedHandler)
 	registerHandler(dispatcher, messageDeletedHandler)

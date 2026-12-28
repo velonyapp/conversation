@@ -20,6 +20,13 @@ option (google.api.resource_definition) = {
   plural  : "users"
 };
 
+option (google.api.resource_definition) = {
+  type    : "api.velony.app/Agent"
+  pattern : "agents/{agent}"
+  singular: "agent"
+  plural  : "agents"
+};
+
 // Provides conversation, participant, and message management operations.
 service ConversationService {
   option (google.api.default_host) = "api.velony.app";
@@ -184,6 +191,56 @@ service ConversationService {
     option (google.api.http) = {
       post: "/v1/{name=conversations/*/users/*}:demote"
       body: "*"
+    };
+    option (google.api.method_signature) = "name";
+  }
+
+  // Retrieves a conversation agent by resource name.
+  rpc GetConversationAgent(GetConversationAgentRequest) returns (ConversationAgent) {
+    option (google.api.http) = {
+      get: "/v1/{name=conversations/*/agents/*}"
+    };
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists agents in a conversation.
+  rpc ListConversationAgents(ListConversationAgentsRequest) returns (ListConversationAgentsResponse) {
+    option (google.api.http) = {
+      get: "/v1/{parent=conversations/*}/agents"
+    };
+    option (google.api.method_signature) = "parent";
+  }
+
+  // Retrieves multiple conversation agents by their resource names.
+  rpc BatchGetConversationAgents(BatchGetConversationAgentsRequest) returns (BatchGetConversationAgentsResponse) {
+    option (google.api.http) = {
+      get: "/v1/{parent=conversations/*}/agents:batchGet"
+    };
+    option (google.api.method_signature) = "parent,names";
+  }
+
+  // Looks up multiple conversation agents by their resource names.
+  // Returns only conversation agents that exist and are accessible to the current user.
+  rpc LookupConversationAgents(LookupConversationAgentsRequest) returns (LookupConversationAgentsResponse) {
+    option (google.api.http) = {
+      get: "/v1/{parent=conversations/*}/agents:lookup"
+    };
+    option (google.api.method_signature) = "parent,names";
+  }
+
+  // Adds an agent to a conversation.
+  rpc CreateConversationAgent(CreateConversationAgentRequest) returns (ConversationAgent) {
+    option (google.api.http) = {
+      post: "/v1/{parent=conversations/*}/agents"
+      body: "conversation_agent"
+    };
+    option (google.api.method_signature) = "parent,conversation_agent";
+  }
+
+  // Removes an agent from a conversation.
+  rpc DeleteConversationAgent(DeleteConversationAgentRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/v1/{name=conversations/*/agents/*}"
     };
     option (google.api.method_signature) = "name";
   }
@@ -363,6 +420,39 @@ message ConversationUser {
   // The time when the user's role was last changed.
   google.protobuf.Timestamp update_time = 5 [
     (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+}
+
+message ConversationAgent {
+  option (google.api.resource) = {
+    type    : "api.velony.app/ConversationAgent"
+    pattern : "conversations/{conversation}/agents/{conversation_agent}"
+    singular: "conversationAgent"
+    plural  : "conversationAgents"
+  };
+
+  // The resource name of the conversation agent.
+  //
+  // Format: `conversations/{conversation}/agents/{conversation_agent}`
+  string name = 1 [
+    (google.api.field_behavior) = IDENTIFIER
+  ];
+
+  // The agent associated with the conversation.
+  //
+  // Format: `agents/{agent}`
+  string agent = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.field_behavior) = IMMUTABLE,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/Agent"
+    }
+  ];
+
+  // The time when the agent was added to the conversation.
+  google.protobuf.Timestamp create_time = 3 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (google.api.field_behavior) = IMMUTABLE
   ];
 }
 
@@ -814,6 +904,138 @@ message DemoteConversationUserRequest {
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
       type: "api.velony.app/ConversationUser"
+    }
+  ];
+}
+
+message GetConversationAgentRequest {
+  // The conversation agent to retrieve.
+  //
+  // Format: `conversations/{conversation}/agents/{conversation_agent}`
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/ConversationAgent"
+    }
+  ];
+}
+
+message ListConversationAgentsRequest {
+  // The conversation whose agents are being listed.
+  //
+  // Format: `conversations/{conversation}`
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      child_type: "api.velony.app/ConversationAgent"
+    }
+  ];
+
+  // The maximum number of conversation agents to return.
+  // Defaults to 20; values above 100 are treated as 100.
+  int32 page_size = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // A page token from a previous `ListConversationAgents` call.
+  // All other request parameters must match that call.
+  string page_token = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ListConversationAgentsResponse {
+  // The conversation agents in the specified conversation.
+  repeated ConversationAgent conversation_agents = 1;
+
+  // The token for the next page, if any.
+  string next_page_token = 2;
+}
+
+message BatchGetConversationAgentsRequest {
+  // The conversation containing the agents to retrieve.
+  // All `names` must belong to this conversation.
+  //
+  // Format: `conversations/{conversation}`
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      child_type: "api.velony.app/ConversationAgent"
+    }
+  ];
+
+  // The conversation agents to retrieve.
+  // A maximum of `100` conversation agents can be retrieved in a batch.
+  //
+  // Format: `conversations/{conversation}/agents/{conversation_agent}`
+  repeated string names = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/ConversationAgent"
+    }
+  ];
+}
+
+message BatchGetConversationAgentsResponse {
+  // The requested conversation agents.
+  repeated ConversationAgent conversation_agents = 1;
+}
+
+message LookupConversationAgentsRequest {
+  // The conversation containing the agents to look up.
+  // All `names` must belong to this conversation.
+  //
+  // Format: `conversations/{conversation}`
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      child_type: "api.velony.app/ConversationAgent"
+    }
+  ];
+
+  // The conversation agents to look up.
+  // A maximum of `100` conversation agents can be looked up in a request.
+  //
+  // Format: `conversations/{conversation}/agents/{conversation_agent}`
+  repeated string names = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/ConversationAgent"
+    }
+  ];
+}
+
+message LookupConversationAgentsResponse {
+  // The conversation agents found, keyed by the requested resource names.
+  // Conversation agents that do not exist or are inaccessible are omitted.
+  map<string, ConversationAgent> conversation_agents = 1;
+}
+
+message CreateConversationAgentRequest {
+  // The conversation to add an agent to.
+  //
+  // Format: `conversations/{conversation}`
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      child_type: "api.velony.app/ConversationAgent"
+    }
+  ];
+
+  // The conversation agent to add.
+  ConversationAgent conversation_agent = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message DeleteConversationAgentRequest {
+  // The conversation agent to remove.
+  //
+  // Format: `conversations/{conversation}/agents/{conversation_agent}`
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/ConversationAgent"
     }
   ];
 }

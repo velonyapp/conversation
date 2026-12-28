@@ -24,14 +24,15 @@ const (
 type ErrorReason int32
 
 const (
-	ErrorReason_ERROR_REASON_UNSPECIFIED         ErrorReason = 0
-	ErrorReason_VERSION_CONFLICT                 ErrorReason = 1
-	ErrorReason_CONVERSATION_TITLE_INVALID       ErrorReason = 2
-	ErrorReason_CONVERSATION_DESCRIPTION_INVALID ErrorReason = 3
-	ErrorReason_CONVERSATION_USER_ALREADY_EXISTS ErrorReason = 4
-	ErrorReason_CONVERSATION_INVITE_EXPIRED      ErrorReason = 5
-	ErrorReason_CONVERSATION_INVITE_EXHAUSTED    ErrorReason = 6
-	ErrorReason_MESSAGE_CONTENT_INVALID          ErrorReason = 7
+	ErrorReason_ERROR_REASON_UNSPECIFIED          ErrorReason = 0
+	ErrorReason_VERSION_CONFLICT                  ErrorReason = 1
+	ErrorReason_CONVERSATION_TITLE_INVALID        ErrorReason = 2
+	ErrorReason_CONVERSATION_DESCRIPTION_INVALID  ErrorReason = 3
+	ErrorReason_CONVERSATION_USER_ALREADY_EXISTS  ErrorReason = 4
+	ErrorReason_CONVERSATION_INVITE_EXPIRED       ErrorReason = 5
+	ErrorReason_CONVERSATION_INVITE_EXHAUSTED     ErrorReason = 6
+	ErrorReason_MESSAGE_CONTENT_INVALID           ErrorReason = 7
+	ErrorReason_CONVERSATION_AGENT_ALREADY_EXISTS ErrorReason = 8
 )
 
 // Enum value maps for ErrorReason.
@@ -45,16 +46,18 @@ var (
 		5: "CONVERSATION_INVITE_EXPIRED",
 		6: "CONVERSATION_INVITE_EXHAUSTED",
 		7: "MESSAGE_CONTENT_INVALID",
+		8: "CONVERSATION_AGENT_ALREADY_EXISTS",
 	}
 	ErrorReason_value = map[string]int32{
-		"ERROR_REASON_UNSPECIFIED":         0,
-		"VERSION_CONFLICT":                 1,
-		"CONVERSATION_TITLE_INVALID":       2,
-		"CONVERSATION_DESCRIPTION_INVALID": 3,
-		"CONVERSATION_USER_ALREADY_EXISTS": 4,
-		"CONVERSATION_INVITE_EXPIRED":      5,
-		"CONVERSATION_INVITE_EXHAUSTED":    6,
-		"MESSAGE_CONTENT_INVALID":          7,
+		"ERROR_REASON_UNSPECIFIED":          0,
+		"VERSION_CONFLICT":                  1,
+		"CONVERSATION_TITLE_INVALID":        2,
+		"CONVERSATION_DESCRIPTION_INVALID":  3,
+		"CONVERSATION_USER_ALREADY_EXISTS":  4,
+		"CONVERSATION_INVITE_EXPIRED":       5,
+		"CONVERSATION_INVITE_EXHAUSTED":     6,
+		"MESSAGE_CONTENT_INVALID":           7,
+		"CONVERSATION_AGENT_ALREADY_EXISTS": 8,
 	}
 )
 
@@ -89,7 +92,7 @@ var File_velony_conversation_api_v1_error_reason_proto protoreflect.FileDescript
 
 const file_velony_conversation_api_v1_error_reason_proto_rawDesc = "" +
 	"\n" +
-	"-velony/conversation/api/v1/error_reason.proto\x12\x1avelony.conversation.api.v1*\x8e\x02\n" +
+	"-velony/conversation/api/v1/error_reason.proto\x12\x1avelony.conversation.api.v1*\xb5\x02\n" +
 	"\vErrorReason\x12\x1c\n" +
 	"\x18ERROR_REASON_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10VERSION_CONFLICT\x10\x01\x12\x1e\n" +
@@ -98,7 +101,8 @@ const file_velony_conversation_api_v1_error_reason_proto_rawDesc = "" +
 	" CONVERSATION_USER_ALREADY_EXISTS\x10\x04\x12\x1f\n" +
 	"\x1bCONVERSATION_INVITE_EXPIRED\x10\x05\x12!\n" +
 	"\x1dCONVERSATION_INVITE_EXHAUSTED\x10\x06\x12\x1b\n" +
-	"\x17MESSAGE_CONTENT_INVALID\x10\aB4Z2github.com/velonyapp/conversation/gen/api/v1;apiv1b\x06proto3"
+	"\x17MESSAGE_CONTENT_INVALID\x10\a\x12%\n" +
+	"!CONVERSATION_AGENT_ALREADY_EXISTS\x10\bB4Z2github.com/velonyapp/conversation/gen/api/v1;apiv1b\x06proto3"
 
 var (
 	file_velony_conversation_api_v1_error_reason_proto_rawDescOnce sync.Once

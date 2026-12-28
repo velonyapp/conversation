@@ -20,35 +20,41 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	ConversationService_PreviewConversation_FullMethodName       = "/velony.conversation.api.v1.ConversationService/PreviewConversation"
-	ConversationService_GetConversation_FullMethodName           = "/velony.conversation.api.v1.ConversationService/GetConversation"
-	ConversationService_ListConversations_FullMethodName         = "/velony.conversation.api.v1.ConversationService/ListConversations"
-	ConversationService_BatchGetConversations_FullMethodName     = "/velony.conversation.api.v1.ConversationService/BatchGetConversations"
-	ConversationService_LookupConversations_FullMethodName       = "/velony.conversation.api.v1.ConversationService/LookupConversations"
-	ConversationService_CreateConversation_FullMethodName        = "/velony.conversation.api.v1.ConversationService/CreateConversation"
-	ConversationService_UpdateConversation_FullMethodName        = "/velony.conversation.api.v1.ConversationService/UpdateConversation"
-	ConversationService_DeleteConversation_FullMethodName        = "/velony.conversation.api.v1.ConversationService/DeleteConversation"
-	ConversationService_JoinConversation_FullMethodName          = "/velony.conversation.api.v1.ConversationService/JoinConversation"
-	ConversationService_LeaveConversation_FullMethodName         = "/velony.conversation.api.v1.ConversationService/LeaveConversation"
-	ConversationService_GetConversationUser_FullMethodName       = "/velony.conversation.api.v1.ConversationService/GetConversationUser"
-	ConversationService_ListConversationUsers_FullMethodName     = "/velony.conversation.api.v1.ConversationService/ListConversationUsers"
-	ConversationService_BatchGetConversationUsers_FullMethodName = "/velony.conversation.api.v1.ConversationService/BatchGetConversationUsers"
-	ConversationService_LookupConversationUsers_FullMethodName   = "/velony.conversation.api.v1.ConversationService/LookupConversationUsers"
-	ConversationService_CreateConversationUser_FullMethodName    = "/velony.conversation.api.v1.ConversationService/CreateConversationUser"
-	ConversationService_DeleteConversationUser_FullMethodName    = "/velony.conversation.api.v1.ConversationService/DeleteConversationUser"
-	ConversationService_ElectConversationUser_FullMethodName     = "/velony.conversation.api.v1.ConversationService/ElectConversationUser"
-	ConversationService_PromoteConversationUser_FullMethodName   = "/velony.conversation.api.v1.ConversationService/PromoteConversationUser"
-	ConversationService_DemoteConversationUser_FullMethodName    = "/velony.conversation.api.v1.ConversationService/DemoteConversationUser"
-	ConversationService_ListConversationInvites_FullMethodName   = "/velony.conversation.api.v1.ConversationService/ListConversationInvites"
-	ConversationService_CreateConversationInvite_FullMethodName  = "/velony.conversation.api.v1.ConversationService/CreateConversationInvite"
-	ConversationService_DeleteConversationInvite_FullMethodName  = "/velony.conversation.api.v1.ConversationService/DeleteConversationInvite"
-	ConversationService_GetMessage_FullMethodName                = "/velony.conversation.api.v1.ConversationService/GetMessage"
-	ConversationService_ListMessages_FullMethodName              = "/velony.conversation.api.v1.ConversationService/ListMessages"
-	ConversationService_BatchGetMessages_FullMethodName          = "/velony.conversation.api.v1.ConversationService/BatchGetMessages"
-	ConversationService_LookupMessages_FullMethodName            = "/velony.conversation.api.v1.ConversationService/LookupMessages"
-	ConversationService_CreateMessage_FullMethodName             = "/velony.conversation.api.v1.ConversationService/CreateMessage"
-	ConversationService_UpdateMessage_FullMethodName             = "/velony.conversation.api.v1.ConversationService/UpdateMessage"
-	ConversationService_DeleteMessage_FullMethodName             = "/velony.conversation.api.v1.ConversationService/DeleteMessage"
+	ConversationService_PreviewConversation_FullMethodName        = "/velony.conversation.api.v1.ConversationService/PreviewConversation"
+	ConversationService_GetConversation_FullMethodName            = "/velony.conversation.api.v1.ConversationService/GetConversation"
+	ConversationService_ListConversations_FullMethodName          = "/velony.conversation.api.v1.ConversationService/ListConversations"
+	ConversationService_BatchGetConversations_FullMethodName      = "/velony.conversation.api.v1.ConversationService/BatchGetConversations"
+	ConversationService_LookupConversations_FullMethodName        = "/velony.conversation.api.v1.ConversationService/LookupConversations"
+	ConversationService_CreateConversation_FullMethodName         = "/velony.conversation.api.v1.ConversationService/CreateConversation"
+	ConversationService_UpdateConversation_FullMethodName         = "/velony.conversation.api.v1.ConversationService/UpdateConversation"
+	ConversationService_DeleteConversation_FullMethodName         = "/velony.conversation.api.v1.ConversationService/DeleteConversation"
+	ConversationService_JoinConversation_FullMethodName           = "/velony.conversation.api.v1.ConversationService/JoinConversation"
+	ConversationService_LeaveConversation_FullMethodName          = "/velony.conversation.api.v1.ConversationService/LeaveConversation"
+	ConversationService_GetConversationUser_FullMethodName        = "/velony.conversation.api.v1.ConversationService/GetConversationUser"
+	ConversationService_ListConversationUsers_FullMethodName      = "/velony.conversation.api.v1.ConversationService/ListConversationUsers"
+	ConversationService_BatchGetConversationUsers_FullMethodName  = "/velony.conversation.api.v1.ConversationService/BatchGetConversationUsers"
+	ConversationService_LookupConversationUsers_FullMethodName    = "/velony.conversation.api.v1.ConversationService/LookupConversationUsers"
+	ConversationService_CreateConversationUser_FullMethodName     = "/velony.conversation.api.v1.ConversationService/CreateConversationUser"
+	ConversationService_DeleteConversationUser_FullMethodName     = "/velony.conversation.api.v1.ConversationService/DeleteConversationUser"
+	ConversationService_ElectConversationUser_FullMethodName      = "/velony.conversation.api.v1.ConversationService/ElectConversationUser"
+	ConversationService_PromoteConversationUser_FullMethodName    = "/velony.conversation.api.v1.ConversationService/PromoteConversationUser"
+	ConversationService_DemoteConversationUser_FullMethodName     = "/velony.conversation.api.v1.ConversationService/DemoteConversationUser"
+	ConversationService_GetConversationAgent_FullMethodName       = "/velony.conversation.api.v1.ConversationService/GetConversationAgent"
+	ConversationService_ListConversationAgents_FullMethodName     = "/velony.conversation.api.v1.ConversationService/ListConversationAgents"
+	ConversationService_BatchGetConversationAgents_FullMethodName = "/velony.conversation.api.v1.ConversationService/BatchGetConversationAgents"
+	ConversationService_LookupConversationAgents_FullMethodName   = "/velony.conversation.api.v1.ConversationService/LookupConversationAgents"
+	ConversationService_CreateConversationAgent_FullMethodName    = "/velony.conversation.api.v1.ConversationService/CreateConversationAgent"
+	ConversationService_DeleteConversationAgent_FullMethodName    = "/velony.conversation.api.v1.ConversationService/DeleteConversationAgent"
+	ConversationService_ListConversationInvites_FullMethodName    = "/velony.conversation.api.v1.ConversationService/ListConversationInvites"
+	ConversationService_CreateConversationInvite_FullMethodName   = "/velony.conversation.api.v1.ConversationService/CreateConversationInvite"
+	ConversationService_DeleteConversationInvite_FullMethodName   = "/velony.conversation.api.v1.ConversationService/DeleteConversationInvite"
+	ConversationService_GetMessage_FullMethodName                 = "/velony.conversation.api.v1.ConversationService/GetMessage"
+	ConversationService_ListMessages_FullMethodName               = "/velony.conversation.api.v1.ConversationService/ListMessages"
+	ConversationService_BatchGetMessages_FullMethodName           = "/velony.conversation.api.v1.ConversationService/BatchGetMessages"
+	ConversationService_LookupMessages_FullMethodName             = "/velony.conversation.api.v1.ConversationService/LookupMessages"
+	ConversationService_CreateMessage_FullMethodName              = "/velony.conversation.api.v1.ConversationService/CreateMessage"
+	ConversationService_UpdateMessage_FullMethodName              = "/velony.conversation.api.v1.ConversationService/UpdateMessage"
+	ConversationService_DeleteMessage_FullMethodName              = "/velony.conversation.api.v1.ConversationService/DeleteMessage"
 )
 
 // ConversationServiceClient is the client API for ConversationService service.
@@ -100,6 +106,19 @@ type ConversationServiceClient interface {
 	PromoteConversationUser(ctx context.Context, in *PromoteConversationUserRequest, opts ...grpc.CallOption) (*ConversationUser, error)
 	// Demotes a conversation user to member.
 	DemoteConversationUser(ctx context.Context, in *DemoteConversationUserRequest, opts ...grpc.CallOption) (*ConversationUser, error)
+	// Retrieves a conversation agent by resource name.
+	GetConversationAgent(ctx context.Context, in *GetConversationAgentRequest, opts ...grpc.CallOption) (*ConversationAgent, error)
+	// Lists agents in a conversation.
+	ListConversationAgents(ctx context.Context, in *ListConversationAgentsRequest, opts ...grpc.CallOption) (*ListConversationAgentsResponse, error)
+	// Retrieves multiple conversation agents by their resource names.
+	BatchGetConversationAgents(ctx context.Context, in *BatchGetConversationAgentsRequest, opts ...grpc.CallOption) (*BatchGetConversationAgentsResponse, error)
+	// Looks up multiple conversation agents by their resource names.
+	// Returns only conversation agents that exist and are accessible to the current user.
+	LookupConversationAgents(ctx context.Context, in *LookupConversationAgentsRequest, opts ...grpc.CallOption) (*LookupConversationAgentsResponse, error)
+	// Adds an agent to a conversation.
+	CreateConversationAgent(ctx context.Context, in *CreateConversationAgentRequest, opts ...grpc.CallOption) (*ConversationAgent, error)
+	// Removes an agent from a conversation.
+	DeleteConversationAgent(ctx context.Context, in *DeleteConversationAgentRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Lists invites in a conversation.
 	ListConversationInvites(ctx context.Context, in *ListConversationInvitesRequest, opts ...grpc.CallOption) (*ListConversationInvitesResponse, error)
 	// Creates an invite in a conversation.
@@ -326,6 +345,66 @@ func (c *conversationServiceClient) DemoteConversationUser(ctx context.Context, 
 	return out, nil
 }
 
+func (c *conversationServiceClient) GetConversationAgent(ctx context.Context, in *GetConversationAgentRequest, opts ...grpc.CallOption) (*ConversationAgent, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ConversationAgent)
+	err := c.cc.Invoke(ctx, ConversationService_GetConversationAgent_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *conversationServiceClient) ListConversationAgents(ctx context.Context, in *ListConversationAgentsRequest, opts ...grpc.CallOption) (*ListConversationAgentsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListConversationAgentsResponse)
+	err := c.cc.Invoke(ctx, ConversationService_ListConversationAgents_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *conversationServiceClient) BatchGetConversationAgents(ctx context.Context, in *BatchGetConversationAgentsRequest, opts ...grpc.CallOption) (*BatchGetConversationAgentsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BatchGetConversationAgentsResponse)
+	err := c.cc.Invoke(ctx, ConversationService_BatchGetConversationAgents_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *conversationServiceClient) LookupConversationAgents(ctx context.Context, in *LookupConversationAgentsRequest, opts ...grpc.CallOption) (*LookupConversationAgentsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(LookupConversationAgentsResponse)
+	err := c.cc.Invoke(ctx, ConversationService_LookupConversationAgents_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *conversationServiceClient) CreateConversationAgent(ctx context.Context, in *CreateConversationAgentRequest, opts ...grpc.CallOption) (*ConversationAgent, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ConversationAgent)
+	err := c.cc.Invoke(ctx, ConversationService_CreateConversationAgent_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *conversationServiceClient) DeleteConversationAgent(ctx context.Context, in *DeleteConversationAgentRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, ConversationService_DeleteConversationAgent_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *conversationServiceClient) ListConversationInvites(ctx context.Context, in *ListConversationInvitesRequest, opts ...grpc.CallOption) (*ListConversationInvitesResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListConversationInvitesResponse)
@@ -475,6 +554,19 @@ type ConversationServiceServer interface {
 	PromoteConversationUser(context.Context, *PromoteConversationUserRequest) (*ConversationUser, error)
 	// Demotes a conversation user to member.
 	DemoteConversationUser(context.Context, *DemoteConversationUserRequest) (*ConversationUser, error)
+	// Retrieves a conversation agent by resource name.
+	GetConversationAgent(context.Context, *GetConversationAgentRequest) (*ConversationAgent, error)
+	// Lists agents in a conversation.
+	ListConversationAgents(context.Context, *ListConversationAgentsRequest) (*ListConversationAgentsResponse, error)
+	// Retrieves multiple conversation agents by their resource names.
+	BatchGetConversationAgents(context.Context, *BatchGetConversationAgentsRequest) (*BatchGetConversationAgentsResponse, error)
+	// Looks up multiple conversation agents by their resource names.
+	// Returns only conversation agents that exist and are accessible to the current user.
+	LookupConversationAgents(context.Context, *LookupConversationAgentsRequest) (*LookupConversationAgentsResponse, error)
+	// Adds an agent to a conversation.
+	CreateConversationAgent(context.Context, *CreateConversationAgentRequest) (*ConversationAgent, error)
+	// Removes an agent from a conversation.
+	DeleteConversationAgent(context.Context, *DeleteConversationAgentRequest) (*emptypb.Empty, error)
 	// Lists invites in a conversation.
 	ListConversationInvites(context.Context, *ListConversationInvitesRequest) (*ListConversationInvitesResponse, error)
 	// Creates an invite in a conversation.
@@ -567,6 +659,24 @@ func (UnimplementedConversationServiceServer) PromoteConversationUser(context.Co
 }
 func (UnimplementedConversationServiceServer) DemoteConversationUser(context.Context, *DemoteConversationUserRequest) (*ConversationUser, error) {
 	return nil, status.Error(codes.Unimplemented, "method DemoteConversationUser not implemented")
+}
+func (UnimplementedConversationServiceServer) GetConversationAgent(context.Context, *GetConversationAgentRequest) (*ConversationAgent, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetConversationAgent not implemented")
+}
+func (UnimplementedConversationServiceServer) ListConversationAgents(context.Context, *ListConversationAgentsRequest) (*ListConversationAgentsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListConversationAgents not implemented")
+}
+func (UnimplementedConversationServiceServer) BatchGetConversationAgents(context.Context, *BatchGetConversationAgentsRequest) (*BatchGetConversationAgentsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method BatchGetConversationAgents not implemented")
+}
+func (UnimplementedConversationServiceServer) LookupConversationAgents(context.Context, *LookupConversationAgentsRequest) (*LookupConversationAgentsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method LookupConversationAgents not implemented")
+}
+func (UnimplementedConversationServiceServer) CreateConversationAgent(context.Context, *CreateConversationAgentRequest) (*ConversationAgent, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateConversationAgent not implemented")
+}
+func (UnimplementedConversationServiceServer) DeleteConversationAgent(context.Context, *DeleteConversationAgentRequest) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteConversationAgent not implemented")
 }
 func (UnimplementedConversationServiceServer) ListConversationInvites(context.Context, *ListConversationInvitesRequest) (*ListConversationInvitesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListConversationInvites not implemented")
@@ -961,6 +1071,114 @@ func _ConversationService_DemoteConversationUser_Handler(srv interface{}, ctx co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ConversationService_GetConversationAgent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetConversationAgentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationServiceServer).GetConversationAgent(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationService_GetConversationAgent_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationServiceServer).GetConversationAgent(ctx, req.(*GetConversationAgentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ConversationService_ListConversationAgents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListConversationAgentsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationServiceServer).ListConversationAgents(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationService_ListConversationAgents_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationServiceServer).ListConversationAgents(ctx, req.(*ListConversationAgentsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ConversationService_BatchGetConversationAgents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchGetConversationAgentsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationServiceServer).BatchGetConversationAgents(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationService_BatchGetConversationAgents_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationServiceServer).BatchGetConversationAgents(ctx, req.(*BatchGetConversationAgentsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ConversationService_LookupConversationAgents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(LookupConversationAgentsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationServiceServer).LookupConversationAgents(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationService_LookupConversationAgents_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationServiceServer).LookupConversationAgents(ctx, req.(*LookupConversationAgentsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ConversationService_CreateConversationAgent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateConversationAgentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationServiceServer).CreateConversationAgent(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationService_CreateConversationAgent_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationServiceServer).CreateConversationAgent(ctx, req.(*CreateConversationAgentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ConversationService_DeleteConversationAgent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteConversationAgentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationServiceServer).DeleteConversationAgent(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationService_DeleteConversationAgent_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationServiceServer).DeleteConversationAgent(ctx, req.(*DeleteConversationAgentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ConversationService_ListConversationInvites_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListConversationInvitesRequest)
 	if err := dec(in); err != nil {
@@ -1223,6 +1441,30 @@ var ConversationService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DemoteConversationUser",
 			Handler:    _ConversationService_DemoteConversationUser_Handler,
+		},
+		{
+			MethodName: "GetConversationAgent",
+			Handler:    _ConversationService_GetConversationAgent_Handler,
+		},
+		{
+			MethodName: "ListConversationAgents",
+			Handler:    _ConversationService_ListConversationAgents_Handler,
+		},
+		{
+			MethodName: "BatchGetConversationAgents",
+			Handler:    _ConversationService_BatchGetConversationAgents_Handler,
+		},
+		{
+			MethodName: "LookupConversationAgents",
+			Handler:    _ConversationService_LookupConversationAgents_Handler,
+		},
+		{
+			MethodName: "CreateConversationAgent",
+			Handler:    _ConversationService_CreateConversationAgent_Handler,
+		},
+		{
+			MethodName: "DeleteConversationAgent",
+			Handler:    _ConversationService_DeleteConversationAgent_Handler,
 		},
 		{
 			MethodName: "ListConversationInvites",

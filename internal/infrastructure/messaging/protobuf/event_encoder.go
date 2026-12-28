@@ -28,6 +28,10 @@ func (e *EventEncoder) Encode(eventPayload integrationevent.IntegrationEvent) (p
 		return conversationUserUpdatedPayload(eventPayload), nil
 	case integrationevent.ConversationUserRemoved:
 		return conversationUserRemovedPayload(eventPayload), nil
+	case integrationevent.ConversationAgentAdded:
+		return conversationAgentAddedPayload(eventPayload), nil
+	case integrationevent.ConversationAgentRemoved:
+		return conversationAgentRemovedPayload(eventPayload), nil
 	case integrationevent.MessageCreated:
 		return messageCreatedPayload(eventPayload), nil
 	case integrationevent.MessageEdited:
