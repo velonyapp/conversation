@@ -2,6 +2,7 @@ package command
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/velonyapp/conversation/internal/application/common"
@@ -71,6 +72,10 @@ func (h *leaveConversationHandler) Handle(
 	}
 
 	if err := h.conversationUserPolicy.CanLeaveConversation(conversationUser); err != nil {
+		if errors.Is(err, service.ErrCannotLeaveConversation) {
+			return LeaveConversationResult{}, common.ErrCannotLeaveConversation
+		}
+
 		return LeaveConversationResult{}, err
 	}
 
@@ -79,7 +84,15 @@ func (h *leaveConversationHandler) Handle(
 	}
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
-		return h.conversationUserRepo.Save(ctx, conversationUser)
+		if err := h.conversationUserRepo.Save(ctx, conversationUser); err != nil {
+			if errors.Is(err, repo.ErrConversationUserVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		return nil
 	}); err != nil {
 		return LeaveConversationResult{}, err
 	}

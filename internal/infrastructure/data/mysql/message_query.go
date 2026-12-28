@@ -374,24 +374,14 @@ func (q *messageQuery) List(ctx context.Context, scope query.MessageScope, pageS
 	} else {
 		data, decodeErr := base64.RawURLEncoding.DecodeString(pageToken)
 		if decodeErr != nil {
-			q.log.ErrorContext(ctx,
-				"failed to decode message page token",
-				slog.String("conversation_id", scope.ConversationID.String()),
-				slog.String("user_id", scope.UserID.String()),
-				slog.Any("error", decodeErr),
-			)
-			return nil, "", decodeErr
+			return nil, "", common.ErrInvalidPageToken
 		}
 
 		var cursor messageCursor
-		if unmarshalErr := json.Unmarshal(data, &cursor); unmarshalErr != nil {
-			q.log.ErrorContext(ctx,
-				"failed to unmarshal message page token",
-				slog.String("conversation_id", scope.ConversationID.String()),
-				slog.String("user_id", scope.UserID.String()),
-				slog.Any("error", unmarshalErr),
-			)
-			return nil, "", unmarshalErr
+		if unmarshalErr := json.Unmarshal(data, &cursor); unmarshalErr != nil ||
+			cursor.Time.IsZero() ||
+			cursor.ID == "" {
+			return nil, "", common.ErrInvalidPageToken
 		}
 
 		const query = `

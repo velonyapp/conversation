@@ -92,6 +92,16 @@ func (h *joinConversationHandler) Handle(
 	}
 
 	if err := invite.Use(now); err != nil {
+		if errors.Is(err, entity.ErrConversationInviteDeleted) {
+			return JoinConversationResult{}, common.ErrConversationInviteNotFound
+		}
+		if errors.Is(err, entity.ErrConversationInviteExpired) {
+			return JoinConversationResult{}, common.ErrConversationInviteExpired
+		}
+		if errors.Is(err, entity.ErrConversationInviteExhausted) {
+			return JoinConversationResult{}, common.ErrConversationInviteExhausted
+		}
+
 		return JoinConversationResult{}, err
 	}
 
@@ -104,10 +114,22 @@ func (h *joinConversationHandler) Handle(
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
 		if err := h.conversationUserRepo.Save(ctx, conversationUser); err != nil {
+			if errors.Is(err, repo.ErrConversationUserVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
 			return err
 		}
 
-		return h.conversationInviteRepo.Save(ctx, invite)
+		if err := h.conversationInviteRepo.Save(ctx, invite); err != nil {
+			if errors.Is(err, repo.ErrConversationInviteVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		return nil
 	}); err != nil {
 		if errors.Is(err, repo.ErrConversationUserAlreadyExists) {
 			return JoinConversationResult{

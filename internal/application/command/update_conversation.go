@@ -2,10 +2,12 @@ package command
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/velonyapp/conversation/internal/application/common"
 	"github.com/velonyapp/conversation/internal/application/port"
+	"github.com/velonyapp/conversation/internal/domain/entity"
 	"github.com/velonyapp/conversation/internal/domain/repo"
 	"github.com/velonyapp/conversation/internal/domain/service"
 	"github.com/velonyapp/conversation/internal/domain/vo"
@@ -69,6 +71,10 @@ func (h *updateConversationHandler) Handle(
 	}
 
 	if err := h.conversationUserPolicy.CanUpdateConversation(actor); err != nil {
+		if errors.Is(err, service.ErrCannotUpdateConversation) {
+			return UpdateConversationResult{}, common.ErrForbidden
+		}
+
 		return UpdateConversationResult{}, err
 	}
 
@@ -83,26 +89,42 @@ func (h *updateConversationHandler) Handle(
 	if cmd.Title != nil {
 		title, err := vo.NewConversationTitle(*cmd.Title)
 		if err != nil {
-			return UpdateConversationResult{}, err
+			return UpdateConversationResult{}, common.ErrInvalidConversationTitle
 		}
 
 		if err := conversation.ChangeTitle(title, now); err != nil {
+			if errors.Is(err, entity.ErrConversationDeleted) {
+				return UpdateConversationResult{}, common.ErrConversationNotFound
+			}
+
 			return UpdateConversationResult{}, err
 		}
 	}
 	if cmd.Description != nil {
-		title, err := vo.NewConversationDescription(*cmd.Description)
+		description, err := vo.NewConversationDescription(*cmd.Description)
 		if err != nil {
-			return UpdateConversationResult{}, err
+			return UpdateConversationResult{}, common.ErrInvalidConversationDescription
 		}
 
-		if err := conversation.ChangeDescription(title, now); err != nil {
+		if err := conversation.ChangeDescription(description, now); err != nil {
+			if errors.Is(err, entity.ErrConversationDeleted) {
+				return UpdateConversationResult{}, common.ErrConversationNotFound
+			}
+
 			return UpdateConversationResult{}, err
 		}
 	}
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
-		return h.conversationRepo.Save(ctx, conversation)
+		if err := h.conversationRepo.Save(ctx, conversation); err != nil {
+			if errors.Is(err, repo.ErrConversationVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		return nil
 	}); err != nil {
 		return UpdateConversationResult{}, err
 	}

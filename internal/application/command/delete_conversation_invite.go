@@ -2,6 +2,7 @@ package command
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/velonyapp/conversation/internal/application/common"
@@ -79,6 +80,10 @@ func (h *deleteConversationInviteHandler) Handle(
 	}
 
 	if err := h.conversationUserPolicy.CanDeleteConversationInvite(actor, invite); err != nil {
+		if errors.Is(err, service.ErrConversationMismatch) || errors.Is(err, service.ErrCannotDeleteConversationInvite) {
+			return DeleteConversationInviteResult{}, common.ErrForbidden
+		}
+
 		return DeleteConversationInviteResult{}, err
 	}
 
@@ -87,7 +92,15 @@ func (h *deleteConversationInviteHandler) Handle(
 	}
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
-		return h.conversationInviteRepo.Save(ctx, invite)
+		if err := h.conversationInviteRepo.Save(ctx, invite); err != nil {
+			if errors.Is(err, repo.ErrConversationInviteVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		return nil
 	}); err != nil {
 		return DeleteConversationInviteResult{}, err
 	}

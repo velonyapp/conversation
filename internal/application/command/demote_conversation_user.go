@@ -2,10 +2,12 @@ package command
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/velonyapp/conversation/internal/application/common"
 	"github.com/velonyapp/conversation/internal/application/port"
+	"github.com/velonyapp/conversation/internal/domain/entity"
 	"github.com/velonyapp/conversation/internal/domain/repo"
 	"github.com/velonyapp/conversation/internal/domain/service"
 	"github.com/velonyapp/conversation/internal/domain/vo"
@@ -75,15 +77,34 @@ func (h *demoteConversationUserHandler) Handle(
 	}
 
 	if err := h.conversationUserPolicy.CanDemoteOther(actor, target); err != nil {
+		if errors.Is(err, service.ErrCannotActOnSelf) {
+			return DemoteConversationUserResult{}, common.ErrCannotActOnSelf
+		}
+		if errors.Is(err, service.ErrConversationMismatch) || errors.Is(err, service.ErrCannotDemoteOther) {
+			return DemoteConversationUserResult{}, common.ErrForbidden
+		}
+
 		return DemoteConversationUserResult{}, err
 	}
 
 	if err := target.ChangeRole(vo.ConversationUserRoleMember, now); err != nil {
+		if errors.Is(err, entity.ErrConversationUserRemoved) {
+			return DemoteConversationUserResult{}, common.ErrConversationUserNotFound
+		}
+
 		return DemoteConversationUserResult{}, err
 	}
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
-		return h.conversationUserRepo.Save(ctx, target)
+		if err := h.conversationUserRepo.Save(ctx, target); err != nil {
+			if errors.Is(err, repo.ErrConversationUserVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		return nil
 	}); err != nil {
 		return DemoteConversationUserResult{}, err
 	}

@@ -90,24 +90,14 @@ func (q *conversationInviteQuery) List(ctx context.Context, scope query.Conversa
 	if pageToken != "" {
 		data, decodeErr := base64.RawURLEncoding.DecodeString(pageToken)
 		if decodeErr != nil {
-			q.log.ErrorContext(ctx,
-				"failed to decode conversation invite page token",
-				slog.String("conversation_id", scope.ConversationID.String()),
-				slog.String("user_id", scope.UserID.String()),
-				slog.Any("error", decodeErr),
-			)
-			return nil, "", decodeErr
+			return nil, "", common.ErrInvalidPageToken
 		}
 
 		var cursor conversationInviteCursor
-		if unmarshalErr := json.Unmarshal(data, &cursor); unmarshalErr != nil {
-			q.log.ErrorContext(ctx,
-				"failed to unmarshal conversation invite page token",
-				slog.String("conversation_id", scope.ConversationID.String()),
-				slog.String("user_id", scope.UserID.String()),
-				slog.Any("error", unmarshalErr),
-			)
-			return nil, "", unmarshalErr
+		if unmarshalErr := json.Unmarshal(data, &cursor); unmarshalErr != nil ||
+			cursor.Time.IsZero() ||
+			cursor.ID == "" {
+			return nil, "", common.ErrInvalidPageToken
 		}
 
 		sqlBuilder.WriteString(`

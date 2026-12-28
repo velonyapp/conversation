@@ -2,6 +2,7 @@ package command
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/velonyapp/conversation/internal/application/common"
@@ -67,11 +68,11 @@ func (h *createConversationHandler) Handle(
 
 	title, err := vo.NewConversationTitle(cmd.Title)
 	if err != nil {
-		return CreateConversationResult{}, err
+		return CreateConversationResult{}, common.ErrInvalidConversationTitle
 	}
 	description, err := vo.NewConversationDescription(cmd.Description)
 	if err != nil {
-		return CreateConversationResult{}, err
+		return CreateConversationResult{}, common.ErrInvalidConversationDescription
 	}
 
 	conversation := entity.NewConversation(
@@ -89,10 +90,22 @@ func (h *createConversationHandler) Handle(
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
 		if err := h.conversationRepo.Save(ctx, conversation); err != nil {
+			if errors.Is(err, repo.ErrConversationVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
 			return err
 		}
 
-		return h.conversationUserRepo.Save(ctx, conversationUser)
+		if err := h.conversationUserRepo.Save(ctx, conversationUser); err != nil {
+			if errors.Is(err, repo.ErrConversationUserVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		return nil
 	}); err != nil {
 		return CreateConversationResult{}, err
 	}

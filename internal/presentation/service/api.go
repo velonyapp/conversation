@@ -35,8 +35,8 @@ var (
 	ErrInvalidUserResourceName = errors.New("invalid user resource name")
 
 	ErrInvalidUpdateMaskPath = errors.New("invalid update mask path")
+	ErrInvalidPageSize       = errors.New("invalid page size")
 	ErrUnauthenticated       = errors.New("unauthenticated")
-	ErrForbidden             = errors.New("unauthorized")
 )
 
 const (
@@ -115,6 +115,9 @@ func (s *API) ListConversations(ctx context.Context, req *v1.ListConversationsRe
 		return nil, err
 	}
 
+	if req.PageSize < 0 {
+		return nil, ErrInvalidPageSize
+	}
 	if req.PageSize == 0 {
 		req.PageSize = conversationDefaultPageSize
 	}
@@ -463,6 +466,9 @@ func (s *API) ListConversationUsers(ctx context.Context, req *v1.ListConversatio
 		return nil, err
 	}
 
+	if req.PageSize < 0 {
+		return nil, ErrInvalidPageSize
+	}
 	if req.PageSize == 0 {
 		req.PageSize = conversationUserDefaultPageSize
 	}
@@ -762,6 +768,9 @@ func (s *API) ListConversationInvites(ctx context.Context, req *v1.ListConversat
 		return nil, err
 	}
 
+	if req.PageSize < 0 {
+		return nil, ErrInvalidPageSize
+	}
 	if req.PageSize == 0 {
 		req.PageSize = conversationInviteDefaultPageSize
 	}
@@ -895,6 +904,9 @@ func (s *API) ListMessages(ctx context.Context, req *v1.ListMessagesRequest) (*v
 		return nil, err
 	}
 
+	if req.PageSize < 0 {
+		return nil, ErrInvalidPageSize
+	}
 	if req.PageSize == 0 {
 		req.PageSize = messageDefaultPageSize
 	}

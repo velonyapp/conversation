@@ -2,10 +2,12 @@ package command
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/velonyapp/conversation/internal/application/common"
 	"github.com/velonyapp/conversation/internal/application/port"
+	"github.com/velonyapp/conversation/internal/domain/entity"
 	"github.com/velonyapp/conversation/internal/domain/repo"
 	"github.com/velonyapp/conversation/internal/domain/service"
 	"github.com/velonyapp/conversation/internal/domain/vo"
@@ -79,20 +81,36 @@ func (h *editMessageHandler) Handle(
 	}
 
 	if err := h.conversationUserPolicy.CanEditMessage(actor, message); err != nil {
+		if errors.Is(err, service.ErrConversationMismatch) || errors.Is(err, service.ErrCannotEditMessage) {
+			return EditMessageResult{}, common.ErrForbidden
+		}
+
 		return EditMessageResult{}, err
 	}
 
 	content, err := vo.NewMessageContent(cmd.Content)
 	if err != nil {
-		return EditMessageResult{}, err
+		return EditMessageResult{}, common.ErrInvalidMessageContent
 	}
 
 	if err := message.Edit(content, now); err != nil {
+		if errors.Is(err, entity.ErrMessageDeleted) {
+			return EditMessageResult{}, common.ErrMessageNotFound
+		}
+
 		return EditMessageResult{}, err
 	}
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
-		return h.messageRepo.Save(ctx, message)
+		if err := h.messageRepo.Save(ctx, message); err != nil {
+			if errors.Is(err, repo.ErrMessageVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		return nil
 	}); err != nil {
 		return EditMessageResult{}, err
 	}

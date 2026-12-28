@@ -2,10 +2,12 @@ package command
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/velonyapp/conversation/internal/application/common"
 	"github.com/velonyapp/conversation/internal/application/port"
+	"github.com/velonyapp/conversation/internal/domain/entity"
 	"github.com/velonyapp/conversation/internal/domain/repo"
 	"github.com/velonyapp/conversation/internal/domain/service"
 	"github.com/velonyapp/conversation/internal/domain/vo"
@@ -75,15 +77,34 @@ func (h *promoteConversationUserHandler) Handle(
 	}
 
 	if err := h.conversationUserPolicy.CanPromoteOther(actor, target); err != nil {
+		if errors.Is(err, service.ErrCannotActOnSelf) {
+			return PromoteConversationUserResult{}, common.ErrCannotActOnSelf
+		}
+		if errors.Is(err, service.ErrConversationMismatch) || errors.Is(err, service.ErrCannotPromoteOther) {
+			return PromoteConversationUserResult{}, common.ErrForbidden
+		}
+
 		return PromoteConversationUserResult{}, err
 	}
 
 	if err := target.ChangeRole(vo.ConversationUserRoleAdmin, now); err != nil {
+		if errors.Is(err, entity.ErrConversationUserRemoved) {
+			return PromoteConversationUserResult{}, common.ErrConversationUserNotFound
+		}
+
 		return PromoteConversationUserResult{}, err
 	}
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
-		return h.conversationUserRepo.Save(ctx, target)
+		if err := h.conversationUserRepo.Save(ctx, target); err != nil {
+			if errors.Is(err, repo.ErrConversationUserVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		return nil
 	}); err != nil {
 		return PromoteConversationUserResult{}, err
 	}

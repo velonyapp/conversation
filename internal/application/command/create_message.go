@@ -2,6 +2,7 @@ package command
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/velonyapp/conversation/internal/application/common"
@@ -75,12 +76,12 @@ func (h *createMessageHandler) Handle(
 
 	messageID, err := vo.NewMessageID(cmd.MessageID)
 	if err != nil {
-		return CreateMessageResult{}, err
+		return CreateMessageResult{}, common.ErrInvalidMessageID
 	}
 
 	content, err := vo.NewMessageContent(cmd.Content)
 	if err != nil {
-		return CreateMessageResult{}, err
+		return CreateMessageResult{}, common.ErrInvalidMessageContent
 	}
 
 	message := entity.NewMessage(
@@ -92,7 +93,15 @@ func (h *createMessageHandler) Handle(
 	)
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
-		return h.messageRepo.Save(ctx, message)
+		if err := h.messageRepo.Save(ctx, message); err != nil {
+			if errors.Is(err, repo.ErrMessageVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		return nil
 	}); err != nil {
 		return CreateMessageResult{}, err
 	}

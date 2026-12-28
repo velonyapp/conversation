@@ -5,5 +5,12 @@ package velony.conversation.api.v1;
 option go_package = "github.com/velonyapp/conversation/gen/api/v1;apiv1";
 
 enum ErrorReason {
-  ERROR_REASON_UNSPECIFIED = 0;
+  ERROR_REASON_UNSPECIFIED         = 0;
+  VERSION_CONFLICT                 = 1;
+  CONVERSATION_TITLE_INVALID       = 2;
+  CONVERSATION_DESCRIPTION_INVALID = 3;
+  CONVERSATION_USER_ALREADY_EXISTS = 4;
+  CONVERSATION_INVITE_EXPIRED      = 5;
+  CONVERSATION_INVITE_EXHAUSTED    = 6;
+  MESSAGE_CONTENT_INVALID          = 7;
 }

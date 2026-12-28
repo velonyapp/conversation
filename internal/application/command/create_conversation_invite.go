@@ -2,6 +2,7 @@ package command
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/velonyapp/conversation/internal/application/common"
@@ -73,13 +74,17 @@ func (h *createConversationInviteHandler) Handle(
 	}
 
 	if err := h.conversationUserPolicy.CanCreateConversationInvite(actor); err != nil {
+		if errors.Is(err, service.ErrCannotCreateConversationInvite) {
+			return CreateConversationInviteResult{}, common.ErrForbidden
+		}
+
 		return CreateConversationInviteResult{}, err
 	}
 
 	var expireTime *time.Time
 	if cmd.TTL != nil {
 		if *cmd.TTL <= 0 {
-			return CreateConversationInviteResult{}, entity.ErrConversationInviteExpireTimeInvalid
+			return CreateConversationInviteResult{}, common.ErrInvalidConversationInviteTTL
 		}
 		value := now.Add(*cmd.TTL)
 		expireTime = &value
@@ -99,11 +104,29 @@ func (h *createConversationInviteHandler) Handle(
 		now,
 	)
 	if err != nil {
+		if errors.Is(err, entity.ErrConversationInviteMaxUseCountInvalid) {
+			return CreateConversationInviteResult{}, common.ErrInvalidConversationInviteMaxUseCount
+		}
+		if errors.Is(err, entity.ErrConversationInviteExpireTimeInvalid) {
+			return CreateConversationInviteResult{}, common.ErrInvalidConversationInviteTTL
+		}
+
 		return CreateConversationInviteResult{}, err
 	}
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
-		return h.conversationInviteRepo.Save(ctx, invite)
+		if err := h.conversationInviteRepo.Save(ctx, invite); err != nil {
+			if errors.Is(err, repo.ErrConversationInviteCodeConflict) {
+				return common.ErrConversationInviteCodeConflict
+			}
+			if errors.Is(err, repo.ErrConversationInviteVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		return nil
 	}); err != nil {
 		return CreateConversationInviteResult{}, err
 	}

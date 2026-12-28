@@ -4,11 +4,8 @@ import (
 	"context"
 	"errors"
 
+	apiv1 "github.com/velonyapp/conversation/gen/api/v1"
 	applicationcommon "github.com/velonyapp/conversation/internal/application/common"
-	domainentity "github.com/velonyapp/conversation/internal/domain/entity"
-	domainrepo "github.com/velonyapp/conversation/internal/domain/repo"
-	domainservice "github.com/velonyapp/conversation/internal/domain/service"
-	domainvo "github.com/velonyapp/conversation/internal/domain/vo"
 	presentationservice "github.com/velonyapp/conversation/internal/presentation/service"
 
 	kerrors "github.com/go-kratos/kratos/v3/errors"
@@ -73,16 +70,24 @@ func NewErrorMapper() ErrorMapper {
 					return reply, kerrors.BadRequest("",
 						presentationservice.ErrInvalidUpdateMaskPath.Error(),
 					)
+				case errors.Is(err, presentationservice.ErrInvalidPageSize):
+					return reply, kerrors.BadRequest("",
+						presentationservice.ErrInvalidPageSize.Error(),
+					)
 				case errors.Is(err, presentationservice.ErrUnauthenticated):
 					return reply, kerrors.Unauthorized("",
 						presentationservice.ErrUnauthenticated.Error(),
 					)
-				case errors.Is(err, presentationservice.ErrForbidden):
-					return reply, kerrors.Forbidden("",
-						presentationservice.ErrForbidden.Error(),
-					)
 
 				// Application Common
+				case errors.Is(err, applicationcommon.ErrVersionConflict):
+					return reply, kerrors.Conflict(apiv1.ErrorReason_VERSION_CONFLICT.String(),
+						applicationcommon.ErrVersionConflict.Error(),
+					)
+				case errors.Is(err, applicationcommon.ErrForbidden):
+					return reply, kerrors.Forbidden("",
+						applicationcommon.ErrForbidden.Error(),
+					)
 				case errors.Is(err, applicationcommon.ErrConversationNotFound):
 					return reply, kerrors.NotFound("",
 						applicationcommon.ErrConversationNotFound.Error(),
@@ -103,157 +108,57 @@ func NewErrorMapper() ErrorMapper {
 					return reply, kerrors.NotFound("",
 						applicationcommon.ErrMessageNotFound.Error(),
 					)
-
-				// Domain Entity
-				case errors.Is(err, domainentity.ErrConversationDeleted):
-					return reply, kerrors.NotFound("",
-						applicationcommon.ErrConversationNotFound.Error(),
-					)
-				case errors.Is(err, domainentity.ErrConversationUserRemoved):
-					return reply, kerrors.NotFound("",
-						applicationcommon.ErrConversationUserNotFound.Error(),
-					)
-				case errors.Is(err, domainentity.ErrConversationInviteDeleted):
-					return reply, kerrors.NotFound("",
-						applicationcommon.ErrConversationInviteNotFound.Error(),
-					)
-				case errors.Is(err, domainentity.ErrConversationInviteExpired):
+				case errors.Is(err, applicationcommon.ErrInvalidPageToken):
 					return reply, kerrors.BadRequest("",
-						domainentity.ErrConversationInviteExpired.Error(),
+						applicationcommon.ErrInvalidPageToken.Error(),
 					)
-				case errors.Is(err, domainentity.ErrConversationInviteExhausted):
+				case errors.Is(err, applicationcommon.ErrInvalidConversationTitle):
+					return reply, kerrors.BadRequest(apiv1.ErrorReason_CONVERSATION_TITLE_INVALID.String(),
+						applicationcommon.ErrInvalidConversationTitle.Error(),
+					)
+				case errors.Is(err, applicationcommon.ErrInvalidConversationDescription):
+					return reply, kerrors.BadRequest(apiv1.ErrorReason_CONVERSATION_DESCRIPTION_INVALID.String(),
+						applicationcommon.ErrInvalidConversationDescription.Error(),
+					)
+				case errors.Is(err, applicationcommon.ErrConversationUserAlreadyExists):
+					return reply, kerrors.Conflict(apiv1.ErrorReason_CONVERSATION_USER_ALREADY_EXISTS.String(),
+						applicationcommon.ErrConversationUserAlreadyExists.Error(),
+					)
+				case errors.Is(err, applicationcommon.ErrCannotActOnSelf):
 					return reply, kerrors.BadRequest("",
-						domainentity.ErrConversationInviteExhausted.Error(),
+						applicationcommon.ErrCannotActOnSelf.Error(),
 					)
-				case errors.Is(err, domainentity.ErrConversationInviteMaxUseCountInvalid):
+				case errors.Is(err, applicationcommon.ErrCannotLeaveConversation):
 					return reply, kerrors.BadRequest("",
-						domainentity.ErrConversationInviteMaxUseCountInvalid.Error(),
+						applicationcommon.ErrCannotLeaveConversation.Error(),
 					)
-				case errors.Is(err, domainentity.ErrConversationInviteExpireTimeInvalid):
-					return reply, kerrors.BadRequest("",
-						domainentity.ErrConversationInviteExpireTimeInvalid.Error(),
-					)
-				case errors.Is(err, domainentity.ErrMessageDeleted):
-					return reply, kerrors.NotFound("",
-						applicationcommon.ErrMessageNotFound.Error(),
-					)
-
-				// Domain Repository
-				case errors.Is(err, domainrepo.ErrConversationVersionConflict):
+				case errors.Is(err, applicationcommon.ErrConversationInviteCodeConflict):
 					return reply, kerrors.Conflict("",
-						domainrepo.ErrConversationVersionConflict.Error(),
+						applicationcommon.ErrConversationInviteCodeConflict.Error(),
 					)
-				case errors.Is(err, domainrepo.ErrConversationUserAlreadyExists):
-					return reply, kerrors.Conflict("",
-						domainrepo.ErrConversationUserAlreadyExists.Error(),
+				case errors.Is(err, applicationcommon.ErrConversationInviteExpired):
+					return reply, kerrors.BadRequest(apiv1.ErrorReason_CONVERSATION_INVITE_EXPIRED.String(),
+						applicationcommon.ErrConversationInviteExpired.Error(),
 					)
-				case errors.Is(err, domainrepo.ErrConversationUserVersionConflict):
-					return reply, kerrors.Conflict("",
-						domainrepo.ErrConversationUserVersionConflict.Error(),
+				case errors.Is(err, applicationcommon.ErrConversationInviteExhausted):
+					return reply, kerrors.BadRequest(apiv1.ErrorReason_CONVERSATION_INVITE_EXHAUSTED.String(),
+						applicationcommon.ErrConversationInviteExhausted.Error(),
 					)
-				case errors.Is(err, domainrepo.ErrConversationInviteCodeConflict):
-					return reply, kerrors.Conflict("",
-						domainrepo.ErrConversationInviteCodeConflict.Error(),
-					)
-				case errors.Is(err, domainrepo.ErrConversationInviteVersionConflict):
-					return reply, kerrors.Conflict("",
-						domainrepo.ErrConversationInviteVersionConflict.Error(),
-					)
-				case errors.Is(err, domainrepo.ErrMessageVersionConflict):
-					return reply, kerrors.Conflict("",
-						domainrepo.ErrMessageVersionConflict.Error(),
-					)
-
-				// Domain Service
-				case errors.Is(err, domainservice.ErrCannotActOnSelf):
+				case errors.Is(err, applicationcommon.ErrInvalidConversationInviteMaxUseCount):
 					return reply, kerrors.BadRequest("",
-						domainservice.ErrCannotActOnSelf.Error(),
+						applicationcommon.ErrInvalidConversationInviteMaxUseCount.Error(),
 					)
-				case errors.Is(err, domainservice.ErrConversationMismatch):
-					return reply, kerrors.Forbidden("",
-						domainservice.ErrConversationMismatch.Error(),
-					)
-				case errors.Is(err, domainservice.ErrCannotElectOther):
-					return reply, kerrors.Forbidden("",
-						domainservice.ErrCannotElectOther.Error(),
-					)
-				case errors.Is(err, domainservice.ErrCannotPromoteOther):
-					return reply, kerrors.Forbidden("",
-						domainservice.ErrCannotPromoteOther.Error(),
-					)
-				case errors.Is(err, domainservice.ErrCannotDemoteOther):
-					return reply, kerrors.Forbidden("",
-						domainservice.ErrCannotDemoteOther.Error(),
-					)
-				case errors.Is(err, domainservice.ErrCannotKickOther):
-					return reply, kerrors.Forbidden("",
-						domainservice.ErrCannotKickOther.Error(),
-					)
-				case errors.Is(err, domainservice.ErrCannotAddUser):
-					return reply, kerrors.Forbidden("",
-						domainservice.ErrCannotAddUser.Error(),
-					)
-				case errors.Is(err, domainservice.ErrCannotCreateConversationInvite):
-					return reply, kerrors.Forbidden("",
-						domainservice.ErrCannotCreateConversationInvite.Error(),
-					)
-				case errors.Is(err, domainservice.ErrCannotDeleteConversationInvite):
-					return reply, kerrors.Forbidden("",
-						domainservice.ErrCannotDeleteConversationInvite.Error(),
-					)
-				case errors.Is(err, domainservice.ErrCannotUpdateConversation):
-					return reply, kerrors.Forbidden("",
-						domainservice.ErrCannotUpdateConversation.Error(),
-					)
-				case errors.Is(err, domainservice.ErrCannotDeleteConversation):
-					return reply, kerrors.Forbidden("",
-						domainservice.ErrCannotDeleteConversation.Error(),
-					)
-				case errors.Is(err, domainservice.ErrCannotLeaveConversation):
+				case errors.Is(err, applicationcommon.ErrInvalidConversationInviteTTL):
 					return reply, kerrors.BadRequest("",
-						domainservice.ErrCannotLeaveConversation.Error(),
+						applicationcommon.ErrInvalidConversationInviteTTL.Error(),
 					)
-				case errors.Is(err, domainservice.ErrCannotEditMessage):
-					return reply, kerrors.Forbidden("",
-						domainservice.ErrCannotEditMessage.Error(),
-					)
-				case errors.Is(err, domainservice.ErrCannotDeleteMessage):
-					return reply, kerrors.Forbidden("",
-						domainservice.ErrCannotDeleteMessage.Error(),
-					)
-
-				// Domain Value Object
-				case errors.Is(err, domainvo.ErrConversationTitleEmpty):
+				case errors.Is(err, applicationcommon.ErrInvalidMessageID):
 					return reply, kerrors.BadRequest("",
-						domainvo.ErrConversationTitleEmpty.Error(),
+						applicationcommon.ErrInvalidMessageID.Error(),
 					)
-				case errors.Is(err, domainvo.ErrConversationTitleTooLong):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrConversationTitleTooLong.Error(),
-					)
-				case errors.Is(err, domainvo.ErrConversationTitleInvalidCharacter):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrConversationTitleInvalidCharacter.Error(),
-					)
-				case errors.Is(err, domainvo.ErrConversationDescriptionTooLong):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrConversationDescriptionTooLong.Error(),
-					)
-				case errors.Is(err, domainvo.ErrConversationDescriptionInvalidCharacter):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrConversationDescriptionInvalidCharacter.Error(),
-					)
-				case errors.Is(err, domainvo.ErrMessageIDInvalid):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrMessageIDInvalid.Error(),
-					)
-				case errors.Is(err, domainvo.ErrMessageContentTooLong):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrMessageContentTooLong.Error(),
-					)
-				case errors.Is(err, domainvo.ErrMessageContentInvalidCharacter):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrMessageContentInvalidCharacter.Error(),
+				case errors.Is(err, applicationcommon.ErrInvalidMessageContent):
+					return reply, kerrors.BadRequest(apiv1.ErrorReason_MESSAGE_CONTENT_INVALID.String(),
+						applicationcommon.ErrInvalidMessageContent.Error(),
 					)
 
 				default:

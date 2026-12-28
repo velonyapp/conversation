@@ -2,6 +2,7 @@ package command
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/velonyapp/conversation/internal/application/common"
@@ -74,6 +75,13 @@ func (h *kickConversationUserHandler) Handle(
 	}
 
 	if err := h.conversationUserPolicy.CanKickOther(actor, target); err != nil {
+		if errors.Is(err, service.ErrCannotActOnSelf) {
+			return KickConversationUserResult{}, common.ErrCannotActOnSelf
+		}
+		if errors.Is(err, service.ErrConversationMismatch) || errors.Is(err, service.ErrCannotKickOther) {
+			return KickConversationUserResult{}, common.ErrForbidden
+		}
+
 		return KickConversationUserResult{}, err
 	}
 
@@ -82,7 +90,15 @@ func (h *kickConversationUserHandler) Handle(
 	}
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
-		return h.conversationUserRepo.Save(ctx, target)
+		if err := h.conversationUserRepo.Save(ctx, target); err != nil {
+			if errors.Is(err, repo.ErrConversationUserVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		return nil
 	}); err != nil {
 		return KickConversationUserResult{}, err
 	}

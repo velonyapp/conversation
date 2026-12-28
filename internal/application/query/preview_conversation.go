@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"github.com/velonyapp/conversation/internal/application/common"
-	"github.com/velonyapp/conversation/internal/domain/entity"
 	"github.com/velonyapp/conversation/internal/domain/vo"
 )
 
@@ -53,10 +52,10 @@ func (h *previewConversationHandler) Handle(
 		return PreviewConversationResult{}, common.ErrConversationInviteNotFound
 	}
 	if preview.ExpireTime != nil && !preview.ExpireTime.After(now) {
-		return PreviewConversationResult{}, entity.ErrConversationInviteExpired
+		return PreviewConversationResult{}, common.ErrConversationInviteExpired
 	}
 	if preview.MaxUseCount != nil && preview.UseCount >= *preview.MaxUseCount {
-		return PreviewConversationResult{}, entity.ErrConversationInviteExhausted
+		return PreviewConversationResult{}, common.ErrConversationInviteExhausted
 	}
 
 	return PreviewConversationResult{
