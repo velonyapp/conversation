@@ -1,4 +1,3 @@
-
 package transport
 
 import (
@@ -8,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	aiv1 "github.com/velonyapp/ai/gen/event/v1"
 	"github.com/velonyapp/conversation/internal/conf"
 	"github.com/velonyapp/conversation/internal/presentation/service"
 	identityv1 "github.com/velonyapp/identity/gen/event/v1"
@@ -25,9 +25,12 @@ const (
 	groupID = "conversation"
 
 	identityUserTopic = "identity.user"
+	aiAgentTopic      = "ai.agent"
 
 	identityUserCreatedEvent = "identity.user.created"
 	identityUserDeletedEvent = "identity.user.deleted"
+	aiAgentCreatedEvent      = "ai.agent.created"
+	aiAgentDeletedEvent      = "ai.agent.deleted"
 )
 
 var _ transport.Server = (*KafkaConsumer)(nil)
@@ -85,6 +88,30 @@ func (k *KafkaConsumer) handleMessage(ctx context.Context, message *kafka.Messag
 
 		if err := k.svc.DeleteUser(ctx, service.DeleteUserRequest{
 			UserID: event.UserId,
+		}); err != nil {
+			return err
+		}
+
+	case aiAgentCreatedEvent:
+		event := new(aiv1.AgentCreatedPayload)
+		if err := protojson.Unmarshal(message.Value, event); err != nil {
+			return ErrInvalidMessage
+		}
+
+		if err := k.svc.CreateAgent(ctx, service.CreateAgentRequest{
+			AgentID: event.AgentId,
+		}); err != nil {
+			return err
+		}
+
+	case aiAgentDeletedEvent:
+		event := new(aiv1.AgentDeletedPayload)
+		if err := protojson.Unmarshal(message.Value, event); err != nil {
+			return ErrInvalidMessage
+		}
+
+		if err := k.svc.DeleteAgent(ctx, service.DeleteAgentRequest{
+			AgentID: event.AgentId,
 		}); err != nil {
 			return err
 		}

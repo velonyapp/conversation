@@ -12,6 +12,7 @@ require (
 	github.com/golang-jwt/jwt/v5 v5.3.1
 	github.com/google/wire v0.6.0
 	github.com/rs/cors v1.11.1
+	github.com/velonyapp/ai v0.0.0-20261230114954-995c3de4a80b
 	github.com/velonyapp/identity v0.0.0-20261104034328-ae49e2d79229
 	go.einride.tech/aip v0.86.3
 	go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc v1.46.0
