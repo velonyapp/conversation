@@ -140,6 +140,7 @@ func (k *KafkaConsumer) Start(ctx context.Context) error {
 
 	topics := []string{
 		identityUserTopic,
+		aiAgentTopic,
 	}
 
 	if err := consumer.SubscribeTopics(topics, nil); err != nil {
