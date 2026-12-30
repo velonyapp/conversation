@@ -191,6 +191,82 @@ func (q *conversationUserQuery) BatchFind(ctx context.Context, conversationUserI
 	return results, nil
 }
 
+func (q *conversationUserQuery) BatchFindByUser(ctx context.Context, userIDs []vo.UserID, scope query.ConversationUserScope) (map[vo.UserID]common.ConversationUserResult, error) {
+	results := make(map[vo.UserID]common.ConversationUserResult, len(userIDs))
+	if len(userIDs) == 0 {
+		return results, nil
+	}
+
+	placeholders := make([]string, len(userIDs))
+	args := make([]any, len(userIDs))
+
+	for i, userID := range userIDs {
+		placeholders[i] = "?"
+		args[i] = userID.String()
+	}
+
+	args = append(args, scope.ConversationID.String())
+	args = append(args, scope.UserID.String())
+
+	query := `
+	    SELECT
+	        cu.id,
+	        cu.user_id,
+	        cu.role,
+	        cu.create_time,
+	        cu.update_time
+	    FROM conversation_users cu
+	    JOIN conversation_users me
+	        ON me.conversation_id = cu.conversation_id
+	    WHERE cu.user_id IN (` + strings.Join(placeholders, ", ") + `)
+	        AND me.conversation_id = ?
+	        AND me.user_id = ?
+	`
+
+	rows, err := executor(ctx, q.db).QueryContext(ctx, query, args...)
+	if err != nil {
+		q.log.ErrorContext(ctx,
+			"failed to batch find conversation users by user",
+			slog.Int("user_count", len(userIDs)),
+			slog.String("conversation_id", scope.ConversationID.String()),
+			slog.String("user_id", scope.UserID.String()),
+			slog.Any("error", err),
+		)
+		return nil, err
+	}
+	defer rows.Close()
+
+	conversationUsers := make(map[string]common.ConversationUserResult, len(userIDs))
+	for rows.Next() {
+		conversationUser, err := scanQueryConversationUser(rows)
+		if err != nil {
+			q.log.ErrorContext(ctx,
+				"failed to scan conversation user during batch find by user",
+				slog.Any("error", err),
+			)
+			return nil, err
+		}
+
+		conversationUsers[conversationUser.UserID] = conversationUser
+	}
+
+	if err := rows.Err(); err != nil {
+		q.log.ErrorContext(ctx,
+			"failed to iterate conversation users during batch find by user",
+			slog.Any("error", err),
+		)
+		return nil, err
+	}
+
+	for _, userID := range userIDs {
+		if conversationUser, ok := conversationUsers[userID.String()]; ok {
+			results[userID] = conversationUser
+		}
+	}
+
+	return results, nil
+}
+
 type conversationUserCursor struct {
 	ConversationID string    `json:"conversation_id"`
 	UserID         string    `json:"user_id"`

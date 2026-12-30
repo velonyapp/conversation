@@ -114,10 +114,10 @@ type ConversationServiceHTTPServer interface {
 	ListConversations(context.Context, *ListConversationsRequest) (*ListConversationsResponse, error)
 	// ListMessages Lists messages in a conversation.
 	ListMessages(context.Context, *ListMessagesRequest) (*ListMessagesResponse, error)
-	// LookupConversationAgents Looks up multiple conversation agents by their resource names.
+	// LookupConversationAgents Looks up multiple conversation agents by their resource names or associated agent resource names.
 	// Returns only conversation agents that exist and are accessible to the current user.
 	LookupConversationAgents(context.Context, *LookupConversationAgentsRequest) (*LookupConversationAgentsResponse, error)
-	// LookupConversationUsers Looks up multiple conversation users by their resource names.
+	// LookupConversationUsers Looks up multiple conversation users by their resource names or associated user resource names.
 	// Returns only conversation users that exist and are accessible to the current user.
 	// Names may use `me` as the conversation user ID for the authenticated user.
 	LookupConversationUsers(context.Context, *LookupConversationUsersRequest) (*LookupConversationUsersResponse, error)
@@ -1017,10 +1017,10 @@ type ConversationServiceHTTPClient interface {
 	ListConversations(ctx context.Context, req *ListConversationsRequest, opts ...http.CallOption) (rsp *ListConversationsResponse, err error)
 	// ListMessages Lists messages in a conversation.
 	ListMessages(ctx context.Context, req *ListMessagesRequest, opts ...http.CallOption) (rsp *ListMessagesResponse, err error)
-	// LookupConversationAgents Looks up multiple conversation agents by their resource names.
+	// LookupConversationAgents Looks up multiple conversation agents by their resource names or associated agent resource names.
 	// Returns only conversation agents that exist and are accessible to the current user.
 	LookupConversationAgents(ctx context.Context, req *LookupConversationAgentsRequest, opts ...http.CallOption) (rsp *LookupConversationAgentsResponse, err error)
-	// LookupConversationUsers Looks up multiple conversation users by their resource names.
+	// LookupConversationUsers Looks up multiple conversation users by their resource names or associated user resource names.
 	// Returns only conversation users that exist and are accessible to the current user.
 	// Names may use `me` as the conversation user ID for the authenticated user.
 	LookupConversationUsers(ctx context.Context, req *LookupConversationUsersRequest, opts ...http.CallOption) (rsp *LookupConversationUsersResponse, err error)
@@ -1523,7 +1523,7 @@ func (c *ConversationServiceHTTPClientImpl) ListMessages(ctx context.Context, in
 	return &out, nil
 }
 
-// LookupConversationAgents Looks up multiple conversation agents by their resource names.
+// LookupConversationAgents Looks up multiple conversation agents by their resource names or associated agent resource names.
 // Returns only conversation agents that exist and are accessible to the current user.
 func (c *ConversationServiceHTTPClientImpl) LookupConversationAgents(ctx context.Context, in *LookupConversationAgentsRequest, opts ...http.CallOption) (*LookupConversationAgentsResponse, error) {
 	var out LookupConversationAgentsResponse
@@ -1541,7 +1541,7 @@ func (c *ConversationServiceHTTPClientImpl) LookupConversationAgents(ctx context
 	return &out, nil
 }
 
-// LookupConversationUsers Looks up multiple conversation users by their resource names.
+// LookupConversationUsers Looks up multiple conversation users by their resource names or associated user resource names.
 // Returns only conversation users that exist and are accessible to the current user.
 // Names may use `me` as the conversation user ID for the authenticated user.
 func (c *ConversationServiceHTTPClientImpl) LookupConversationUsers(ctx context.Context, in *LookupConversationUsersRequest, opts ...http.CallOption) (*LookupConversationUsersResponse, error) {

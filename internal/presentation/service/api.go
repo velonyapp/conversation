@@ -568,7 +568,7 @@ func (s *API) BatchGetConversationUsers(ctx context.Context, req *v1.BatchGetCon
 }
 
 func (s *API) LookupConversationUsers(ctx context.Context, req *v1.LookupConversationUsersRequest) (*v1.LookupConversationUsersResponse, error) {
-	if len(req.Names) > conversationUserMaximumBatchSize {
+	if len(req.Names)+len(req.Users) > conversationUserMaximumBatchSize {
 		return nil, ErrInvalidConversationUserBatchSize
 	}
 
@@ -593,17 +593,27 @@ func (s *API) LookupConversationUsers(ctx context.Context, req *v1.LookupConvers
 
 		conversationUserIDs[i] = conversationUserID
 	}
+	userIDs := make([]string, len(req.Users))
+	for i, user := range req.Users {
+		userID, err := parseUserName(user)
+		if err != nil {
+			return nil, err
+		}
+
+		userIDs[i] = userID
+	}
 
 	result, err := query.Send(ctx, s.queryBus, query.LookupConversationUsers{
 		ActorID:             subject,
 		ConversationID:      conversationID,
 		ConversationUserIDs: conversationUserIDs,
+		UserIDs:             userIDs,
 	})
 	if err != nil {
 		return nil, err
 	}
 
-	conversationUsers := make(map[string]*v1.ConversationUser, len(result.ConversationUsers))
+	conversationUsers := make(map[string]*v1.ConversationUser, len(result.ConversationUsers)+len(result.ConversationUsersByUser))
 	for i, name := range req.Names {
 		conversationUser, ok := result.ConversationUsers[conversationUserIDs[i]]
 		if !ok {
@@ -611,6 +621,20 @@ func (s *API) LookupConversationUsers(ctx context.Context, req *v1.LookupConvers
 		}
 
 		conversationUsers[name] = &v1.ConversationUser{
+			Name:       formatConversationUserName(conversationID, conversationUser.ID),
+			User:       formatUserName(conversationUser.UserID),
+			Role:       formatConversationUserRoleAPIV1(conversationUser.Role),
+			CreateTime: timestamppb.New(conversationUser.CreateTime),
+			UpdateTime: timestamppb.New(conversationUser.UpdateTime),
+		}
+	}
+	for i, user := range req.Users {
+		conversationUser, ok := result.ConversationUsersByUser[userIDs[i]]
+		if !ok {
+			continue
+		}
+
+		conversationUsers[user] = &v1.ConversationUser{
 			Name:       formatConversationUserName(conversationID, conversationUser.ID),
 			User:       formatUserName(conversationUser.UserID),
 			Role:       formatConversationUserRoleAPIV1(conversationUser.Role),
@@ -888,7 +912,7 @@ func (s *API) BatchGetConversationAgents(ctx context.Context, req *v1.BatchGetCo
 }
 
 func (s *API) LookupConversationAgents(ctx context.Context, req *v1.LookupConversationAgentsRequest) (*v1.LookupConversationAgentsResponse, error) {
-	if len(req.Names) > conversationAgentMaximumBatchSize {
+	if len(req.Names)+len(req.Agents) > conversationAgentMaximumBatchSize {
 		return nil, ErrInvalidConversationAgentBatchSize
 	}
 
@@ -913,17 +937,27 @@ func (s *API) LookupConversationAgents(ctx context.Context, req *v1.LookupConver
 
 		conversationAgentIDs[i] = conversationAgentID
 	}
+	agentIDs := make([]string, len(req.Agents))
+	for i, agent := range req.Agents {
+		agentID, err := parseAgentName(agent)
+		if err != nil {
+			return nil, err
+		}
+
+		agentIDs[i] = agentID
+	}
 
 	result, err := query.Send(ctx, s.queryBus, query.LookupConversationAgents{
 		ActorID:              subject,
 		ConversationID:       conversationID,
 		ConversationAgentIDs: conversationAgentIDs,
+		AgentIDs:             agentIDs,
 	})
 	if err != nil {
 		return nil, err
 	}
 
-	conversationAgents := make(map[string]*v1.ConversationAgent, len(result.ConversationAgents))
+	conversationAgents := make(map[string]*v1.ConversationAgent, len(result.ConversationAgents)+len(result.ConversationAgentsByAgent))
 	for i, name := range req.Names {
 		conversationAgent, ok := result.ConversationAgents[conversationAgentIDs[i]]
 		if !ok {
@@ -931,6 +965,18 @@ func (s *API) LookupConversationAgents(ctx context.Context, req *v1.LookupConver
 		}
 
 		conversationAgents[name] = &v1.ConversationAgent{
+			Name:       formatConversationAgentName(conversationID, conversationAgent.ID),
+			Agent:      formatAgentName(conversationAgent.AgentID),
+			CreateTime: timestamppb.New(conversationAgent.CreateTime),
+		}
+	}
+	for i, agent := range req.Agents {
+		conversationAgent, ok := result.ConversationAgentsByAgent[agentIDs[i]]
+		if !ok {
+			continue
+		}
+
+		conversationAgents[agent] = &v1.ConversationAgent{
 			Name:       formatConversationAgentName(conversationID, conversationAgent.ID),
 			Agent:      formatAgentName(conversationAgent.AgentID),
 			CreateTime: timestamppb.New(conversationAgent.CreateTime),

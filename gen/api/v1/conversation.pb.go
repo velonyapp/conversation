@@ -1567,10 +1567,15 @@ type LookupConversationUsersRequest struct {
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The conversation users to look up.
 	// Use `me` as the conversation user ID for the authenticated user.
-	// A maximum of `100` conversation users can be looked up in a request.
+	// At least one of `names` or `users` must be specified, with a combined maximum of `100` entries.
 	//
 	// Format: `conversations/{conversation}/users/{conversation_user}`
-	Names         []string `protobuf:"bytes,2,rep,name=names,proto3" json:"names,omitempty"`
+	Names []string `protobuf:"bytes,2,rep,name=names,proto3" json:"names,omitempty"`
+	// The associated users to look up in this conversation.
+	// At least one of `names` or `users` must be specified, with a combined maximum of `100` entries.
+	//
+	// Format: `users/{user}`
+	Users         []string `protobuf:"bytes,3,rep,name=users,proto3" json:"users,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1619,10 +1624,18 @@ func (x *LookupConversationUsersRequest) GetNames() []string {
 	return nil
 }
 
+func (x *LookupConversationUsersRequest) GetUsers() []string {
+	if x != nil {
+		return x.Users
+	}
+	return nil
+}
+
 type LookupConversationUsersResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The conversation users found, keyed by the requested resource names, including aliases.
+	// The conversation users found, keyed by the requested resource names (`names`, including aliases, and `users`).
 	// Conversation user values use their canonical resource names.
+	// If both a conversation user name and its associated user name are requested, the same conversation user is returned under both keys.
 	// Conversation users that do not exist or are inaccessible are omitted.
 	ConversationUsers map[string]*ConversationUser `protobuf:"bytes,1,rep,name=conversation_users,json=conversationUsers,proto3" json:"conversation_users,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields     protoimpl.UnknownFields
@@ -2191,10 +2204,15 @@ type LookupConversationAgentsRequest struct {
 	// Format: `conversations/{conversation}`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The conversation agents to look up.
-	// A maximum of `100` conversation agents can be looked up in a request.
+	// At least one of `names` or `agents` must be specified, with a combined maximum of `100` entries.
 	//
 	// Format: `conversations/{conversation}/agents/{conversation_agent}`
-	Names         []string `protobuf:"bytes,2,rep,name=names,proto3" json:"names,omitempty"`
+	Names []string `protobuf:"bytes,2,rep,name=names,proto3" json:"names,omitempty"`
+	// The associated agents to look up in this conversation.
+	// At least one of `names` or `agents` must be specified, with a combined maximum of `100` entries.
+	//
+	// Format: `agents/{agent}`
+	Agents        []string `protobuf:"bytes,3,rep,name=agents,proto3" json:"agents,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2243,9 +2261,18 @@ func (x *LookupConversationAgentsRequest) GetNames() []string {
 	return nil
 }
 
+func (x *LookupConversationAgentsRequest) GetAgents() []string {
+	if x != nil {
+		return x.Agents
+	}
+	return nil
+}
+
 type LookupConversationAgentsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The conversation agents found, keyed by the requested resource names.
+	// The conversation agents found, keyed by the requested resource names (`names` and `agents`).
+	// Conversation agent values use their canonical resource names.
+	// If both a conversation agent name and its associated agent name are requested, the same conversation agent is returned under both keys.
 	// Conversation agents that do not exist or are inaccessible are omitted.
 	ConversationAgents map[string]*ConversationAgent `protobuf:"bytes,1,rep,name=conversation_agents,json=conversationAgents,proto3" json:"conversation_agents,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields      protoimpl.UnknownFields
@@ -3315,11 +3342,13 @@ const file_velony_conversation_api_v1_conversation_proto_rawDesc = "" +
 	"\x05names\x18\x02 \x03(\tB'\xe0A\x02\xfaA!\n" +
 	"\x1fapi.velony.app/ConversationUserR\x05names\"\x80\x01\n" +
 	"!BatchGetConversationUsersResponse\x12[\n" +
-	"\x12conversation_users\x18\x01 \x03(\v2,.velony.conversation.api.v1.ConversationUserR\x11conversationUsers\"\xa0\x01\n" +
+	"\x12conversation_users\x18\x01 \x03(\v2,.velony.conversation.api.v1.ConversationUserR\x11conversationUsers\"\xd3\x01\n" +
 	"\x1eLookupConversationUsersRequest\x12?\n" +
 	"\x06parent\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\x12\x1fapi.velony.app/ConversationUserR\x06parent\x12=\n" +
-	"\x05names\x18\x02 \x03(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1fapi.velony.app/ConversationUserR\x05names\"\x99\x02\n" +
+	"\x05names\x18\x02 \x03(\tB'\xe0A\x01\xfaA!\n" +
+	"\x1fapi.velony.app/ConversationUserR\x05names\x121\n" +
+	"\x05users\x18\x03 \x03(\tB\x1b\xe0A\x01\xfaA\x15\n" +
+	"\x13api.velony.app/UserR\x05users\"\x99\x02\n" +
 	"\x1fLookupConversationUsersResponse\x12\x81\x01\n" +
 	"\x12conversation_users\x18\x01 \x03(\v2R.velony.conversation.api.v1.LookupConversationUsersResponse.ConversationUsersEntryR\x11conversationUsers\x1ar\n" +
 	"\x16ConversationUsersEntry\x12\x10\n" +
@@ -3356,11 +3385,13 @@ const file_velony_conversation_api_v1_conversation_proto_rawDesc = "" +
 	"\x05names\x18\x02 \x03(\tB(\xe0A\x02\xfaA\"\n" +
 	" api.velony.app/ConversationAgentR\x05names\"\x84\x01\n" +
 	"\"BatchGetConversationAgentsResponse\x12^\n" +
-	"\x13conversation_agents\x18\x01 \x03(\v2-.velony.conversation.api.v1.ConversationAgentR\x12conversationAgents\"\xa3\x01\n" +
+	"\x13conversation_agents\x18\x01 \x03(\v2-.velony.conversation.api.v1.ConversationAgentR\x12conversationAgents\"\xd9\x01\n" +
 	"\x1fLookupConversationAgentsRequest\x12@\n" +
 	"\x06parent\x18\x01 \x01(\tB(\xe0A\x02\xfaA\"\x12 api.velony.app/ConversationAgentR\x06parent\x12>\n" +
-	"\x05names\x18\x02 \x03(\tB(\xe0A\x02\xfaA\"\n" +
-	" api.velony.app/ConversationAgentR\x05names\"\xa0\x02\n" +
+	"\x05names\x18\x02 \x03(\tB(\xe0A\x01\xfaA\"\n" +
+	" api.velony.app/ConversationAgentR\x05names\x124\n" +
+	"\x06agents\x18\x03 \x03(\tB\x1c\xe0A\x01\xfaA\x16\n" +
+	"\x14api.velony.app/AgentR\x06agents\"\xa0\x02\n" +
 	" LookupConversationAgentsResponse\x12\x85\x01\n" +
 	"\x13conversation_agents\x18\x01 \x03(\v2T.velony.conversation.api.v1.LookupConversationAgentsResponse.ConversationAgentsEntryR\x12conversationAgents\x1at\n" +
 	"\x17ConversationAgentsEntry\x12\x10\n" +
@@ -3424,7 +3455,7 @@ const file_velony_conversation_api_v1_conversation_proto_rawDesc = "" +
 	"updateMask\"J\n" +
 	"\x14DeleteMessageRequest\x122\n" +
 	"\x04name\x18\x01 \x01(\tB\x1e\xe0A\x02\xfaA\x18\n" +
-	"\x16api.velony.app/MessageR\x04name2\xee3\n" +
+	"\x16api.velony.app/MessageR\x04name2\x994\n" +
 	"\x13ConversationService\x12\xbe\x01\n" +
 	"\x13PreviewConversation\x126.velony.conversation.api.v1.PreviewConversationRequest\x1a7.velony.conversation.api.v1.PreviewConversationResponse\"6\xdaA\tname,code\x82\xd3\xe4\x93\x02$\x12\"/v1/{name=conversations/*}:preview\x12\x9a\x01\n" +
 	"\x0fGetConversation\x122.velony.conversation.api.v1.GetConversationRequest\x1a(.velony.conversation.api.v1.Conversation\")\xdaA\x04name\x82\xd3\xe4\x93\x02\x1c\x12\x1a/v1/{name=conversations/*}\x12\x9b\x01\n" +
@@ -3438,8 +3469,8 @@ const file_velony_conversation_api_v1_conversation_proto_rawDesc = "" +
 	"\x11LeaveConversation\x124.velony.conversation.api.v1.LeaveConversationRequest\x1a5.velony.conversation.api.v1.LeaveConversationResponse\"2\xdaA\x04name\x82\xd3\xe4\x93\x02%:\x01*\" /v1/{name=conversations/*}:leave\x12\xae\x01\n" +
 	"\x13GetConversationUser\x126.velony.conversation.api.v1.GetConversationUserRequest\x1a,.velony.conversation.api.v1.ConversationUser\"1\xdaA\x04name\x82\xd3\xe4\x93\x02$\x12\"/v1/{name=conversations/*/users/*}\x12\xc1\x01\n" +
 	"\x15ListConversationUsers\x128.velony.conversation.api.v1.ListConversationUsersRequest\x1a9.velony.conversation.api.v1.ListConversationUsersResponse\"3\xdaA\x06parent\x82\xd3\xe4\x93\x02$\x12\"/v1/{parent=conversations/*}/users\x12\xdc\x01\n" +
-	"\x19BatchGetConversationUsers\x12<.velony.conversation.api.v1.BatchGetConversationUsersRequest\x1a=.velony.conversation.api.v1.BatchGetConversationUsersResponse\"B\xdaA\fparent,names\x82\xd3\xe4\x93\x02-\x12+/v1/{parent=conversations/*}/users:batchGet\x12\xd4\x01\n" +
-	"\x17LookupConversationUsers\x12:.velony.conversation.api.v1.LookupConversationUsersRequest\x1a;.velony.conversation.api.v1.LookupConversationUsersResponse\"@\xdaA\fparent,names\x82\xd3\xe4\x93\x02+\x12)/v1/{parent=conversations/*}/users:lookup\x12\xdb\x01\n" +
+	"\x19BatchGetConversationUsers\x12<.velony.conversation.api.v1.BatchGetConversationUsersRequest\x1a=.velony.conversation.api.v1.BatchGetConversationUsersResponse\"B\xdaA\fparent,names\x82\xd3\xe4\x93\x02-\x12+/v1/{parent=conversations/*}/users:batchGet\x12\xe9\x01\n" +
+	"\x17LookupConversationUsers\x12:.velony.conversation.api.v1.LookupConversationUsersRequest\x1a;.velony.conversation.api.v1.LookupConversationUsersResponse\"U\xdaA\fparent,names\xdaA\x12parent,names,users\x82\xd3\xe4\x93\x02+\x12)/v1/{parent=conversations/*}/users:lookup\x12\xdb\x01\n" +
 	"\x16CreateConversationUser\x129.velony.conversation.api.v1.CreateConversationUserRequest\x1a,.velony.conversation.api.v1.ConversationUser\"X\xdaA\x18parent,conversation_user\x82\xd3\xe4\x93\x027:\x11conversation_user\"\"/v1/{parent=conversations/*}/users\x12\x9e\x01\n" +
 	"\x16DeleteConversationUser\x129.velony.conversation.api.v1.DeleteConversationUserRequest\x1a\x16.google.protobuf.Empty\"1\xdaA\x04name\x82\xd3\xe4\x93\x02$*\"/v1/{name=conversations/*/users/*}\x12\xbb\x01\n" +
 	"\x15ElectConversationUser\x128.velony.conversation.api.v1.ElectConversationUserRequest\x1a,.velony.conversation.api.v1.ConversationUser\":\xdaA\x04name\x82\xd3\xe4\x93\x02-:\x01*\"(/v1/{name=conversations/*/users/*}:elect\x12\xc1\x01\n" +
@@ -3447,8 +3478,8 @@ const file_velony_conversation_api_v1_conversation_proto_rawDesc = "" +
 	"\x16DemoteConversationUser\x129.velony.conversation.api.v1.DemoteConversationUserRequest\x1a,.velony.conversation.api.v1.ConversationUser\";\xdaA\x04name\x82\xd3\xe4\x93\x02.:\x01*\")/v1/{name=conversations/*/users/*}:demote\x12\xb2\x01\n" +
 	"\x14GetConversationAgent\x127.velony.conversation.api.v1.GetConversationAgentRequest\x1a-.velony.conversation.api.v1.ConversationAgent\"2\xdaA\x04name\x82\xd3\xe4\x93\x02%\x12#/v1/{name=conversations/*/agents/*}\x12\xc5\x01\n" +
 	"\x16ListConversationAgents\x129.velony.conversation.api.v1.ListConversationAgentsRequest\x1a:.velony.conversation.api.v1.ListConversationAgentsResponse\"4\xdaA\x06parent\x82\xd3\xe4\x93\x02%\x12#/v1/{parent=conversations/*}/agents\x12\xe0\x01\n" +
-	"\x1aBatchGetConversationAgents\x12=.velony.conversation.api.v1.BatchGetConversationAgentsRequest\x1a>.velony.conversation.api.v1.BatchGetConversationAgentsResponse\"C\xdaA\fparent,names\x82\xd3\xe4\x93\x02.\x12,/v1/{parent=conversations/*}/agents:batchGet\x12\xd8\x01\n" +
-	"\x18LookupConversationAgents\x12;.velony.conversation.api.v1.LookupConversationAgentsRequest\x1a<.velony.conversation.api.v1.LookupConversationAgentsResponse\"A\xdaA\fparent,names\x82\xd3\xe4\x93\x02,\x12*/v1/{parent=conversations/*}/agents:lookup\x12\xe1\x01\n" +
+	"\x1aBatchGetConversationAgents\x12=.velony.conversation.api.v1.BatchGetConversationAgentsRequest\x1a>.velony.conversation.api.v1.BatchGetConversationAgentsResponse\"C\xdaA\fparent,names\x82\xd3\xe4\x93\x02.\x12,/v1/{parent=conversations/*}/agents:batchGet\x12\xee\x01\n" +
+	"\x18LookupConversationAgents\x12;.velony.conversation.api.v1.LookupConversationAgentsRequest\x1a<.velony.conversation.api.v1.LookupConversationAgentsResponse\"W\xdaA\fparent,names\xdaA\x13parent,names,agents\x82\xd3\xe4\x93\x02,\x12*/v1/{parent=conversations/*}/agents:lookup\x12\xe1\x01\n" +
 	"\x17CreateConversationAgent\x12:.velony.conversation.api.v1.CreateConversationAgentRequest\x1a-.velony.conversation.api.v1.ConversationAgent\"[\xdaA\x19parent,conversation_agent\x82\xd3\xe4\x93\x029:\x12conversation_agent\"#/v1/{parent=conversations/*}/agents\x12\xa1\x01\n" +
 	"\x17DeleteConversationAgent\x12:.velony.conversation.api.v1.DeleteConversationAgentRequest\x1a\x16.google.protobuf.Empty\"2\xdaA\x04name\x82\xd3\xe4\x93\x02%*#/v1/{name=conversations/*/agents/*}\x12\xc9\x01\n" +
 	"\x17ListConversationInvites\x12:.velony.conversation.api.v1.ListConversationInvitesRequest\x1a;.velony.conversation.api.v1.ListConversationInvitesResponse\"5\xdaA\x06parent\x82\xd3\xe4\x93\x02&\x12$/v1/{parent=conversations/*}/invites\x12\xe7\x01\n" +

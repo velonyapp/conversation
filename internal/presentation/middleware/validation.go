@@ -1,6 +1,8 @@
 package middleware
 
 import (
+	"errors"
+
 	v1 "github.com/velonyapp/conversation/gen/api/v1"
 
 	"github.com/go-kratos/kratos/v3/middleware"
@@ -26,6 +28,24 @@ func NewValidation() Validation {
 					return fieldbehavior.ValidateRequiredFields(r)
 				}
 				return fieldbehavior.ValidateRequiredFieldsWithMask(r.Message, r.UpdateMask)
+
+			case *v1.LookupConversationUsersRequest:
+				if err := fieldbehavior.ValidateRequiredFields(r); err != nil {
+					return err
+				}
+				if len(r.Names) == 0 && len(r.Users) == 0 {
+					return errors.New("at least one of names or users must be specified")
+				}
+				return nil
+
+			case *v1.LookupConversationAgentsRequest:
+				if err := fieldbehavior.ValidateRequiredFields(r); err != nil {
+					return err
+				}
+				if len(r.Names) == 0 && len(r.Agents) == 0 {
+					return errors.New("at least one of names or agents must be specified")
+				}
+				return nil
 
 			case proto.Message:
 				return fieldbehavior.ValidateRequiredFields(r)

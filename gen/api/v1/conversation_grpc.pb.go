@@ -92,7 +92,7 @@ type ConversationServiceClient interface {
 	// Retrieves multiple conversation users by their resource names.
 	// Names may use `me` as the conversation user ID for the authenticated user.
 	BatchGetConversationUsers(ctx context.Context, in *BatchGetConversationUsersRequest, opts ...grpc.CallOption) (*BatchGetConversationUsersResponse, error)
-	// Looks up multiple conversation users by their resource names.
+	// Looks up multiple conversation users by their resource names or associated user resource names.
 	// Returns only conversation users that exist and are accessible to the current user.
 	// Names may use `me` as the conversation user ID for the authenticated user.
 	LookupConversationUsers(ctx context.Context, in *LookupConversationUsersRequest, opts ...grpc.CallOption) (*LookupConversationUsersResponse, error)
@@ -112,7 +112,7 @@ type ConversationServiceClient interface {
 	ListConversationAgents(ctx context.Context, in *ListConversationAgentsRequest, opts ...grpc.CallOption) (*ListConversationAgentsResponse, error)
 	// Retrieves multiple conversation agents by their resource names.
 	BatchGetConversationAgents(ctx context.Context, in *BatchGetConversationAgentsRequest, opts ...grpc.CallOption) (*BatchGetConversationAgentsResponse, error)
-	// Looks up multiple conversation agents by their resource names.
+	// Looks up multiple conversation agents by their resource names or associated agent resource names.
 	// Returns only conversation agents that exist and are accessible to the current user.
 	LookupConversationAgents(ctx context.Context, in *LookupConversationAgentsRequest, opts ...grpc.CallOption) (*LookupConversationAgentsResponse, error)
 	// Adds an agent to a conversation.
@@ -540,7 +540,7 @@ type ConversationServiceServer interface {
 	// Retrieves multiple conversation users by their resource names.
 	// Names may use `me` as the conversation user ID for the authenticated user.
 	BatchGetConversationUsers(context.Context, *BatchGetConversationUsersRequest) (*BatchGetConversationUsersResponse, error)
-	// Looks up multiple conversation users by their resource names.
+	// Looks up multiple conversation users by their resource names or associated user resource names.
 	// Returns only conversation users that exist and are accessible to the current user.
 	// Names may use `me` as the conversation user ID for the authenticated user.
 	LookupConversationUsers(context.Context, *LookupConversationUsersRequest) (*LookupConversationUsersResponse, error)
@@ -560,7 +560,7 @@ type ConversationServiceServer interface {
 	ListConversationAgents(context.Context, *ListConversationAgentsRequest) (*ListConversationAgentsResponse, error)
 	// Retrieves multiple conversation agents by their resource names.
 	BatchGetConversationAgents(context.Context, *BatchGetConversationAgentsRequest) (*BatchGetConversationAgentsResponse, error)
-	// Looks up multiple conversation agents by their resource names.
+	// Looks up multiple conversation agents by their resource names or associated agent resource names.
 	// Returns only conversation agents that exist and are accessible to the current user.
 	LookupConversationAgents(context.Context, *LookupConversationAgentsRequest) (*LookupConversationAgentsResponse, error)
 	// Adds an agent to a conversation.

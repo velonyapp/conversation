@@ -141,7 +141,7 @@ service ConversationService {
     option (google.api.method_signature) = "parent,names";
   }
 
-  // Looks up multiple conversation users by their resource names.
+  // Looks up multiple conversation users by their resource names or associated user resource names.
   // Returns only conversation users that exist and are accessible to the current user.
   // Names may use `me` as the conversation user ID for the authenticated user.
   rpc LookupConversationUsers(LookupConversationUsersRequest) returns (LookupConversationUsersResponse) {
@@ -149,6 +149,7 @@ service ConversationService {
       get: "/v1/{parent=conversations/*}/users:lookup"
     };
     option (google.api.method_signature) = "parent,names";
+    option (google.api.method_signature) = "parent,names,users";
   }
 
   // Adds a user to a conversation.
@@ -219,13 +220,14 @@ service ConversationService {
     option (google.api.method_signature) = "parent,names";
   }
 
-  // Looks up multiple conversation agents by their resource names.
+  // Looks up multiple conversation agents by their resource names or associated agent resource names.
   // Returns only conversation agents that exist and are accessible to the current user.
   rpc LookupConversationAgents(LookupConversationAgentsRequest) returns (LookupConversationAgentsResponse) {
     option (google.api.http) = {
       get: "/v1/{parent=conversations/*}/agents:lookup"
     };
     option (google.api.method_signature) = "parent,names";
+    option (google.api.method_signature) = "parent,names,agents";
   }
 
   // Adds an agent to a conversation.
@@ -825,20 +827,32 @@ message LookupConversationUsersRequest {
 
   // The conversation users to look up.
   // Use `me` as the conversation user ID for the authenticated user.
-  // A maximum of `100` conversation users can be looked up in a request.
+  // At least one of `names` or `users` must be specified, with a combined maximum of `100` entries.
   //
   // Format: `conversations/{conversation}/users/{conversation_user}`
   repeated string names = 2 [
-    (google.api.field_behavior) = REQUIRED,
+    (google.api.field_behavior) = OPTIONAL,
     (google.api.resource_reference) = {
       type: "api.velony.app/ConversationUser"
+    }
+  ];
+
+  // The associated users to look up in this conversation.
+  // At least one of `names` or `users` must be specified, with a combined maximum of `100` entries.
+  //
+  // Format: `users/{user}`
+  repeated string users = 3 [
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/User"
     }
   ];
 }
 
 message LookupConversationUsersResponse {
-  // The conversation users found, keyed by the requested resource names, including aliases.
+  // The conversation users found, keyed by the requested resource names (`names`, including aliases, and `users`).
   // Conversation user values use their canonical resource names.
+  // If both a conversation user name and its associated user name are requested, the same conversation user is returned under both keys.
   // Conversation users that do not exist or are inaccessible are omitted.
   map<string, ConversationUser> conversation_users = 1;
 }
@@ -994,19 +1008,32 @@ message LookupConversationAgentsRequest {
   ];
 
   // The conversation agents to look up.
-  // A maximum of `100` conversation agents can be looked up in a request.
+  // At least one of `names` or `agents` must be specified, with a combined maximum of `100` entries.
   //
   // Format: `conversations/{conversation}/agents/{conversation_agent}`
   repeated string names = 2 [
-    (google.api.field_behavior) = REQUIRED,
+    (google.api.field_behavior) = OPTIONAL,
     (google.api.resource_reference) = {
       type: "api.velony.app/ConversationAgent"
+    }
+  ];
+
+  // The associated agents to look up in this conversation.
+  // At least one of `names` or `agents` must be specified, with a combined maximum of `100` entries.
+  //
+  // Format: `agents/{agent}`
+  repeated string agents = 3 [
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/Agent"
     }
   ];
 }
 
 message LookupConversationAgentsResponse {
-  // The conversation agents found, keyed by the requested resource names.
+  // The conversation agents found, keyed by the requested resource names (`names` and `agents`).
+  // Conversation agent values use their canonical resource names.
+  // If both a conversation agent name and its associated agent name are requested, the same conversation agent is returned under both keys.
   // Conversation agents that do not exist or are inaccessible are omitted.
   map<string, ConversationAgent> conversation_agents = 1;
 }

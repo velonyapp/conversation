@@ -150,6 +150,80 @@ func (q *conversationAgentQuery) BatchFind(ctx context.Context, conversationAgen
 	return results, nil
 }
 
+func (q *conversationAgentQuery) BatchFindByAgent(ctx context.Context, agentIDs []vo.AgentID, scope query.ConversationAgentScope) (map[vo.AgentID]common.ConversationAgentResult, error) {
+	results := make(map[vo.AgentID]common.ConversationAgentResult, len(agentIDs))
+	if len(agentIDs) == 0 {
+		return results, nil
+	}
+
+	placeholders := make([]string, len(agentIDs))
+	args := make([]any, len(agentIDs))
+
+	for i, agentID := range agentIDs {
+		placeholders[i] = "?"
+		args[i] = agentID.String()
+	}
+
+	args = append(args, scope.ConversationID.String())
+	args = append(args, scope.UserID.String())
+
+	query := `
+	    SELECT
+	        ca.id,
+	        ca.agent_id,
+	        ca.create_time
+	    FROM conversation_agents ca
+	    JOIN conversation_users me
+	        ON me.conversation_id = ca.conversation_id
+	    WHERE ca.agent_id IN (` + strings.Join(placeholders, ", ") + `)
+	        AND me.conversation_id = ?
+	        AND me.user_id = ?
+	`
+
+	rows, err := executor(ctx, q.db).QueryContext(ctx, query, args...)
+	if err != nil {
+		q.log.ErrorContext(ctx,
+			"failed to batch find conversation agents by agent",
+			slog.Int("agent_count", len(agentIDs)),
+			slog.String("conversation_id", scope.ConversationID.String()),
+			slog.String("user_id", scope.UserID.String()),
+			slog.Any("error", err),
+		)
+		return nil, err
+	}
+	defer rows.Close()
+
+	conversationAgents := make(map[string]common.ConversationAgentResult, len(agentIDs))
+	for rows.Next() {
+		conversationAgent, err := scanQueryConversationAgent(rows)
+		if err != nil {
+			q.log.ErrorContext(ctx,
+				"failed to scan conversation agent during batch find by agent",
+				slog.Any("error", err),
+			)
+			return nil, err
+		}
+
+		conversationAgents[conversationAgent.AgentID] = conversationAgent
+	}
+
+	if err := rows.Err(); err != nil {
+		q.log.ErrorContext(ctx,
+			"failed to iterate conversation agents during batch find by agent",
+			slog.Any("error", err),
+		)
+		return nil, err
+	}
+
+	for _, agentID := range agentIDs {
+		if conversationAgent, ok := conversationAgents[agentID.String()]; ok {
+			results[agentID] = conversationAgent
+		}
+	}
+
+	return results, nil
+}
+
 type conversationAgentCursor struct {
 	ConversationID string    `json:"conversation_id"`
 	UserID         string    `json:"user_id"`

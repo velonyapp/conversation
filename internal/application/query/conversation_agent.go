@@ -15,5 +15,6 @@ type ConversationAgentScope struct {
 type ConversationAgent interface {
 	Find(ctx context.Context, conversationAgentID vo.ConversationAgentID, scope ConversationAgentScope) (*common.ConversationAgentResult, error)
 	BatchFind(ctx context.Context, conversationAgentIDs []vo.ConversationAgentID, scope ConversationAgentScope) (map[vo.ConversationAgentID]common.ConversationAgentResult, error)
+	BatchFindByAgent(ctx context.Context, agentIDs []vo.AgentID, scope ConversationAgentScope) (map[vo.AgentID]common.ConversationAgentResult, error)
 	List(ctx context.Context, scope ConversationAgentScope, pageSize int32, pageToken string) ([]common.ConversationAgentResult, string, error)
 }

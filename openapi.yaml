@@ -254,7 +254,7 @@ paths:
         get:
             tags:
                 - ConversationService
-            description: "Looks up multiple conversation agents by their resource names.\r\n Returns only conversation agents that exist and are accessible to the current user."
+            description: "Looks up multiple conversation agents by their resource names or associated agent resource names.\r\n Returns only conversation agents that exist and are accessible to the current user."
             operationId: ConversationService_LookupConversationAgents
             parameters:
                 - name: conversation
@@ -265,7 +265,14 @@ paths:
                     type: string
                 - name: names
                   in: query
-                  description: "The conversation agents to look up.\r\n A maximum of `100` conversation agents can be looked up in a request.\r\n\r\n Format: `conversations/{conversation}/agents/{conversation_agent}`"
+                  description: "The conversation agents to look up.\r\n At least one of `names` or `agents` must be specified, with a combined maximum of `100` entries.\r\n\r\n Format: `conversations/{conversation}/agents/{conversation_agent}`"
+                  schema:
+                    type: array
+                    items:
+                        type: string
+                - name: agents
+                  in: query
+                  description: "The associated agents to look up in this conversation.\r\n At least one of `names` or `agents` must be specified, with a combined maximum of `100` entries.\r\n\r\n Format: `agents/{agent}`"
                   schema:
                     type: array
                     items:
@@ -792,7 +799,7 @@ paths:
         get:
             tags:
                 - ConversationService
-            description: "Looks up multiple conversation users by their resource names.\r\n Returns only conversation users that exist and are accessible to the current user.\r\n Names may use `me` as the conversation user ID for the authenticated user."
+            description: "Looks up multiple conversation users by their resource names or associated user resource names.\r\n Returns only conversation users that exist and are accessible to the current user.\r\n Names may use `me` as the conversation user ID for the authenticated user."
             operationId: ConversationService_LookupConversationUsers
             parameters:
                 - name: conversation
@@ -803,7 +810,14 @@ paths:
                     type: string
                 - name: names
                   in: query
-                  description: "The conversation users to look up.\r\n Use `me` as the conversation user ID for the authenticated user.\r\n A maximum of `100` conversation users can be looked up in a request.\r\n\r\n Format: `conversations/{conversation}/users/{conversation_user}`"
+                  description: "The conversation users to look up.\r\n Use `me` as the conversation user ID for the authenticated user.\r\n At least one of `names` or `users` must be specified, with a combined maximum of `100` entries.\r\n\r\n Format: `conversations/{conversation}/users/{conversation_user}`"
+                  schema:
+                    type: array
+                    items:
+                        type: string
+                - name: users
+                  in: query
+                  description: "The associated users to look up in this conversation.\r\n At least one of `names` or `users` must be specified, with a combined maximum of `100` entries.\r\n\r\n Format: `users/{user}`"
                   schema:
                     type: array
                     items:
@@ -1182,7 +1196,7 @@ components:
                     type: object
                     additionalProperties:
                         $ref: '#/components/schemas/velony.conversation.api.v1.ConversationAgent'
-                    description: "The conversation agents found, keyed by the requested resource names.\r\n Conversation agents that do not exist or are inaccessible are omitted."
+                    description: "The conversation agents found, keyed by the requested resource names (`names` and `agents`).\r\n Conversation agent values use their canonical resource names.\r\n If both a conversation agent name and its associated agent name are requested, the same conversation agent is returned under both keys.\r\n Conversation agents that do not exist or are inaccessible are omitted."
         velony.conversation.api.v1.LookupConversationUsersResponse:
             type: object
             properties:
@@ -1190,7 +1204,7 @@ components:
                     type: object
                     additionalProperties:
                         $ref: '#/components/schemas/velony.conversation.api.v1.ConversationUser'
-                    description: "The conversation users found, keyed by the requested resource names, including aliases.\r\n Conversation user values use their canonical resource names.\r\n Conversation users that do not exist or are inaccessible are omitted."
+                    description: "The conversation users found, keyed by the requested resource names (`names`, including aliases, and `users`).\r\n Conversation user values use their canonical resource names.\r\n If both a conversation user name and its associated user name are requested, the same conversation user is returned under both keys.\r\n Conversation users that do not exist or are inaccessible are omitted."
         velony.conversation.api.v1.LookupConversationsResponse:
             type: object
             properties:

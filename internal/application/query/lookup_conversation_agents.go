@@ -12,10 +12,12 @@ type LookupConversationAgents struct {
 
 	ConversationID       string
 	ConversationAgentIDs []string
+	AgentIDs             []string
 }
 
 type LookupConversationAgentsResult struct {
-	ConversationAgents map[string]common.ConversationAgentResult
+	ConversationAgents        map[string]common.ConversationAgentResult
+	ConversationAgentsByAgent map[string]common.ConversationAgentResult
 }
 
 func (LookupConversationAgents) resultType() LookupConversationAgentsResult {
@@ -49,13 +51,22 @@ func (h *lookupConversationAgentsHandler) Handle(
 		conversationAgentIDs[i] = id
 	}
 
-	conversationAgents, err := h.conversationAgentQuery.BatchFind(ctx,
-		conversationAgentIDs,
-		ConversationAgentScope{
-			ConversationID: conversationID,
-			UserID:         actorID,
-		},
-	)
+	agentIDs := make([]vo.AgentID, len(qry.AgentIDs))
+	for i, agentID := range qry.AgentIDs {
+		agentIDs[i] = vo.NewAgentID(agentID)
+	}
+
+	scope := ConversationAgentScope{
+		ConversationID: conversationID,
+		UserID:         actorID,
+	}
+
+	conversationAgents, err := h.conversationAgentQuery.BatchFind(ctx, conversationAgentIDs, scope)
+	if err != nil {
+		return LookupConversationAgentsResult{}, err
+	}
+
+	conversationAgentsByAgent, err := h.conversationAgentQuery.BatchFindByAgent(ctx, agentIDs, scope)
 	if err != nil {
 		return LookupConversationAgentsResult{}, err
 	}
@@ -70,7 +81,18 @@ func (h *lookupConversationAgentsHandler) Handle(
 		conversationAgentResults[conversationAgentID] = conversationAgent
 	}
 
+	conversationAgentByAgentResults := make(map[string]common.ConversationAgentResult, len(conversationAgentsByAgent))
+	for i, agentID := range qry.AgentIDs {
+		conversationAgent, ok := conversationAgentsByAgent[agentIDs[i]]
+		if !ok {
+			continue
+		}
+
+		conversationAgentByAgentResults[agentID] = conversationAgent
+	}
+
 	return LookupConversationAgentsResult{
-		ConversationAgents: conversationAgentResults,
+		ConversationAgents:        conversationAgentResults,
+		ConversationAgentsByAgent: conversationAgentByAgentResults,
 	}, nil
 }
