@@ -7,10 +7,21 @@ import (
 )
 
 func messageDeletedPayload(event integrationevent.MessageDeleted) *v1.MessageDeletedPayload {
-	return &v1.MessageDeletedPayload{
+	payload := &v1.MessageDeletedPayload{
 		MessageId:      event.AggregateID(),
 		ConversationId: event.ConversationID(),
-		UserId:         event.UserID(),
+		AuthorType:     event.AuthorType(),
 		DeleteTime:     timestamppb.New(event.OccurTime()),
 	}
+	if userID := event.UserID(); userID != nil {
+		payload.Author = &v1.MessageDeletedPayload_UserId{
+			UserId: *userID,
+		}
+	} else if agentID := event.AgentID(); agentID != nil {
+		payload.Author = &v1.MessageDeletedPayload_AgentId{
+			AgentId: *agentID,
+		}
+	}
+
+	return payload
 }

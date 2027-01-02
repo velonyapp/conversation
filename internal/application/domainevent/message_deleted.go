@@ -28,12 +28,19 @@ func (h *MessageDeletedHandler) Execute(ctx context.Context, domainEvent event.M
 		value := vo.String()
 		userID = &value
 	}
+	var agentID *string
+	if vo := domainEvent.AgentID(); vo != nil {
+		value := vo.String()
+		agentID = &value
+	}
 
 	integrationEvent := integrationevent.NewMessageDeleted(
 		domainEvent.AggregateID(),
 		domainEvent.DeleteTime(),
 		domainEvent.ConversationID().String(),
+		domainEvent.AuthorType().String(),
 		userID,
+		agentID,
 	)
 
 	return h.eventPublisher.Publish(ctx, integrationEvent)

@@ -118,6 +118,7 @@ func (h *editMessageHandler) Handle(
 	messageResult := common.MessageResult{
 		ID:             message.ID().String(),
 		ConversationID: message.ConversationID().String(),
+		AuthorType:     message.AuthorType().String(),
 		Content:        message.Content().String(),
 		CreateTime:     message.CreateTime(),
 		UpdateTime:     message.UpdateTime(),
@@ -125,6 +126,10 @@ func (h *editMessageHandler) Handle(
 	if message.HasUser() {
 		value := message.UserID().String()
 		messageResult.UserID = &value
+	}
+	if message.HasAgent() {
+		value := message.AgentID().String()
+		messageResult.AgentID = &value
 	}
 
 	return EditMessageResult{

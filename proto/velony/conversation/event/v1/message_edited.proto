@@ -7,10 +7,14 @@ import "google/protobuf/timestamp.proto";
 option go_package = "github.com/velonyapp/conversation/gen/event/v1;eventv1";
 
 message MessageEditedPayload {
-  string                    message_id      = 1;
-  string                    conversation_id = 2;
-  optional string           user_id         = 3;
-  string                    content         = 4;
-  google.protobuf.Timestamp edit_time       = 5;
-  uint32                    version         = 6;
+  string message_id      = 1;
+  string conversation_id = 2;
+  string author_type     = 3;
+  oneof author {
+    string user_id  = 4;
+    string agent_id = 5;
+  }
+  string                    content   = 6;
+  google.protobuf.Timestamp edit_time = 7;
+  uint32                    version   = 8;
 }

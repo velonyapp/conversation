@@ -26,12 +26,17 @@ type MessageCreatedPayload struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	MessageId      string                 `protobuf:"bytes,1,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
 	ConversationId string                 `protobuf:"bytes,2,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
-	UserId         *string                `protobuf:"bytes,3,opt,name=user_id,json=userId,proto3,oneof" json:"user_id,omitempty"`
-	Content        string                 `protobuf:"bytes,4,opt,name=content,proto3" json:"content,omitempty"`
-	CreateTime     *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
-	Version        uint32                 `protobuf:"varint,6,opt,name=version,proto3" json:"version,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	AuthorType     string                 `protobuf:"bytes,3,opt,name=author_type,json=authorType,proto3" json:"author_type,omitempty"`
+	// Types that are valid to be assigned to Author:
+	//
+	//	*MessageCreatedPayload_UserId
+	//	*MessageCreatedPayload_AgentId
+	Author        isMessageCreatedPayload_Author `protobuf_oneof:"author"`
+	Content       string                         `protobuf:"bytes,6,opt,name=content,proto3" json:"content,omitempty"`
+	CreateTime    *timestamppb.Timestamp         `protobuf:"bytes,7,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	Version       uint32                         `protobuf:"varint,8,opt,name=version,proto3" json:"version,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *MessageCreatedPayload) Reset() {
@@ -78,9 +83,34 @@ func (x *MessageCreatedPayload) GetConversationId() string {
 	return ""
 }
 
+func (x *MessageCreatedPayload) GetAuthorType() string {
+	if x != nil {
+		return x.AuthorType
+	}
+	return ""
+}
+
+func (x *MessageCreatedPayload) GetAuthor() isMessageCreatedPayload_Author {
+	if x != nil {
+		return x.Author
+	}
+	return nil
+}
+
 func (x *MessageCreatedPayload) GetUserId() string {
-	if x != nil && x.UserId != nil {
-		return *x.UserId
+	if x != nil {
+		if x, ok := x.Author.(*MessageCreatedPayload_UserId); ok {
+			return x.UserId
+		}
+	}
+	return ""
+}
+
+func (x *MessageCreatedPayload) GetAgentId() string {
+	if x != nil {
+		if x, ok := x.Author.(*MessageCreatedPayload_AgentId); ok {
+			return x.AgentId
+		}
 	}
 	return ""
 }
@@ -106,22 +136,40 @@ func (x *MessageCreatedPayload) GetVersion() uint32 {
 	return 0
 }
 
+type isMessageCreatedPayload_Author interface {
+	isMessageCreatedPayload_Author()
+}
+
+type MessageCreatedPayload_UserId struct {
+	UserId string `protobuf:"bytes,4,opt,name=user_id,json=userId,proto3,oneof"`
+}
+
+type MessageCreatedPayload_AgentId struct {
+	AgentId string `protobuf:"bytes,5,opt,name=agent_id,json=agentId,proto3,oneof"`
+}
+
+func (*MessageCreatedPayload_UserId) isMessageCreatedPayload_Author() {}
+
+func (*MessageCreatedPayload_AgentId) isMessageCreatedPayload_Author() {}
+
 var File_velony_conversation_event_v1_message_created_proto protoreflect.FileDescriptor
 
 const file_velony_conversation_event_v1_message_created_proto_rawDesc = "" +
 	"\n" +
-	"2velony/conversation/event/v1/message_created.proto\x12\x1cvelony.conversation.event.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xfa\x01\n" +
+	"2velony/conversation/event/v1/message_created.proto\x12\x1cvelony.conversation.event.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb3\x02\n" +
 	"\x15MessageCreatedPayload\x12\x1d\n" +
 	"\n" +
 	"message_id\x18\x01 \x01(\tR\tmessageId\x12'\n" +
-	"\x0fconversation_id\x18\x02 \x01(\tR\x0econversationId\x12\x1c\n" +
-	"\auser_id\x18\x03 \x01(\tH\x00R\x06userId\x88\x01\x01\x12\x18\n" +
-	"\acontent\x18\x04 \x01(\tR\acontent\x12;\n" +
-	"\vcreate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"\x0fconversation_id\x18\x02 \x01(\tR\x0econversationId\x12\x1f\n" +
+	"\vauthor_type\x18\x03 \x01(\tR\n" +
+	"authorType\x12\x19\n" +
+	"\auser_id\x18\x04 \x01(\tH\x00R\x06userId\x12\x1b\n" +
+	"\bagent_id\x18\x05 \x01(\tH\x00R\aagentId\x12\x18\n" +
+	"\acontent\x18\x06 \x01(\tR\acontent\x12;\n" +
+	"\vcreate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"createTime\x12\x18\n" +
-	"\aversion\x18\x06 \x01(\rR\aversionB\n" +
-	"\n" +
-	"\b_user_idB8Z6github.com/velonyapp/conversation/gen/event/v1;eventv1b\x06proto3"
+	"\aversion\x18\b \x01(\rR\aversionB\b\n" +
+	"\x06authorB8Z6github.com/velonyapp/conversation/gen/event/v1;eventv1b\x06proto3"
 
 var (
 	file_velony_conversation_event_v1_message_created_proto_rawDescOnce sync.Once
@@ -154,7 +202,10 @@ func file_velony_conversation_event_v1_message_created_proto_init() {
 	if File_velony_conversation_event_v1_message_created_proto != nil {
 		return
 	}
-	file_velony_conversation_event_v1_message_created_proto_msgTypes[0].OneofWrappers = []any{}
+	file_velony_conversation_event_v1_message_created_proto_msgTypes[0].OneofWrappers = []any{
+		(*MessageCreatedPayload_UserId)(nil),
+		(*MessageCreatedPayload_AgentId)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

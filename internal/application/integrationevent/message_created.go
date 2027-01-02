@@ -8,7 +8,9 @@ type MessageCreated struct {
 	BaseIntegrationEvent
 
 	conversationID string
+	authorType     string
 	userID         *string
+	agentID        *string
 	content        string
 	version        uint32
 }
@@ -17,7 +19,9 @@ func NewMessageCreated(
 	aggregateID string,
 	occurTime time.Time,
 	conversationID string,
+	authorType string,
 	userID *string,
+	agentID *string,
 	content string,
 	version uint32,
 ) MessageCreated {
@@ -25,12 +29,17 @@ func NewMessageCreated(
 		BaseIntegrationEvent: NewBaseIntegrationEvent(aggregateID, occurTime),
 
 		conversationID: conversationID,
+		authorType:     authorType,
 		content:        content,
 		version:        version,
 	}
 	if userID != nil {
 		value := *userID
 		e.userID = &value
+	}
+	if agentID != nil {
+		value := *agentID
+		e.agentID = &value
 	}
 
 	return e
@@ -48,12 +57,25 @@ func (e MessageCreated) ConversationID() string {
 	return e.conversationID
 }
 
+func (e MessageCreated) AuthorType() string {
+	return e.authorType
+}
+
 func (e MessageCreated) UserID() *string {
 	if e.userID == nil {
 		return nil
 	}
 
 	value := *e.userID
+	return &value
+}
+
+func (e MessageCreated) AgentID() *string {
+	if e.agentID == nil {
+		return nil
+	}
+
+	value := *e.agentID
 	return &value
 }
 

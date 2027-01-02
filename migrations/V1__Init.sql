@@ -87,7 +87,9 @@ CREATE TABLE conversation_invites (
 CREATE TABLE messages (
     id              CHAR(36) PRIMARY KEY,
     conversation_id CHAR(36) NOT NULL,
+    author_type     TINYINT UNSIGNED NOT NULL,
     user_id         CHAR(36),
+    agent_id        CHAR(36),
     content         MEDIUMTEXT NOT NULL,
     create_time     TIMESTAMP(6) NOT NULL,
     update_time     TIMESTAMP(6) NOT NULL,
@@ -102,6 +104,10 @@ CREATE TABLE messages (
     CONSTRAINT fk_messages_user_id
         FOREIGN KEY (user_id)
         REFERENCES users (id)
+        ON DELETE SET NULL,
+    CONSTRAINT fk_messages_agent_id
+        FOREIGN KEY (agent_id)
+        REFERENCES agents (id)
         ON DELETE SET NULL
 ) ENGINE = InnoDB;
 

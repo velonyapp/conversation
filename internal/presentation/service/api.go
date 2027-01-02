@@ -1168,18 +1168,7 @@ func (s *API) GetMessage(ctx context.Context, req *v1.GetMessageRequest) (*v1.Me
 		return nil, err
 	}
 
-	m := &v1.Message{
-		Name:       formatMessageName(result.Message.ConversationID, result.Message.ID),
-		Content:    result.Message.Content,
-		CreateTime: timestamppb.New(result.Message.CreateTime),
-		UpdateTime: timestamppb.New(result.Message.UpdateTime),
-	}
-	if userID := result.Message.UserID; userID != nil {
-		value := formatUserName(*userID)
-		m.User = &value
-	}
-
-	return m, nil
+	return formatMessageAPIV1(result.Message), nil
 }
 
 func (s *API) ListMessages(ctx context.Context, req *v1.ListMessagesRequest) (*v1.ListMessagesResponse, error) {
@@ -1213,16 +1202,7 @@ func (s *API) ListMessages(ctx context.Context, req *v1.ListMessagesRequest) (*v
 
 	messages := make([]*v1.Message, len(result.Messages))
 	for i, message := range result.Messages {
-		messages[i] = &v1.Message{
-			Name:       formatMessageName(conversationID, message.ID),
-			Content:    message.Content,
-			CreateTime: timestamppb.New(message.CreateTime),
-			UpdateTime: timestamppb.New(message.UpdateTime),
-		}
-		if userID := message.UserID; userID != nil {
-			value := formatUserName(*userID)
-			messages[i].User = &value
-		}
+		messages[i] = formatMessageAPIV1(message)
 	}
 
 	return &v1.ListMessagesResponse{
@@ -1276,16 +1256,7 @@ func (s *API) BatchGetMessages(ctx context.Context, req *v1.BatchGetMessagesRequ
 			return nil, common.ErrMessageNotFound
 		}
 
-		messages[i] = &v1.Message{
-			Name:       formatMessageName(message.ConversationID, message.ID),
-			Content:    message.Content,
-			CreateTime: timestamppb.New(message.CreateTime),
-			UpdateTime: timestamppb.New(message.UpdateTime),
-		}
-		if userID := message.UserID; userID != nil {
-			value := formatUserName(*userID)
-			messages[i].User = &value
-		}
+		messages[i] = formatMessageAPIV1(message)
 	}
 
 	return &v1.BatchGetMessagesResponse{
@@ -1339,16 +1310,7 @@ func (s *API) LookupMessages(ctx context.Context, req *v1.LookupMessagesRequest)
 			continue
 		}
 
-		messages[name] = &v1.Message{
-			Name:       formatMessageName(message.ConversationID, message.ID),
-			Content:    message.Content,
-			CreateTime: timestamppb.New(message.CreateTime),
-			UpdateTime: timestamppb.New(message.UpdateTime),
-		}
-		if userID := message.UserID; userID != nil {
-			value := formatUserName(*userID)
-			messages[name].User = &value
-		}
+		messages[name] = formatMessageAPIV1(message)
 	}
 
 	return &v1.LookupMessagesResponse{
@@ -1367,28 +1329,27 @@ func (s *API) CreateMessage(ctx context.Context, req *v1.CreateMessageRequest) (
 		return nil, err
 	}
 
+	var agentID *string
+	if agent, ok := req.Message.Author.(*v1.Message_Agent); ok {
+		id, err := parseAgentName(agent.Agent)
+		if err != nil {
+			return nil, err
+		}
+		agentID = &id
+	}
+
 	result, err := command.Send(ctx, s.commandBus, command.CreateMessage{
 		ActorID:        subject,
 		ConversationID: conversationID,
 		MessageID:      req.MessageId,
+		AgentID:        agentID,
 		Content:        req.Message.Content,
 	})
 	if err != nil {
 		return nil, err
 	}
 
-	m := &v1.Message{
-		Name:       formatMessageName(conversationID, result.Message.ID),
-		Content:    result.Message.Content,
-		CreateTime: timestamppb.New(result.Message.CreateTime),
-		UpdateTime: timestamppb.New(result.Message.UpdateTime),
-	}
-	if userID := result.Message.UserID; userID != nil {
-		value := formatUserName(*userID)
-		m.User = &value
-	}
-
-	return m, nil
+	return formatMessageAPIV1(result.Message), nil
 }
 
 func (s *API) UpdateMessage(ctx context.Context, req *v1.UpdateMessageRequest) (*v1.Message, error) {
@@ -1439,18 +1400,7 @@ func (s *API) UpdateMessage(ctx context.Context, req *v1.UpdateMessageRequest) (
 			return nil, err
 		}
 
-		m := &v1.Message{
-			Name:       formatMessageName(conversationID, result.Message.ID),
-			Content:    result.Message.Content,
-			CreateTime: timestamppb.New(result.Message.CreateTime),
-			UpdateTime: timestamppb.New(result.Message.UpdateTime),
-		}
-		if userID := result.Message.UserID; userID != nil {
-			value := formatUserName(*userID)
-			m.User = &value
-		}
-
-		return m, nil
+		return formatMessageAPIV1(result.Message), nil
 	}
 
 	result, err := command.Send(ctx, s.commandBus, command.EditMessage{
@@ -1463,18 +1413,7 @@ func (s *API) UpdateMessage(ctx context.Context, req *v1.UpdateMessageRequest) (
 		return nil, err
 	}
 
-	m := &v1.Message{
-		Name:       formatMessageName(conversationID, result.Message.ID),
-		Content:    result.Message.Content,
-		CreateTime: timestamppb.New(result.Message.CreateTime),
-		UpdateTime: timestamppb.New(result.Message.UpdateTime),
-	}
-	if userID := result.Message.UserID; userID != nil {
-		value := formatUserName(*userID)
-		m.User = &value
-	}
-
-	return m, nil
+	return formatMessageAPIV1(result.Message), nil
 }
 
 func (s *API) DeleteMessage(ctx context.Context, req *v1.DeleteMessageRequest) (*emptypb.Empty, error) {
@@ -1497,6 +1436,38 @@ func (s *API) DeleteMessage(ctx context.Context, req *v1.DeleteMessageRequest) (
 	}
 
 	return &emptypb.Empty{}, nil
+}
+
+func formatMessageAPIV1(message common.MessageResult) *v1.Message {
+	m := &v1.Message{
+		Name:       formatMessageName(message.ConversationID, message.ID),
+		AuthorType: formatMessageAuthorTypeAPIV1(message.AuthorType),
+		Content:    message.Content,
+		CreateTime: timestamppb.New(message.CreateTime),
+		UpdateTime: timestamppb.New(message.UpdateTime),
+	}
+	if userID := message.UserID; userID != nil {
+		m.Author = &v1.Message_User{
+			User: formatUserName(*userID),
+		}
+	} else if agentID := message.AgentID; agentID != nil {
+		m.Author = &v1.Message_Agent{
+			Agent: formatAgentName(*agentID),
+		}
+	}
+
+	return m
+}
+
+func formatMessageAuthorTypeAPIV1(authorType string) v1.Message_AuthorType {
+	switch authorType {
+	case "USER":
+		return v1.Message_USER
+	case "AGENT":
+		return v1.Message_AGENT
+	default:
+		return v1.Message_AUTHOR_TYPE_UNSPECIFIED
+	}
 }
 
 func formatConversationInviteAPIV1(invite common.ConversationInviteResult) *v1.ConversationInvite {

@@ -1229,10 +1229,18 @@ components:
                 name:
                     type: string
                     description: "The resource name of the message.\r\n\r\n Format: `conversations/{conversation}/messages/{message}`"
+                authorType:
+                    readOnly: true
+                    type: integer
+                    description: The type of author who sent the message.
+                    format: enum
                 user:
                     readOnly: true
                     type: string
-                    description: "The author of the message, if they still exist.\r\n\r\n Format: `users/{user}`"
+                    description: "The user who sent the message.\r\n\r\n Format: `users/{user}`"
+                agent:
+                    type: string
+                    description: "The agent that sent the message.\r\n\r\n Format: `agents/{agent}`"
                 content:
                     type: string
                     description: The message content, up to 65536 characters.

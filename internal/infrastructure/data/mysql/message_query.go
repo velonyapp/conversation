@@ -41,7 +41,9 @@ func (q *messageQuery) Find(ctx context.Context, messageID vo.MessageID, scope q
 		SELECT
 		    m.id,
 		    m.conversation_id,
+		    m.author_type,
 		    m.user_id,
+		    m.agent_id,
 		    m.content,
 		    m.create_time,
 		    m.update_time
@@ -84,7 +86,9 @@ func (q *messageQuery) FindLatest(ctx context.Context, scope query.MessageScope)
 		SELECT
 			m.id,
 			m.conversation_id,
+			m.author_type,
 			m.user_id,
+			m.agent_id,
 			m.content,
 			m.create_time,
 			m.update_time
@@ -148,7 +152,9 @@ func (q *messageQuery) BatchFind(ctx context.Context, messageIDs []vo.MessageID,
 			SELECT
 				m.id,
 				m.conversation_id,
+				m.author_type,
 				m.user_id,
+				m.agent_id,
 				m.content,
 				m.create_time,
 				m.update_time
@@ -165,7 +171,9 @@ func (q *messageQuery) BatchFind(ctx context.Context, messageIDs []vo.MessageID,
 			SELECT
 				m.id,
 				m.conversation_id,
+				m.author_type,
 				m.user_id,
+				m.agent_id,
 				m.content,
 				m.create_time,
 				m.update_time
@@ -247,7 +255,9 @@ func (q *messageQuery) BatchFindLatest(ctx context.Context, conversationIDs []vo
 			SELECT
 				m.id,
 				m.conversation_id,
+				m.author_type,
 				m.user_id,
+				m.agent_id,
 				m.content,
 				m.create_time,
 				m.update_time
@@ -272,7 +282,9 @@ func (q *messageQuery) BatchFindLatest(ctx context.Context, conversationIDs []vo
 			SELECT
 				m.id,
 				m.conversation_id,
+				m.author_type,
 				m.user_id,
+				m.agent_id,
 				m.content,
 				m.create_time,
 				m.update_time
@@ -353,7 +365,9 @@ func (q *messageQuery) List(ctx context.Context, scope query.MessageScope, pageS
 			SELECT
 				m.id,
 				m.conversation_id,
+				m.author_type,
 				m.user_id,
+				m.agent_id,
 				m.content,
 				m.create_time,
 				m.update_time
@@ -392,7 +406,9 @@ func (q *messageQuery) List(ctx context.Context, scope query.MessageScope, pageS
 			SELECT
 				m.id,
 				m.conversation_id,
+				m.author_type,
 				m.user_id,
+				m.agent_id,
 				m.content,
 				m.create_time,
 				m.update_time
@@ -478,7 +494,9 @@ func scanQueryMessage(scanner queryMessageScanner) (common.MessageResult, error)
 	var (
 		id             string
 		conversationID string
+		authorTypeRaw  uint8
 		userIDRaw      sql.NullString
+		agentIDRaw     sql.NullString
 		content        string
 		createTime     time.Time
 		updateTime     time.Time
@@ -487,7 +505,9 @@ func scanQueryMessage(scanner queryMessageScanner) (common.MessageResult, error)
 	if err := scanner.Scan(
 		&id,
 		&conversationID,
+		&authorTypeRaw,
 		&userIDRaw,
+		&agentIDRaw,
 		&content,
 		&createTime,
 		&updateTime,
@@ -500,11 +520,18 @@ func scanQueryMessage(scanner queryMessageScanner) (common.MessageResult, error)
 		value := userIDRaw.String
 		userID = &value
 	}
+	var agentID *string
+	if agentIDRaw.Valid {
+		value := agentIDRaw.String
+		agentID = &value
+	}
 
 	return common.MessageResult{
 		ID:             id,
 		ConversationID: conversationID,
+		AuthorType:     parseMessageAuthorType(authorTypeRaw),
 		UserID:         userID,
+		AgentID:        agentID,
 		Content:        content,
 		CreateTime:     createTime,
 		UpdateTime:     updateTime,

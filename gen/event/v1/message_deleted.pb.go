@@ -26,10 +26,15 @@ type MessageDeletedPayload struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	MessageId      string                 `protobuf:"bytes,1,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
 	ConversationId string                 `protobuf:"bytes,2,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
-	UserId         *string                `protobuf:"bytes,3,opt,name=user_id,json=userId,proto3,oneof" json:"user_id,omitempty"`
-	DeleteTime     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=delete_time,json=deleteTime,proto3" json:"delete_time,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	AuthorType     string                 `protobuf:"bytes,3,opt,name=author_type,json=authorType,proto3" json:"author_type,omitempty"`
+	// Types that are valid to be assigned to Author:
+	//
+	//	*MessageDeletedPayload_UserId
+	//	*MessageDeletedPayload_AgentId
+	Author        isMessageDeletedPayload_Author `protobuf_oneof:"author"`
+	DeleteTime    *timestamppb.Timestamp         `protobuf:"bytes,6,opt,name=delete_time,json=deleteTime,proto3" json:"delete_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *MessageDeletedPayload) Reset() {
@@ -76,9 +81,34 @@ func (x *MessageDeletedPayload) GetConversationId() string {
 	return ""
 }
 
+func (x *MessageDeletedPayload) GetAuthorType() string {
+	if x != nil {
+		return x.AuthorType
+	}
+	return ""
+}
+
+func (x *MessageDeletedPayload) GetAuthor() isMessageDeletedPayload_Author {
+	if x != nil {
+		return x.Author
+	}
+	return nil
+}
+
 func (x *MessageDeletedPayload) GetUserId() string {
-	if x != nil && x.UserId != nil {
-		return *x.UserId
+	if x != nil {
+		if x, ok := x.Author.(*MessageDeletedPayload_UserId); ok {
+			return x.UserId
+		}
+	}
+	return ""
+}
+
+func (x *MessageDeletedPayload) GetAgentId() string {
+	if x != nil {
+		if x, ok := x.Author.(*MessageDeletedPayload_AgentId); ok {
+			return x.AgentId
+		}
 	}
 	return ""
 }
@@ -90,20 +120,38 @@ func (x *MessageDeletedPayload) GetDeleteTime() *timestamppb.Timestamp {
 	return nil
 }
 
+type isMessageDeletedPayload_Author interface {
+	isMessageDeletedPayload_Author()
+}
+
+type MessageDeletedPayload_UserId struct {
+	UserId string `protobuf:"bytes,4,opt,name=user_id,json=userId,proto3,oneof"`
+}
+
+type MessageDeletedPayload_AgentId struct {
+	AgentId string `protobuf:"bytes,5,opt,name=agent_id,json=agentId,proto3,oneof"`
+}
+
+func (*MessageDeletedPayload_UserId) isMessageDeletedPayload_Author() {}
+
+func (*MessageDeletedPayload_AgentId) isMessageDeletedPayload_Author() {}
+
 var File_velony_conversation_event_v1_message_deleted_proto protoreflect.FileDescriptor
 
 const file_velony_conversation_event_v1_message_deleted_proto_rawDesc = "" +
 	"\n" +
-	"2velony/conversation/event/v1/message_deleted.proto\x12\x1cvelony.conversation.event.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc6\x01\n" +
+	"2velony/conversation/event/v1/message_deleted.proto\x12\x1cvelony.conversation.event.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xff\x01\n" +
 	"\x15MessageDeletedPayload\x12\x1d\n" +
 	"\n" +
 	"message_id\x18\x01 \x01(\tR\tmessageId\x12'\n" +
-	"\x0fconversation_id\x18\x02 \x01(\tR\x0econversationId\x12\x1c\n" +
-	"\auser_id\x18\x03 \x01(\tH\x00R\x06userId\x88\x01\x01\x12;\n" +
-	"\vdelete_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"deleteTimeB\n" +
-	"\n" +
-	"\b_user_idB8Z6github.com/velonyapp/conversation/gen/event/v1;eventv1b\x06proto3"
+	"\x0fconversation_id\x18\x02 \x01(\tR\x0econversationId\x12\x1f\n" +
+	"\vauthor_type\x18\x03 \x01(\tR\n" +
+	"authorType\x12\x19\n" +
+	"\auser_id\x18\x04 \x01(\tH\x00R\x06userId\x12\x1b\n" +
+	"\bagent_id\x18\x05 \x01(\tH\x00R\aagentId\x12;\n" +
+	"\vdelete_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"deleteTimeB\b\n" +
+	"\x06authorB8Z6github.com/velonyapp/conversation/gen/event/v1;eventv1b\x06proto3"
 
 var (
 	file_velony_conversation_event_v1_message_deleted_proto_rawDescOnce sync.Once
@@ -136,7 +184,10 @@ func file_velony_conversation_event_v1_message_deleted_proto_init() {
 	if File_velony_conversation_event_v1_message_deleted_proto != nil {
 		return
 	}
-	file_velony_conversation_event_v1_message_deleted_proto_msgTypes[0].OneofWrappers = []any{}
+	file_velony_conversation_event_v1_message_deleted_proto_msgTypes[0].OneofWrappers = []any{
+		(*MessageDeletedPayload_UserId)(nil),
+		(*MessageDeletedPayload_AgentId)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

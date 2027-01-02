@@ -46,7 +46,9 @@ type ConversationPreviewResult struct {
 type MessageResult struct {
 	ID             string
 	ConversationID string
+	AuthorType     string
 	UserID         *string
+	AgentID        *string
 	Content        string
 	CreateTime     time.Time
 	UpdateTime     time.Time

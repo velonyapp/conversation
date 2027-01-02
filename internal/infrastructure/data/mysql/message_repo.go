@@ -42,7 +42,9 @@ func (r *messageRepo) FindByID(ctx context.Context, messageID vo.MessageID) (*en
 		SELECT
 			id,
 			conversation_id,
+			author_type,
 			user_id,
+			agent_id,
 			content,
 			create_time,
 			update_time,
@@ -99,25 +101,33 @@ func (r *messageRepo) Save(ctx context.Context, message *entity.Message) error {
 		if message.HasUser() {
 			userID = message.UserID().String()
 		}
+		var agentID any
+		if message.HasAgent() {
+			agentID = message.AgentID().String()
+		}
 
 		if message.IsNew() {
 			const query = `
 				INSERT INTO messages (
 					id,
 					conversation_id,
+					author_type,
 					user_id,
+					agent_id,
 					content,
 					create_time,
 					update_time,
 					version
 				)
-				VALUES (?, ?, ?, ?, ?, ?, ?)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 			`
 
 			if _, err := executor(ctx, r.db).ExecContext(ctx, query,
 				message.ID().String(),
 				message.ConversationID().String(),
+				formatMessageAuthorType(message.AuthorType().String()),
 				userID,
+				agentID,
 				message.Content().String(),
 				message.CreateTime(),
 				message.UpdateTime(),
@@ -192,7 +202,9 @@ func scanRepoMessage(scanner repoMessageScanner) (*entity.Message, error) {
 	var (
 		idRaw             string
 		conversationIDRaw string
+		authorTypeRaw     uint8
 		userIDRaw         sql.NullString
+		agentIDRaw        sql.NullString
 		contentRaw        string
 		createTime        time.Time
 		updateTime        time.Time
@@ -202,7 +214,9 @@ func scanRepoMessage(scanner repoMessageScanner) (*entity.Message, error) {
 	if err := scanner.Scan(
 		&idRaw,
 		&conversationIDRaw,
+		&authorTypeRaw,
 		&userIDRaw,
+		&agentIDRaw,
 		&contentRaw,
 		&createTime,
 		&updateTime,
@@ -213,17 +227,25 @@ func scanRepoMessage(scanner repoMessageScanner) (*entity.Message, error) {
 
 	id, _ := vo.NewMessageID(idRaw)
 	conversationID, _ := vo.NewConversationID(conversationIDRaw)
+	authorType, _ := vo.NewMessageAuthorType(parseMessageAuthorType(authorTypeRaw))
 	var userID *vo.UserID
 	if userIDRaw.Valid {
 		value := vo.NewUserID(userIDRaw.String)
 		userID = &value
+	}
+	var agentID *vo.AgentID
+	if agentIDRaw.Valid {
+		value := vo.NewAgentID(agentIDRaw.String)
+		agentID = &value
 	}
 	content, _ := vo.NewMessageContent(contentRaw)
 
 	return entity.ReconstituteMessage(
 		id,
 		conversationID,
+		authorType,
 		userID,
+		agentID,
 		content,
 		createTime,
 		updateTime,

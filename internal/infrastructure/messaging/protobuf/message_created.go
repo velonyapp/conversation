@@ -7,12 +7,23 @@ import (
 )
 
 func messageCreatedPayload(event integrationevent.MessageCreated) *v1.MessageCreatedPayload {
-	return &v1.MessageCreatedPayload{
+	payload := &v1.MessageCreatedPayload{
 		MessageId:      event.AggregateID(),
 		ConversationId: event.ConversationID(),
-		UserId:         event.UserID(),
+		AuthorType:     event.AuthorType(),
 		Content:        event.Content(),
 		CreateTime:     timestamppb.New(event.OccurTime()),
 		Version:        event.Version(),
 	}
+	if userID := event.UserID(); userID != nil {
+		payload.Author = &v1.MessageCreatedPayload_UserId{
+			UserId: *userID,
+		}
+	} else if agentID := event.AgentID(); agentID != nil {
+		payload.Author = &v1.MessageCreatedPayload_AgentId{
+			AgentId: *agentID,
+		}
+	}
+
+	return payload
 }

@@ -28,12 +28,19 @@ func (h *MessageEditedHandler) Execute(ctx context.Context, domainEvent event.Me
 		value := vo.String()
 		userID = &value
 	}
+	var agentID *string
+	if vo := domainEvent.AgentID(); vo != nil {
+		value := vo.String()
+		agentID = &value
+	}
 
 	integrationEvent := integrationevent.NewMessageEdited(
 		domainEvent.AggregateID(),
 		domainEvent.EditTime(),
 		domainEvent.ConversationID().String(),
+		domainEvent.AuthorType().String(),
 		userID,
+		agentID,
 		domainEvent.Content().String(),
 		domainEvent.Version(),
 	)

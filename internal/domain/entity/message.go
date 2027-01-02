@@ -9,13 +9,16 @@ import (
 )
 
 var (
-	ErrMessageDeleted = errors.New("message is deleted")
+	ErrMessageDeleted       = errors.New("message is deleted")
+	ErrMessageAuthorInvalid = errors.New("message author is invalid")
 )
 
 type Message struct {
 	id             vo.MessageID
 	conversationID vo.ConversationID
+	authorType     vo.MessageAuthorType
 	userID         *vo.UserID
+	agentID        *vo.AgentID
 	content        vo.MessageContent
 	createTime     time.Time
 	updateTime     time.Time
@@ -31,13 +34,29 @@ type Message struct {
 func NewMessage(
 	id vo.MessageID,
 	conversationID vo.ConversationID,
+	authorType vo.MessageAuthorType,
 	userID *vo.UserID,
+	agentID *vo.AgentID,
 	content vo.MessageContent,
 	now time.Time,
-) *Message {
+) (*Message, error) {
+	switch authorType {
+	case vo.MessageAuthorTypeUser:
+		if userID == nil || agentID != nil {
+			return nil, ErrMessageAuthorInvalid
+		}
+	case vo.MessageAuthorTypeAgent:
+		if agentID == nil || userID != nil {
+			return nil, ErrMessageAuthorInvalid
+		}
+	default:
+		return nil, ErrMessageAuthorInvalid
+	}
+
 	m := &Message{
 		id:             id,
 		conversationID: conversationID,
+		authorType:     authorType,
 		content:        content,
 		createTime:     now,
 		updateTime:     now,
@@ -50,25 +69,33 @@ func NewMessage(
 		value := *userID
 		m.userID = &value
 	}
+	if agentID != nil {
+		value := *agentID
+		m.agentID = &value
+	}
 
 	m.recordEvent(
 		event.NewMessageCreated(
 			m.id,
 			m.conversationID,
+			m.authorType,
 			m.userID,
+			m.agentID,
 			m.content,
 			m.createTime,
 			m.version,
 		),
 	)
 
-	return m
+	return m, nil
 }
 
 func ReconstituteMessage(
 	id vo.MessageID,
 	conversationID vo.ConversationID,
+	authorType vo.MessageAuthorType,
 	userID *vo.UserID,
+	agentID *vo.AgentID,
 	content vo.MessageContent,
 	createTime time.Time,
 	updateTime time.Time,
@@ -78,14 +105,19 @@ func ReconstituteMessage(
 	m := &Message{
 		id:             id,
 		conversationID: conversationID,
+		authorType:     authorType,
 		content:        content,
 		createTime:     createTime,
 		updateTime:     updateTime,
 		version:        version,
 	}
-	if userID != nil {
+	if authorType.IsUser() && userID != nil {
 		value := *userID
 		m.userID = &value
+	}
+	if authorType.IsAgent() && agentID != nil {
+		value := *agentID
+		m.agentID = &value
 	}
 	if deleteTime != nil {
 		value := *deleteTime
@@ -103,12 +135,25 @@ func (m *Message) ConversationID() vo.ConversationID {
 	return m.conversationID
 }
 
+func (m *Message) AuthorType() vo.MessageAuthorType {
+	return m.authorType
+}
+
 func (m *Message) UserID() *vo.UserID {
 	if m.userID == nil {
 		return nil
 	}
 
 	value := *m.userID
+	return &value
+}
+
+func (m *Message) AgentID() *vo.AgentID {
+	if m.agentID == nil {
+		return nil
+	}
+
+	value := *m.agentID
 	return &value
 }
 
@@ -137,6 +182,10 @@ func (m *Message) HasUser() bool {
 	return m.userID != nil
 }
 
+func (m *Message) HasAgent() bool {
+	return m.agentID != nil
+}
+
 func (m *Message) IsDeleted() bool {
 	return m.deleteTime != nil
 }
@@ -158,7 +207,9 @@ func (m *Message) Edit(newContent vo.MessageContent, now time.Time) error {
 		event.NewMessageEdited(
 			m.id,
 			m.conversationID,
+			m.authorType,
 			m.userID,
+			m.agentID,
 			m.content,
 			m.updateTime,
 			m.version,
@@ -182,7 +233,9 @@ func (m *Message) Delete(now time.Time) error {
 		event.NewMessageDeleted(
 			m.id,
 			m.conversationID,
+			m.authorType,
 			m.userID,
+			m.agentID,
 			*m.deleteTime,
 		),
 	)

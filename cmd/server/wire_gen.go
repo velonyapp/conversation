@@ -70,7 +70,7 @@ func wireApp(auth *conf.Auth, confTransport *conf.Transport, data *conf.Data, lo
 	removeConversationAgentHandler := command.NewRemoveConversationAgentHandler(conversationUser, conversationAgent, conversationUserPolicy, unitOfWork)
 	createConversationInviteHandler := command.NewCreateConversationInviteHandler(conversationUser, conversationInvite, conversationUserPolicy, unitOfWork)
 	deleteConversationInviteHandler := command.NewDeleteConversationInviteHandler(conversationUser, conversationInvite, conversationUserPolicy, unitOfWork)
-	createMessageHandler := command.NewCreateMessageHandler(conversationUser, message, conversationUserPolicy, unitOfWork)
+	createMessageHandler := command.NewCreateMessageHandler(conversationUser, conversationAgent, message, conversationUserPolicy, unitOfWork)
 	editMessageHandler := command.NewEditMessageHandler(conversationUser, message, conversationUserPolicy, unitOfWork)
 	deleteMessageHandler := command.NewDeleteMessageHandler(conversationUser, message, conversationUserPolicy, unitOfWork)
 	createUserHandler := command.NewCreateUserHandler(user)

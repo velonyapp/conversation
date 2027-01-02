@@ -532,6 +532,13 @@ message ConversationInvite {
 }
 
 message Message {
+  enum AuthorType {
+    AUTHOR_TYPE_UNSPECIFIED = 0;
+
+    USER  = 1;
+    AGENT = 2;
+  }
+
   option (google.api.resource) = {
     type    : "api.velony.app/Message"
     pattern : "conversations/{conversation}/messages/{message}"
@@ -546,29 +553,49 @@ message Message {
     (google.api.field_behavior) = IDENTIFIER
   ];
 
-  // The author of the message, if they still exist.
-  //
-  // Format: `users/{user}`
-  optional string user = 2 [
+  // The type of author who sent the message.
+  AuthorType author_type = 2 [
     (google.api.field_behavior) = OUTPUT_ONLY,
-    (google.api.resource_reference) = {
-      type: "api.velony.app/User"
-    }
+    (google.api.field_behavior) = IMMUTABLE
   ];
 
+  // The author of the message, if they still exist.
+  oneof author {
+    // The user who sent the message.
+    //
+    // Format: `users/{user}`
+    string user = 3 [
+      (google.api.field_behavior) = OUTPUT_ONLY,
+      (google.api.resource_reference) = {
+        type: "api.velony.app/User"
+      }
+    ];
+
+    // The agent that sent the message.
+    //
+    // Format: `agents/{agent}`
+    string agent = 4 [
+      (google.api.field_behavior) = OPTIONAL,
+      (google.api.field_behavior) = IMMUTABLE,
+      (google.api.resource_reference) = {
+        type: "api.velony.app/Agent"
+      }
+    ];
+  }
+
   // The message content, up to 65536 characters.
-  string content = 3 [
+  string content = 5 [
     (google.api.field_behavior) = REQUIRED
   ];
 
   // The time when the message was sent.
-  google.protobuf.Timestamp create_time = 4 [
+  google.protobuf.Timestamp create_time = 6 [
     (google.api.field_behavior) = OUTPUT_ONLY,
     (google.api.field_behavior) = IMMUTABLE
   ];
 
   // The time when the message was last edited.
-  google.protobuf.Timestamp update_time = 5 [
+  google.protobuf.Timestamp update_time = 7 [
     (google.api.field_behavior) = OUTPUT_ONLY
   ];
 }

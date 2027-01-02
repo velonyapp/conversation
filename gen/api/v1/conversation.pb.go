@@ -78,6 +78,55 @@ func (ConversationUser_Role) EnumDescriptor() ([]byte, []int) {
 	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{1, 0}
 }
 
+type Message_AuthorType int32
+
+const (
+	Message_AUTHOR_TYPE_UNSPECIFIED Message_AuthorType = 0
+	Message_USER                    Message_AuthorType = 1
+	Message_AGENT                   Message_AuthorType = 2
+)
+
+// Enum value maps for Message_AuthorType.
+var (
+	Message_AuthorType_name = map[int32]string{
+		0: "AUTHOR_TYPE_UNSPECIFIED",
+		1: "USER",
+		2: "AGENT",
+	}
+	Message_AuthorType_value = map[string]int32{
+		"AUTHOR_TYPE_UNSPECIFIED": 0,
+		"USER":                    1,
+		"AGENT":                   2,
+	}
+)
+
+func (x Message_AuthorType) Enum() *Message_AuthorType {
+	p := new(Message_AuthorType)
+	*p = x
+	return p
+}
+
+func (x Message_AuthorType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Message_AuthorType) Descriptor() protoreflect.EnumDescriptor {
+	return file_velony_conversation_api_v1_conversation_proto_enumTypes[1].Descriptor()
+}
+
+func (Message_AuthorType) Type() protoreflect.EnumType {
+	return &file_velony_conversation_api_v1_conversation_proto_enumTypes[1]
+}
+
+func (x Message_AuthorType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Message_AuthorType.Descriptor instead.
+func (Message_AuthorType) EnumDescriptor() ([]byte, []int) {
+	return file_velony_conversation_api_v1_conversation_proto_rawDescGZIP(), []int{4, 0}
+}
+
 type Conversation struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The resource name of the conversation.
@@ -452,16 +501,21 @@ type Message struct {
 	//
 	// Format: `conversations/{conversation}/messages/{message}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The type of author who sent the message.
+	AuthorType Message_AuthorType `protobuf:"varint,2,opt,name=author_type,json=authorType,proto3,enum=velony.conversation.api.v1.Message_AuthorType" json:"author_type,omitempty"`
 	// The author of the message, if they still exist.
 	//
-	// Format: `users/{user}`
-	User *string `protobuf:"bytes,2,opt,name=user,proto3,oneof" json:"user,omitempty"`
+	// Types that are valid to be assigned to Author:
+	//
+	//	*Message_User
+	//	*Message_Agent
+	Author isMessage_Author `protobuf_oneof:"author"`
 	// The message content, up to 65536 characters.
-	Content string `protobuf:"bytes,3,opt,name=content,proto3" json:"content,omitempty"`
+	Content string `protobuf:"bytes,5,opt,name=content,proto3" json:"content,omitempty"`
 	// The time when the message was sent.
-	CreateTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	CreateTime *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
 	// The time when the message was last edited.
-	UpdateTime    *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
+	UpdateTime    *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -503,9 +557,34 @@ func (x *Message) GetName() string {
 	return ""
 }
 
+func (x *Message) GetAuthorType() Message_AuthorType {
+	if x != nil {
+		return x.AuthorType
+	}
+	return Message_AUTHOR_TYPE_UNSPECIFIED
+}
+
+func (x *Message) GetAuthor() isMessage_Author {
+	if x != nil {
+		return x.Author
+	}
+	return nil
+}
+
 func (x *Message) GetUser() string {
-	if x != nil && x.User != nil {
-		return *x.User
+	if x != nil {
+		if x, ok := x.Author.(*Message_User); ok {
+			return x.User
+		}
+	}
+	return ""
+}
+
+func (x *Message) GetAgent() string {
+	if x != nil {
+		if x, ok := x.Author.(*Message_Agent); ok {
+			return x.Agent
+		}
 	}
 	return ""
 }
@@ -530,6 +609,28 @@ func (x *Message) GetUpdateTime() *timestamppb.Timestamp {
 	}
 	return nil
 }
+
+type isMessage_Author interface {
+	isMessage_Author()
+}
+
+type Message_User struct {
+	// The user who sent the message.
+	//
+	// Format: `users/{user}`
+	User string `protobuf:"bytes,3,opt,name=user,proto3,oneof"`
+}
+
+type Message_Agent struct {
+	// The agent that sent the message.
+	//
+	// Format: `agents/{agent}`
+	Agent string `protobuf:"bytes,4,opt,name=agent,proto3,oneof"`
+}
+
+func (*Message_User) isMessage_Author() {}
+
+func (*Message_Agent) isMessage_Author() {}
 
 type GetConversationRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -3265,18 +3366,27 @@ const file_velony_conversation_api_v1_conversation_proto_rawDesc = "" +
 	"updateTime:\x8c\x01\xeaA\x88\x01\n" +
 	"!api.velony.app/ConversationInvite\x12:conversations/{conversation}/invites/{conversation_invite}*\x13conversationInvites2\x12conversationInviteB\a\n" +
 	"\x05_userB\x10\n" +
-	"\x0e_max_use_count\"\xe8\x02\n" +
+	"\x0e_max_use_count\"\xb8\x04\n" +
 	"\aMessage\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x124\n" +
-	"\x04user\x18\x02 \x01(\tB\x1b\xe0A\x03\xfaA\x15\n" +
-	"\x13api.velony.app/UserH\x00R\x04user\x88\x01\x01\x12\x1d\n" +
-	"\acontent\x18\x03 \x01(\tB\x03\xe0A\x02R\acontent\x12C\n" +
-	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xe0A\x03\xe0A\x05R\n" +
+	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12W\n" +
+	"\vauthor_type\x18\x02 \x01(\x0e2..velony.conversation.api.v1.Message.AuthorTypeB\x06\xe0A\x03\xe0A\x05R\n" +
+	"authorType\x121\n" +
+	"\x04user\x18\x03 \x01(\tB\x1b\xe0A\x03\xfaA\x15\n" +
+	"\x13api.velony.app/UserH\x00R\x04user\x127\n" +
+	"\x05agent\x18\x04 \x01(\tB\x1f\xe0A\x01\xe0A\x05\xfaA\x16\n" +
+	"\x14api.velony.app/AgentH\x00R\x05agent\x12\x1d\n" +
+	"\acontent\x18\x05 \x01(\tB\x03\xe0A\x02R\acontent\x12C\n" +
+	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xe0A\x03\xe0A\x05R\n" +
 	"createTime\x12@\n" +
-	"\vupdate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime:_\xeaA\\\n" +
-	"\x16api.velony.app/Message\x12/conversations/{conversation}/messages/{message}*\bmessages2\amessageB\a\n" +
-	"\x05_user\"Q\n" +
+	"\vupdate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"updateTime\">\n" +
+	"\n" +
+	"AuthorType\x12\x1b\n" +
+	"\x17AUTHOR_TYPE_UNSPECIFIED\x10\x00\x12\b\n" +
+	"\x04USER\x10\x01\x12\t\n" +
+	"\x05AGENT\x10\x02:_\xeaA\\\n" +
+	"\x16api.velony.app/Message\x12/conversations/{conversation}/messages/{message}*\bmessages2\amessageB\b\n" +
+	"\x06author\"Q\n" +
 	"\x16GetConversationRequest\x127\n" +
 	"\x04name\x18\x01 \x01(\tB#\xe0A\x02\xfaA\x1d\n" +
 	"\x1bapi.velony.app/ConversationR\x04name\"`\n" +
@@ -3508,188 +3618,190 @@ func file_velony_conversation_api_v1_conversation_proto_rawDescGZIP() []byte {
 	return file_velony_conversation_api_v1_conversation_proto_rawDescData
 }
 
-var file_velony_conversation_api_v1_conversation_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_velony_conversation_api_v1_conversation_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
 var file_velony_conversation_api_v1_conversation_proto_msgTypes = make([]protoimpl.MessageInfo, 59)
 var file_velony_conversation_api_v1_conversation_proto_goTypes = []any{
 	(ConversationUser_Role)(0),                 // 0: velony.conversation.api.v1.ConversationUser.Role
-	(*Conversation)(nil),                       // 1: velony.conversation.api.v1.Conversation
-	(*ConversationUser)(nil),                   // 2: velony.conversation.api.v1.ConversationUser
-	(*ConversationAgent)(nil),                  // 3: velony.conversation.api.v1.ConversationAgent
-	(*ConversationInvite)(nil),                 // 4: velony.conversation.api.v1.ConversationInvite
-	(*Message)(nil),                            // 5: velony.conversation.api.v1.Message
-	(*GetConversationRequest)(nil),             // 6: velony.conversation.api.v1.GetConversationRequest
-	(*ListConversationsRequest)(nil),           // 7: velony.conversation.api.v1.ListConversationsRequest
-	(*ListConversationsResponse)(nil),          // 8: velony.conversation.api.v1.ListConversationsResponse
-	(*BatchGetConversationsRequest)(nil),       // 9: velony.conversation.api.v1.BatchGetConversationsRequest
-	(*BatchGetConversationsResponse)(nil),      // 10: velony.conversation.api.v1.BatchGetConversationsResponse
-	(*LookupConversationsRequest)(nil),         // 11: velony.conversation.api.v1.LookupConversationsRequest
-	(*LookupConversationsResponse)(nil),        // 12: velony.conversation.api.v1.LookupConversationsResponse
-	(*CreateConversationRequest)(nil),          // 13: velony.conversation.api.v1.CreateConversationRequest
-	(*UpdateConversationRequest)(nil),          // 14: velony.conversation.api.v1.UpdateConversationRequest
-	(*DeleteConversationRequest)(nil),          // 15: velony.conversation.api.v1.DeleteConversationRequest
-	(*PreviewConversationRequest)(nil),         // 16: velony.conversation.api.v1.PreviewConversationRequest
-	(*PreviewConversationResponse)(nil),        // 17: velony.conversation.api.v1.PreviewConversationResponse
-	(*JoinConversationRequest)(nil),            // 18: velony.conversation.api.v1.JoinConversationRequest
-	(*LeaveConversationRequest)(nil),           // 19: velony.conversation.api.v1.LeaveConversationRequest
-	(*LeaveConversationResponse)(nil),          // 20: velony.conversation.api.v1.LeaveConversationResponse
-	(*GetConversationUserRequest)(nil),         // 21: velony.conversation.api.v1.GetConversationUserRequest
-	(*ListConversationUsersRequest)(nil),       // 22: velony.conversation.api.v1.ListConversationUsersRequest
-	(*ListConversationUsersResponse)(nil),      // 23: velony.conversation.api.v1.ListConversationUsersResponse
-	(*BatchGetConversationUsersRequest)(nil),   // 24: velony.conversation.api.v1.BatchGetConversationUsersRequest
-	(*BatchGetConversationUsersResponse)(nil),  // 25: velony.conversation.api.v1.BatchGetConversationUsersResponse
-	(*LookupConversationUsersRequest)(nil),     // 26: velony.conversation.api.v1.LookupConversationUsersRequest
-	(*LookupConversationUsersResponse)(nil),    // 27: velony.conversation.api.v1.LookupConversationUsersResponse
-	(*CreateConversationUserRequest)(nil),      // 28: velony.conversation.api.v1.CreateConversationUserRequest
-	(*DeleteConversationUserRequest)(nil),      // 29: velony.conversation.api.v1.DeleteConversationUserRequest
-	(*ElectConversationUserRequest)(nil),       // 30: velony.conversation.api.v1.ElectConversationUserRequest
-	(*PromoteConversationUserRequest)(nil),     // 31: velony.conversation.api.v1.PromoteConversationUserRequest
-	(*DemoteConversationUserRequest)(nil),      // 32: velony.conversation.api.v1.DemoteConversationUserRequest
-	(*GetConversationAgentRequest)(nil),        // 33: velony.conversation.api.v1.GetConversationAgentRequest
-	(*ListConversationAgentsRequest)(nil),      // 34: velony.conversation.api.v1.ListConversationAgentsRequest
-	(*ListConversationAgentsResponse)(nil),     // 35: velony.conversation.api.v1.ListConversationAgentsResponse
-	(*BatchGetConversationAgentsRequest)(nil),  // 36: velony.conversation.api.v1.BatchGetConversationAgentsRequest
-	(*BatchGetConversationAgentsResponse)(nil), // 37: velony.conversation.api.v1.BatchGetConversationAgentsResponse
-	(*LookupConversationAgentsRequest)(nil),    // 38: velony.conversation.api.v1.LookupConversationAgentsRequest
-	(*LookupConversationAgentsResponse)(nil),   // 39: velony.conversation.api.v1.LookupConversationAgentsResponse
-	(*CreateConversationAgentRequest)(nil),     // 40: velony.conversation.api.v1.CreateConversationAgentRequest
-	(*DeleteConversationAgentRequest)(nil),     // 41: velony.conversation.api.v1.DeleteConversationAgentRequest
-	(*ListConversationInvitesRequest)(nil),     // 42: velony.conversation.api.v1.ListConversationInvitesRequest
-	(*ListConversationInvitesResponse)(nil),    // 43: velony.conversation.api.v1.ListConversationInvitesResponse
-	(*CreateConversationInviteRequest)(nil),    // 44: velony.conversation.api.v1.CreateConversationInviteRequest
-	(*DeleteConversationInviteRequest)(nil),    // 45: velony.conversation.api.v1.DeleteConversationInviteRequest
-	(*GetMessageRequest)(nil),                  // 46: velony.conversation.api.v1.GetMessageRequest
-	(*ListMessagesRequest)(nil),                // 47: velony.conversation.api.v1.ListMessagesRequest
-	(*ListMessagesResponse)(nil),               // 48: velony.conversation.api.v1.ListMessagesResponse
-	(*BatchGetMessagesRequest)(nil),            // 49: velony.conversation.api.v1.BatchGetMessagesRequest
-	(*BatchGetMessagesResponse)(nil),           // 50: velony.conversation.api.v1.BatchGetMessagesResponse
-	(*LookupMessagesRequest)(nil),              // 51: velony.conversation.api.v1.LookupMessagesRequest
-	(*LookupMessagesResponse)(nil),             // 52: velony.conversation.api.v1.LookupMessagesResponse
-	(*CreateMessageRequest)(nil),               // 53: velony.conversation.api.v1.CreateMessageRequest
-	(*UpdateMessageRequest)(nil),               // 54: velony.conversation.api.v1.UpdateMessageRequest
-	(*DeleteMessageRequest)(nil),               // 55: velony.conversation.api.v1.DeleteMessageRequest
-	nil,                                        // 56: velony.conversation.api.v1.LookupConversationsResponse.ConversationsEntry
-	nil,                                        // 57: velony.conversation.api.v1.LookupConversationUsersResponse.ConversationUsersEntry
-	nil,                                        // 58: velony.conversation.api.v1.LookupConversationAgentsResponse.ConversationAgentsEntry
-	nil,                                        // 59: velony.conversation.api.v1.LookupMessagesResponse.MessagesEntry
-	(*timestamppb.Timestamp)(nil),              // 60: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),                // 61: google.protobuf.Duration
-	(*fieldmaskpb.FieldMask)(nil),              // 62: google.protobuf.FieldMask
-	(*emptypb.Empty)(nil),                      // 63: google.protobuf.Empty
+	(Message_AuthorType)(0),                    // 1: velony.conversation.api.v1.Message.AuthorType
+	(*Conversation)(nil),                       // 2: velony.conversation.api.v1.Conversation
+	(*ConversationUser)(nil),                   // 3: velony.conversation.api.v1.ConversationUser
+	(*ConversationAgent)(nil),                  // 4: velony.conversation.api.v1.ConversationAgent
+	(*ConversationInvite)(nil),                 // 5: velony.conversation.api.v1.ConversationInvite
+	(*Message)(nil),                            // 6: velony.conversation.api.v1.Message
+	(*GetConversationRequest)(nil),             // 7: velony.conversation.api.v1.GetConversationRequest
+	(*ListConversationsRequest)(nil),           // 8: velony.conversation.api.v1.ListConversationsRequest
+	(*ListConversationsResponse)(nil),          // 9: velony.conversation.api.v1.ListConversationsResponse
+	(*BatchGetConversationsRequest)(nil),       // 10: velony.conversation.api.v1.BatchGetConversationsRequest
+	(*BatchGetConversationsResponse)(nil),      // 11: velony.conversation.api.v1.BatchGetConversationsResponse
+	(*LookupConversationsRequest)(nil),         // 12: velony.conversation.api.v1.LookupConversationsRequest
+	(*LookupConversationsResponse)(nil),        // 13: velony.conversation.api.v1.LookupConversationsResponse
+	(*CreateConversationRequest)(nil),          // 14: velony.conversation.api.v1.CreateConversationRequest
+	(*UpdateConversationRequest)(nil),          // 15: velony.conversation.api.v1.UpdateConversationRequest
+	(*DeleteConversationRequest)(nil),          // 16: velony.conversation.api.v1.DeleteConversationRequest
+	(*PreviewConversationRequest)(nil),         // 17: velony.conversation.api.v1.PreviewConversationRequest
+	(*PreviewConversationResponse)(nil),        // 18: velony.conversation.api.v1.PreviewConversationResponse
+	(*JoinConversationRequest)(nil),            // 19: velony.conversation.api.v1.JoinConversationRequest
+	(*LeaveConversationRequest)(nil),           // 20: velony.conversation.api.v1.LeaveConversationRequest
+	(*LeaveConversationResponse)(nil),          // 21: velony.conversation.api.v1.LeaveConversationResponse
+	(*GetConversationUserRequest)(nil),         // 22: velony.conversation.api.v1.GetConversationUserRequest
+	(*ListConversationUsersRequest)(nil),       // 23: velony.conversation.api.v1.ListConversationUsersRequest
+	(*ListConversationUsersResponse)(nil),      // 24: velony.conversation.api.v1.ListConversationUsersResponse
+	(*BatchGetConversationUsersRequest)(nil),   // 25: velony.conversation.api.v1.BatchGetConversationUsersRequest
+	(*BatchGetConversationUsersResponse)(nil),  // 26: velony.conversation.api.v1.BatchGetConversationUsersResponse
+	(*LookupConversationUsersRequest)(nil),     // 27: velony.conversation.api.v1.LookupConversationUsersRequest
+	(*LookupConversationUsersResponse)(nil),    // 28: velony.conversation.api.v1.LookupConversationUsersResponse
+	(*CreateConversationUserRequest)(nil),      // 29: velony.conversation.api.v1.CreateConversationUserRequest
+	(*DeleteConversationUserRequest)(nil),      // 30: velony.conversation.api.v1.DeleteConversationUserRequest
+	(*ElectConversationUserRequest)(nil),       // 31: velony.conversation.api.v1.ElectConversationUserRequest
+	(*PromoteConversationUserRequest)(nil),     // 32: velony.conversation.api.v1.PromoteConversationUserRequest
+	(*DemoteConversationUserRequest)(nil),      // 33: velony.conversation.api.v1.DemoteConversationUserRequest
+	(*GetConversationAgentRequest)(nil),        // 34: velony.conversation.api.v1.GetConversationAgentRequest
+	(*ListConversationAgentsRequest)(nil),      // 35: velony.conversation.api.v1.ListConversationAgentsRequest
+	(*ListConversationAgentsResponse)(nil),     // 36: velony.conversation.api.v1.ListConversationAgentsResponse
+	(*BatchGetConversationAgentsRequest)(nil),  // 37: velony.conversation.api.v1.BatchGetConversationAgentsRequest
+	(*BatchGetConversationAgentsResponse)(nil), // 38: velony.conversation.api.v1.BatchGetConversationAgentsResponse
+	(*LookupConversationAgentsRequest)(nil),    // 39: velony.conversation.api.v1.LookupConversationAgentsRequest
+	(*LookupConversationAgentsResponse)(nil),   // 40: velony.conversation.api.v1.LookupConversationAgentsResponse
+	(*CreateConversationAgentRequest)(nil),     // 41: velony.conversation.api.v1.CreateConversationAgentRequest
+	(*DeleteConversationAgentRequest)(nil),     // 42: velony.conversation.api.v1.DeleteConversationAgentRequest
+	(*ListConversationInvitesRequest)(nil),     // 43: velony.conversation.api.v1.ListConversationInvitesRequest
+	(*ListConversationInvitesResponse)(nil),    // 44: velony.conversation.api.v1.ListConversationInvitesResponse
+	(*CreateConversationInviteRequest)(nil),    // 45: velony.conversation.api.v1.CreateConversationInviteRequest
+	(*DeleteConversationInviteRequest)(nil),    // 46: velony.conversation.api.v1.DeleteConversationInviteRequest
+	(*GetMessageRequest)(nil),                  // 47: velony.conversation.api.v1.GetMessageRequest
+	(*ListMessagesRequest)(nil),                // 48: velony.conversation.api.v1.ListMessagesRequest
+	(*ListMessagesResponse)(nil),               // 49: velony.conversation.api.v1.ListMessagesResponse
+	(*BatchGetMessagesRequest)(nil),            // 50: velony.conversation.api.v1.BatchGetMessagesRequest
+	(*BatchGetMessagesResponse)(nil),           // 51: velony.conversation.api.v1.BatchGetMessagesResponse
+	(*LookupMessagesRequest)(nil),              // 52: velony.conversation.api.v1.LookupMessagesRequest
+	(*LookupMessagesResponse)(nil),             // 53: velony.conversation.api.v1.LookupMessagesResponse
+	(*CreateMessageRequest)(nil),               // 54: velony.conversation.api.v1.CreateMessageRequest
+	(*UpdateMessageRequest)(nil),               // 55: velony.conversation.api.v1.UpdateMessageRequest
+	(*DeleteMessageRequest)(nil),               // 56: velony.conversation.api.v1.DeleteMessageRequest
+	nil,                                        // 57: velony.conversation.api.v1.LookupConversationsResponse.ConversationsEntry
+	nil,                                        // 58: velony.conversation.api.v1.LookupConversationUsersResponse.ConversationUsersEntry
+	nil,                                        // 59: velony.conversation.api.v1.LookupConversationAgentsResponse.ConversationAgentsEntry
+	nil,                                        // 60: velony.conversation.api.v1.LookupMessagesResponse.MessagesEntry
+	(*timestamppb.Timestamp)(nil),              // 61: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),                // 62: google.protobuf.Duration
+	(*fieldmaskpb.FieldMask)(nil),              // 63: google.protobuf.FieldMask
+	(*emptypb.Empty)(nil),                      // 64: google.protobuf.Empty
 }
 var file_velony_conversation_api_v1_conversation_proto_depIdxs = []int32{
-	60, // 0: velony.conversation.api.v1.Conversation.create_time:type_name -> google.protobuf.Timestamp
-	60, // 1: velony.conversation.api.v1.Conversation.update_time:type_name -> google.protobuf.Timestamp
+	61, // 0: velony.conversation.api.v1.Conversation.create_time:type_name -> google.protobuf.Timestamp
+	61, // 1: velony.conversation.api.v1.Conversation.update_time:type_name -> google.protobuf.Timestamp
 	0,  // 2: velony.conversation.api.v1.ConversationUser.role:type_name -> velony.conversation.api.v1.ConversationUser.Role
-	60, // 3: velony.conversation.api.v1.ConversationUser.create_time:type_name -> google.protobuf.Timestamp
-	60, // 4: velony.conversation.api.v1.ConversationUser.update_time:type_name -> google.protobuf.Timestamp
-	60, // 5: velony.conversation.api.v1.ConversationAgent.create_time:type_name -> google.protobuf.Timestamp
-	61, // 6: velony.conversation.api.v1.ConversationInvite.ttl:type_name -> google.protobuf.Duration
-	60, // 7: velony.conversation.api.v1.ConversationInvite.expire_time:type_name -> google.protobuf.Timestamp
-	60, // 8: velony.conversation.api.v1.ConversationInvite.create_time:type_name -> google.protobuf.Timestamp
-	60, // 9: velony.conversation.api.v1.ConversationInvite.update_time:type_name -> google.protobuf.Timestamp
-	60, // 10: velony.conversation.api.v1.Message.create_time:type_name -> google.protobuf.Timestamp
-	60, // 11: velony.conversation.api.v1.Message.update_time:type_name -> google.protobuf.Timestamp
-	1,  // 12: velony.conversation.api.v1.ListConversationsResponse.conversations:type_name -> velony.conversation.api.v1.Conversation
-	1,  // 13: velony.conversation.api.v1.BatchGetConversationsResponse.conversations:type_name -> velony.conversation.api.v1.Conversation
-	56, // 14: velony.conversation.api.v1.LookupConversationsResponse.conversations:type_name -> velony.conversation.api.v1.LookupConversationsResponse.ConversationsEntry
-	1,  // 15: velony.conversation.api.v1.CreateConversationRequest.conversation:type_name -> velony.conversation.api.v1.Conversation
-	1,  // 16: velony.conversation.api.v1.UpdateConversationRequest.conversation:type_name -> velony.conversation.api.v1.Conversation
-	62, // 17: velony.conversation.api.v1.UpdateConversationRequest.update_mask:type_name -> google.protobuf.FieldMask
-	2,  // 18: velony.conversation.api.v1.ListConversationUsersResponse.conversation_users:type_name -> velony.conversation.api.v1.ConversationUser
-	2,  // 19: velony.conversation.api.v1.BatchGetConversationUsersResponse.conversation_users:type_name -> velony.conversation.api.v1.ConversationUser
-	57, // 20: velony.conversation.api.v1.LookupConversationUsersResponse.conversation_users:type_name -> velony.conversation.api.v1.LookupConversationUsersResponse.ConversationUsersEntry
-	2,  // 21: velony.conversation.api.v1.CreateConversationUserRequest.conversation_user:type_name -> velony.conversation.api.v1.ConversationUser
-	3,  // 22: velony.conversation.api.v1.ListConversationAgentsResponse.conversation_agents:type_name -> velony.conversation.api.v1.ConversationAgent
-	3,  // 23: velony.conversation.api.v1.BatchGetConversationAgentsResponse.conversation_agents:type_name -> velony.conversation.api.v1.ConversationAgent
-	58, // 24: velony.conversation.api.v1.LookupConversationAgentsResponse.conversation_agents:type_name -> velony.conversation.api.v1.LookupConversationAgentsResponse.ConversationAgentsEntry
-	3,  // 25: velony.conversation.api.v1.CreateConversationAgentRequest.conversation_agent:type_name -> velony.conversation.api.v1.ConversationAgent
-	4,  // 26: velony.conversation.api.v1.ListConversationInvitesResponse.conversation_invites:type_name -> velony.conversation.api.v1.ConversationInvite
-	4,  // 27: velony.conversation.api.v1.CreateConversationInviteRequest.conversation_invite:type_name -> velony.conversation.api.v1.ConversationInvite
-	5,  // 28: velony.conversation.api.v1.ListMessagesResponse.messages:type_name -> velony.conversation.api.v1.Message
-	5,  // 29: velony.conversation.api.v1.BatchGetMessagesResponse.messages:type_name -> velony.conversation.api.v1.Message
-	59, // 30: velony.conversation.api.v1.LookupMessagesResponse.messages:type_name -> velony.conversation.api.v1.LookupMessagesResponse.MessagesEntry
-	5,  // 31: velony.conversation.api.v1.CreateMessageRequest.message:type_name -> velony.conversation.api.v1.Message
-	5,  // 32: velony.conversation.api.v1.UpdateMessageRequest.message:type_name -> velony.conversation.api.v1.Message
-	62, // 33: velony.conversation.api.v1.UpdateMessageRequest.update_mask:type_name -> google.protobuf.FieldMask
-	1,  // 34: velony.conversation.api.v1.LookupConversationsResponse.ConversationsEntry.value:type_name -> velony.conversation.api.v1.Conversation
-	2,  // 35: velony.conversation.api.v1.LookupConversationUsersResponse.ConversationUsersEntry.value:type_name -> velony.conversation.api.v1.ConversationUser
-	3,  // 36: velony.conversation.api.v1.LookupConversationAgentsResponse.ConversationAgentsEntry.value:type_name -> velony.conversation.api.v1.ConversationAgent
-	5,  // 37: velony.conversation.api.v1.LookupMessagesResponse.MessagesEntry.value:type_name -> velony.conversation.api.v1.Message
-	16, // 38: velony.conversation.api.v1.ConversationService.PreviewConversation:input_type -> velony.conversation.api.v1.PreviewConversationRequest
-	6,  // 39: velony.conversation.api.v1.ConversationService.GetConversation:input_type -> velony.conversation.api.v1.GetConversationRequest
-	7,  // 40: velony.conversation.api.v1.ConversationService.ListConversations:input_type -> velony.conversation.api.v1.ListConversationsRequest
-	9,  // 41: velony.conversation.api.v1.ConversationService.BatchGetConversations:input_type -> velony.conversation.api.v1.BatchGetConversationsRequest
-	11, // 42: velony.conversation.api.v1.ConversationService.LookupConversations:input_type -> velony.conversation.api.v1.LookupConversationsRequest
-	13, // 43: velony.conversation.api.v1.ConversationService.CreateConversation:input_type -> velony.conversation.api.v1.CreateConversationRequest
-	14, // 44: velony.conversation.api.v1.ConversationService.UpdateConversation:input_type -> velony.conversation.api.v1.UpdateConversationRequest
-	15, // 45: velony.conversation.api.v1.ConversationService.DeleteConversation:input_type -> velony.conversation.api.v1.DeleteConversationRequest
-	18, // 46: velony.conversation.api.v1.ConversationService.JoinConversation:input_type -> velony.conversation.api.v1.JoinConversationRequest
-	19, // 47: velony.conversation.api.v1.ConversationService.LeaveConversation:input_type -> velony.conversation.api.v1.LeaveConversationRequest
-	21, // 48: velony.conversation.api.v1.ConversationService.GetConversationUser:input_type -> velony.conversation.api.v1.GetConversationUserRequest
-	22, // 49: velony.conversation.api.v1.ConversationService.ListConversationUsers:input_type -> velony.conversation.api.v1.ListConversationUsersRequest
-	24, // 50: velony.conversation.api.v1.ConversationService.BatchGetConversationUsers:input_type -> velony.conversation.api.v1.BatchGetConversationUsersRequest
-	26, // 51: velony.conversation.api.v1.ConversationService.LookupConversationUsers:input_type -> velony.conversation.api.v1.LookupConversationUsersRequest
-	28, // 52: velony.conversation.api.v1.ConversationService.CreateConversationUser:input_type -> velony.conversation.api.v1.CreateConversationUserRequest
-	29, // 53: velony.conversation.api.v1.ConversationService.DeleteConversationUser:input_type -> velony.conversation.api.v1.DeleteConversationUserRequest
-	30, // 54: velony.conversation.api.v1.ConversationService.ElectConversationUser:input_type -> velony.conversation.api.v1.ElectConversationUserRequest
-	31, // 55: velony.conversation.api.v1.ConversationService.PromoteConversationUser:input_type -> velony.conversation.api.v1.PromoteConversationUserRequest
-	32, // 56: velony.conversation.api.v1.ConversationService.DemoteConversationUser:input_type -> velony.conversation.api.v1.DemoteConversationUserRequest
-	33, // 57: velony.conversation.api.v1.ConversationService.GetConversationAgent:input_type -> velony.conversation.api.v1.GetConversationAgentRequest
-	34, // 58: velony.conversation.api.v1.ConversationService.ListConversationAgents:input_type -> velony.conversation.api.v1.ListConversationAgentsRequest
-	36, // 59: velony.conversation.api.v1.ConversationService.BatchGetConversationAgents:input_type -> velony.conversation.api.v1.BatchGetConversationAgentsRequest
-	38, // 60: velony.conversation.api.v1.ConversationService.LookupConversationAgents:input_type -> velony.conversation.api.v1.LookupConversationAgentsRequest
-	40, // 61: velony.conversation.api.v1.ConversationService.CreateConversationAgent:input_type -> velony.conversation.api.v1.CreateConversationAgentRequest
-	41, // 62: velony.conversation.api.v1.ConversationService.DeleteConversationAgent:input_type -> velony.conversation.api.v1.DeleteConversationAgentRequest
-	42, // 63: velony.conversation.api.v1.ConversationService.ListConversationInvites:input_type -> velony.conversation.api.v1.ListConversationInvitesRequest
-	44, // 64: velony.conversation.api.v1.ConversationService.CreateConversationInvite:input_type -> velony.conversation.api.v1.CreateConversationInviteRequest
-	45, // 65: velony.conversation.api.v1.ConversationService.DeleteConversationInvite:input_type -> velony.conversation.api.v1.DeleteConversationInviteRequest
-	46, // 66: velony.conversation.api.v1.ConversationService.GetMessage:input_type -> velony.conversation.api.v1.GetMessageRequest
-	47, // 67: velony.conversation.api.v1.ConversationService.ListMessages:input_type -> velony.conversation.api.v1.ListMessagesRequest
-	49, // 68: velony.conversation.api.v1.ConversationService.BatchGetMessages:input_type -> velony.conversation.api.v1.BatchGetMessagesRequest
-	51, // 69: velony.conversation.api.v1.ConversationService.LookupMessages:input_type -> velony.conversation.api.v1.LookupMessagesRequest
-	53, // 70: velony.conversation.api.v1.ConversationService.CreateMessage:input_type -> velony.conversation.api.v1.CreateMessageRequest
-	54, // 71: velony.conversation.api.v1.ConversationService.UpdateMessage:input_type -> velony.conversation.api.v1.UpdateMessageRequest
-	55, // 72: velony.conversation.api.v1.ConversationService.DeleteMessage:input_type -> velony.conversation.api.v1.DeleteMessageRequest
-	17, // 73: velony.conversation.api.v1.ConversationService.PreviewConversation:output_type -> velony.conversation.api.v1.PreviewConversationResponse
-	1,  // 74: velony.conversation.api.v1.ConversationService.GetConversation:output_type -> velony.conversation.api.v1.Conversation
-	8,  // 75: velony.conversation.api.v1.ConversationService.ListConversations:output_type -> velony.conversation.api.v1.ListConversationsResponse
-	10, // 76: velony.conversation.api.v1.ConversationService.BatchGetConversations:output_type -> velony.conversation.api.v1.BatchGetConversationsResponse
-	12, // 77: velony.conversation.api.v1.ConversationService.LookupConversations:output_type -> velony.conversation.api.v1.LookupConversationsResponse
-	1,  // 78: velony.conversation.api.v1.ConversationService.CreateConversation:output_type -> velony.conversation.api.v1.Conversation
-	1,  // 79: velony.conversation.api.v1.ConversationService.UpdateConversation:output_type -> velony.conversation.api.v1.Conversation
-	63, // 80: velony.conversation.api.v1.ConversationService.DeleteConversation:output_type -> google.protobuf.Empty
-	1,  // 81: velony.conversation.api.v1.ConversationService.JoinConversation:output_type -> velony.conversation.api.v1.Conversation
-	20, // 82: velony.conversation.api.v1.ConversationService.LeaveConversation:output_type -> velony.conversation.api.v1.LeaveConversationResponse
-	2,  // 83: velony.conversation.api.v1.ConversationService.GetConversationUser:output_type -> velony.conversation.api.v1.ConversationUser
-	23, // 84: velony.conversation.api.v1.ConversationService.ListConversationUsers:output_type -> velony.conversation.api.v1.ListConversationUsersResponse
-	25, // 85: velony.conversation.api.v1.ConversationService.BatchGetConversationUsers:output_type -> velony.conversation.api.v1.BatchGetConversationUsersResponse
-	27, // 86: velony.conversation.api.v1.ConversationService.LookupConversationUsers:output_type -> velony.conversation.api.v1.LookupConversationUsersResponse
-	2,  // 87: velony.conversation.api.v1.ConversationService.CreateConversationUser:output_type -> velony.conversation.api.v1.ConversationUser
-	63, // 88: velony.conversation.api.v1.ConversationService.DeleteConversationUser:output_type -> google.protobuf.Empty
-	2,  // 89: velony.conversation.api.v1.ConversationService.ElectConversationUser:output_type -> velony.conversation.api.v1.ConversationUser
-	2,  // 90: velony.conversation.api.v1.ConversationService.PromoteConversationUser:output_type -> velony.conversation.api.v1.ConversationUser
-	2,  // 91: velony.conversation.api.v1.ConversationService.DemoteConversationUser:output_type -> velony.conversation.api.v1.ConversationUser
-	3,  // 92: velony.conversation.api.v1.ConversationService.GetConversationAgent:output_type -> velony.conversation.api.v1.ConversationAgent
-	35, // 93: velony.conversation.api.v1.ConversationService.ListConversationAgents:output_type -> velony.conversation.api.v1.ListConversationAgentsResponse
-	37, // 94: velony.conversation.api.v1.ConversationService.BatchGetConversationAgents:output_type -> velony.conversation.api.v1.BatchGetConversationAgentsResponse
-	39, // 95: velony.conversation.api.v1.ConversationService.LookupConversationAgents:output_type -> velony.conversation.api.v1.LookupConversationAgentsResponse
-	3,  // 96: velony.conversation.api.v1.ConversationService.CreateConversationAgent:output_type -> velony.conversation.api.v1.ConversationAgent
-	63, // 97: velony.conversation.api.v1.ConversationService.DeleteConversationAgent:output_type -> google.protobuf.Empty
-	43, // 98: velony.conversation.api.v1.ConversationService.ListConversationInvites:output_type -> velony.conversation.api.v1.ListConversationInvitesResponse
-	4,  // 99: velony.conversation.api.v1.ConversationService.CreateConversationInvite:output_type -> velony.conversation.api.v1.ConversationInvite
-	63, // 100: velony.conversation.api.v1.ConversationService.DeleteConversationInvite:output_type -> google.protobuf.Empty
-	5,  // 101: velony.conversation.api.v1.ConversationService.GetMessage:output_type -> velony.conversation.api.v1.Message
-	48, // 102: velony.conversation.api.v1.ConversationService.ListMessages:output_type -> velony.conversation.api.v1.ListMessagesResponse
-	50, // 103: velony.conversation.api.v1.ConversationService.BatchGetMessages:output_type -> velony.conversation.api.v1.BatchGetMessagesResponse
-	52, // 104: velony.conversation.api.v1.ConversationService.LookupMessages:output_type -> velony.conversation.api.v1.LookupMessagesResponse
-	5,  // 105: velony.conversation.api.v1.ConversationService.CreateMessage:output_type -> velony.conversation.api.v1.Message
-	5,  // 106: velony.conversation.api.v1.ConversationService.UpdateMessage:output_type -> velony.conversation.api.v1.Message
-	63, // 107: velony.conversation.api.v1.ConversationService.DeleteMessage:output_type -> google.protobuf.Empty
-	73, // [73:108] is the sub-list for method output_type
-	38, // [38:73] is the sub-list for method input_type
-	38, // [38:38] is the sub-list for extension type_name
-	38, // [38:38] is the sub-list for extension extendee
-	0,  // [0:38] is the sub-list for field type_name
+	61, // 3: velony.conversation.api.v1.ConversationUser.create_time:type_name -> google.protobuf.Timestamp
+	61, // 4: velony.conversation.api.v1.ConversationUser.update_time:type_name -> google.protobuf.Timestamp
+	61, // 5: velony.conversation.api.v1.ConversationAgent.create_time:type_name -> google.protobuf.Timestamp
+	62, // 6: velony.conversation.api.v1.ConversationInvite.ttl:type_name -> google.protobuf.Duration
+	61, // 7: velony.conversation.api.v1.ConversationInvite.expire_time:type_name -> google.protobuf.Timestamp
+	61, // 8: velony.conversation.api.v1.ConversationInvite.create_time:type_name -> google.protobuf.Timestamp
+	61, // 9: velony.conversation.api.v1.ConversationInvite.update_time:type_name -> google.protobuf.Timestamp
+	1,  // 10: velony.conversation.api.v1.Message.author_type:type_name -> velony.conversation.api.v1.Message.AuthorType
+	61, // 11: velony.conversation.api.v1.Message.create_time:type_name -> google.protobuf.Timestamp
+	61, // 12: velony.conversation.api.v1.Message.update_time:type_name -> google.protobuf.Timestamp
+	2,  // 13: velony.conversation.api.v1.ListConversationsResponse.conversations:type_name -> velony.conversation.api.v1.Conversation
+	2,  // 14: velony.conversation.api.v1.BatchGetConversationsResponse.conversations:type_name -> velony.conversation.api.v1.Conversation
+	57, // 15: velony.conversation.api.v1.LookupConversationsResponse.conversations:type_name -> velony.conversation.api.v1.LookupConversationsResponse.ConversationsEntry
+	2,  // 16: velony.conversation.api.v1.CreateConversationRequest.conversation:type_name -> velony.conversation.api.v1.Conversation
+	2,  // 17: velony.conversation.api.v1.UpdateConversationRequest.conversation:type_name -> velony.conversation.api.v1.Conversation
+	63, // 18: velony.conversation.api.v1.UpdateConversationRequest.update_mask:type_name -> google.protobuf.FieldMask
+	3,  // 19: velony.conversation.api.v1.ListConversationUsersResponse.conversation_users:type_name -> velony.conversation.api.v1.ConversationUser
+	3,  // 20: velony.conversation.api.v1.BatchGetConversationUsersResponse.conversation_users:type_name -> velony.conversation.api.v1.ConversationUser
+	58, // 21: velony.conversation.api.v1.LookupConversationUsersResponse.conversation_users:type_name -> velony.conversation.api.v1.LookupConversationUsersResponse.ConversationUsersEntry
+	3,  // 22: velony.conversation.api.v1.CreateConversationUserRequest.conversation_user:type_name -> velony.conversation.api.v1.ConversationUser
+	4,  // 23: velony.conversation.api.v1.ListConversationAgentsResponse.conversation_agents:type_name -> velony.conversation.api.v1.ConversationAgent
+	4,  // 24: velony.conversation.api.v1.BatchGetConversationAgentsResponse.conversation_agents:type_name -> velony.conversation.api.v1.ConversationAgent
+	59, // 25: velony.conversation.api.v1.LookupConversationAgentsResponse.conversation_agents:type_name -> velony.conversation.api.v1.LookupConversationAgentsResponse.ConversationAgentsEntry
+	4,  // 26: velony.conversation.api.v1.CreateConversationAgentRequest.conversation_agent:type_name -> velony.conversation.api.v1.ConversationAgent
+	5,  // 27: velony.conversation.api.v1.ListConversationInvitesResponse.conversation_invites:type_name -> velony.conversation.api.v1.ConversationInvite
+	5,  // 28: velony.conversation.api.v1.CreateConversationInviteRequest.conversation_invite:type_name -> velony.conversation.api.v1.ConversationInvite
+	6,  // 29: velony.conversation.api.v1.ListMessagesResponse.messages:type_name -> velony.conversation.api.v1.Message
+	6,  // 30: velony.conversation.api.v1.BatchGetMessagesResponse.messages:type_name -> velony.conversation.api.v1.Message
+	60, // 31: velony.conversation.api.v1.LookupMessagesResponse.messages:type_name -> velony.conversation.api.v1.LookupMessagesResponse.MessagesEntry
+	6,  // 32: velony.conversation.api.v1.CreateMessageRequest.message:type_name -> velony.conversation.api.v1.Message
+	6,  // 33: velony.conversation.api.v1.UpdateMessageRequest.message:type_name -> velony.conversation.api.v1.Message
+	63, // 34: velony.conversation.api.v1.UpdateMessageRequest.update_mask:type_name -> google.protobuf.FieldMask
+	2,  // 35: velony.conversation.api.v1.LookupConversationsResponse.ConversationsEntry.value:type_name -> velony.conversation.api.v1.Conversation
+	3,  // 36: velony.conversation.api.v1.LookupConversationUsersResponse.ConversationUsersEntry.value:type_name -> velony.conversation.api.v1.ConversationUser
+	4,  // 37: velony.conversation.api.v1.LookupConversationAgentsResponse.ConversationAgentsEntry.value:type_name -> velony.conversation.api.v1.ConversationAgent
+	6,  // 38: velony.conversation.api.v1.LookupMessagesResponse.MessagesEntry.value:type_name -> velony.conversation.api.v1.Message
+	17, // 39: velony.conversation.api.v1.ConversationService.PreviewConversation:input_type -> velony.conversation.api.v1.PreviewConversationRequest
+	7,  // 40: velony.conversation.api.v1.ConversationService.GetConversation:input_type -> velony.conversation.api.v1.GetConversationRequest
+	8,  // 41: velony.conversation.api.v1.ConversationService.ListConversations:input_type -> velony.conversation.api.v1.ListConversationsRequest
+	10, // 42: velony.conversation.api.v1.ConversationService.BatchGetConversations:input_type -> velony.conversation.api.v1.BatchGetConversationsRequest
+	12, // 43: velony.conversation.api.v1.ConversationService.LookupConversations:input_type -> velony.conversation.api.v1.LookupConversationsRequest
+	14, // 44: velony.conversation.api.v1.ConversationService.CreateConversation:input_type -> velony.conversation.api.v1.CreateConversationRequest
+	15, // 45: velony.conversation.api.v1.ConversationService.UpdateConversation:input_type -> velony.conversation.api.v1.UpdateConversationRequest
+	16, // 46: velony.conversation.api.v1.ConversationService.DeleteConversation:input_type -> velony.conversation.api.v1.DeleteConversationRequest
+	19, // 47: velony.conversation.api.v1.ConversationService.JoinConversation:input_type -> velony.conversation.api.v1.JoinConversationRequest
+	20, // 48: velony.conversation.api.v1.ConversationService.LeaveConversation:input_type -> velony.conversation.api.v1.LeaveConversationRequest
+	22, // 49: velony.conversation.api.v1.ConversationService.GetConversationUser:input_type -> velony.conversation.api.v1.GetConversationUserRequest
+	23, // 50: velony.conversation.api.v1.ConversationService.ListConversationUsers:input_type -> velony.conversation.api.v1.ListConversationUsersRequest
+	25, // 51: velony.conversation.api.v1.ConversationService.BatchGetConversationUsers:input_type -> velony.conversation.api.v1.BatchGetConversationUsersRequest
+	27, // 52: velony.conversation.api.v1.ConversationService.LookupConversationUsers:input_type -> velony.conversation.api.v1.LookupConversationUsersRequest
+	29, // 53: velony.conversation.api.v1.ConversationService.CreateConversationUser:input_type -> velony.conversation.api.v1.CreateConversationUserRequest
+	30, // 54: velony.conversation.api.v1.ConversationService.DeleteConversationUser:input_type -> velony.conversation.api.v1.DeleteConversationUserRequest
+	31, // 55: velony.conversation.api.v1.ConversationService.ElectConversationUser:input_type -> velony.conversation.api.v1.ElectConversationUserRequest
+	32, // 56: velony.conversation.api.v1.ConversationService.PromoteConversationUser:input_type -> velony.conversation.api.v1.PromoteConversationUserRequest
+	33, // 57: velony.conversation.api.v1.ConversationService.DemoteConversationUser:input_type -> velony.conversation.api.v1.DemoteConversationUserRequest
+	34, // 58: velony.conversation.api.v1.ConversationService.GetConversationAgent:input_type -> velony.conversation.api.v1.GetConversationAgentRequest
+	35, // 59: velony.conversation.api.v1.ConversationService.ListConversationAgents:input_type -> velony.conversation.api.v1.ListConversationAgentsRequest
+	37, // 60: velony.conversation.api.v1.ConversationService.BatchGetConversationAgents:input_type -> velony.conversation.api.v1.BatchGetConversationAgentsRequest
+	39, // 61: velony.conversation.api.v1.ConversationService.LookupConversationAgents:input_type -> velony.conversation.api.v1.LookupConversationAgentsRequest
+	41, // 62: velony.conversation.api.v1.ConversationService.CreateConversationAgent:input_type -> velony.conversation.api.v1.CreateConversationAgentRequest
+	42, // 63: velony.conversation.api.v1.ConversationService.DeleteConversationAgent:input_type -> velony.conversation.api.v1.DeleteConversationAgentRequest
+	43, // 64: velony.conversation.api.v1.ConversationService.ListConversationInvites:input_type -> velony.conversation.api.v1.ListConversationInvitesRequest
+	45, // 65: velony.conversation.api.v1.ConversationService.CreateConversationInvite:input_type -> velony.conversation.api.v1.CreateConversationInviteRequest
+	46, // 66: velony.conversation.api.v1.ConversationService.DeleteConversationInvite:input_type -> velony.conversation.api.v1.DeleteConversationInviteRequest
+	47, // 67: velony.conversation.api.v1.ConversationService.GetMessage:input_type -> velony.conversation.api.v1.GetMessageRequest
+	48, // 68: velony.conversation.api.v1.ConversationService.ListMessages:input_type -> velony.conversation.api.v1.ListMessagesRequest
+	50, // 69: velony.conversation.api.v1.ConversationService.BatchGetMessages:input_type -> velony.conversation.api.v1.BatchGetMessagesRequest
+	52, // 70: velony.conversation.api.v1.ConversationService.LookupMessages:input_type -> velony.conversation.api.v1.LookupMessagesRequest
+	54, // 71: velony.conversation.api.v1.ConversationService.CreateMessage:input_type -> velony.conversation.api.v1.CreateMessageRequest
+	55, // 72: velony.conversation.api.v1.ConversationService.UpdateMessage:input_type -> velony.conversation.api.v1.UpdateMessageRequest
+	56, // 73: velony.conversation.api.v1.ConversationService.DeleteMessage:input_type -> velony.conversation.api.v1.DeleteMessageRequest
+	18, // 74: velony.conversation.api.v1.ConversationService.PreviewConversation:output_type -> velony.conversation.api.v1.PreviewConversationResponse
+	2,  // 75: velony.conversation.api.v1.ConversationService.GetConversation:output_type -> velony.conversation.api.v1.Conversation
+	9,  // 76: velony.conversation.api.v1.ConversationService.ListConversations:output_type -> velony.conversation.api.v1.ListConversationsResponse
+	11, // 77: velony.conversation.api.v1.ConversationService.BatchGetConversations:output_type -> velony.conversation.api.v1.BatchGetConversationsResponse
+	13, // 78: velony.conversation.api.v1.ConversationService.LookupConversations:output_type -> velony.conversation.api.v1.LookupConversationsResponse
+	2,  // 79: velony.conversation.api.v1.ConversationService.CreateConversation:output_type -> velony.conversation.api.v1.Conversation
+	2,  // 80: velony.conversation.api.v1.ConversationService.UpdateConversation:output_type -> velony.conversation.api.v1.Conversation
+	64, // 81: velony.conversation.api.v1.ConversationService.DeleteConversation:output_type -> google.protobuf.Empty
+	2,  // 82: velony.conversation.api.v1.ConversationService.JoinConversation:output_type -> velony.conversation.api.v1.Conversation
+	21, // 83: velony.conversation.api.v1.ConversationService.LeaveConversation:output_type -> velony.conversation.api.v1.LeaveConversationResponse
+	3,  // 84: velony.conversation.api.v1.ConversationService.GetConversationUser:output_type -> velony.conversation.api.v1.ConversationUser
+	24, // 85: velony.conversation.api.v1.ConversationService.ListConversationUsers:output_type -> velony.conversation.api.v1.ListConversationUsersResponse
+	26, // 86: velony.conversation.api.v1.ConversationService.BatchGetConversationUsers:output_type -> velony.conversation.api.v1.BatchGetConversationUsersResponse
+	28, // 87: velony.conversation.api.v1.ConversationService.LookupConversationUsers:output_type -> velony.conversation.api.v1.LookupConversationUsersResponse
+	3,  // 88: velony.conversation.api.v1.ConversationService.CreateConversationUser:output_type -> velony.conversation.api.v1.ConversationUser
+	64, // 89: velony.conversation.api.v1.ConversationService.DeleteConversationUser:output_type -> google.protobuf.Empty
+	3,  // 90: velony.conversation.api.v1.ConversationService.ElectConversationUser:output_type -> velony.conversation.api.v1.ConversationUser
+	3,  // 91: velony.conversation.api.v1.ConversationService.PromoteConversationUser:output_type -> velony.conversation.api.v1.ConversationUser
+	3,  // 92: velony.conversation.api.v1.ConversationService.DemoteConversationUser:output_type -> velony.conversation.api.v1.ConversationUser
+	4,  // 93: velony.conversation.api.v1.ConversationService.GetConversationAgent:output_type -> velony.conversation.api.v1.ConversationAgent
+	36, // 94: velony.conversation.api.v1.ConversationService.ListConversationAgents:output_type -> velony.conversation.api.v1.ListConversationAgentsResponse
+	38, // 95: velony.conversation.api.v1.ConversationService.BatchGetConversationAgents:output_type -> velony.conversation.api.v1.BatchGetConversationAgentsResponse
+	40, // 96: velony.conversation.api.v1.ConversationService.LookupConversationAgents:output_type -> velony.conversation.api.v1.LookupConversationAgentsResponse
+	4,  // 97: velony.conversation.api.v1.ConversationService.CreateConversationAgent:output_type -> velony.conversation.api.v1.ConversationAgent
+	64, // 98: velony.conversation.api.v1.ConversationService.DeleteConversationAgent:output_type -> google.protobuf.Empty
+	44, // 99: velony.conversation.api.v1.ConversationService.ListConversationInvites:output_type -> velony.conversation.api.v1.ListConversationInvitesResponse
+	5,  // 100: velony.conversation.api.v1.ConversationService.CreateConversationInvite:output_type -> velony.conversation.api.v1.ConversationInvite
+	64, // 101: velony.conversation.api.v1.ConversationService.DeleteConversationInvite:output_type -> google.protobuf.Empty
+	6,  // 102: velony.conversation.api.v1.ConversationService.GetMessage:output_type -> velony.conversation.api.v1.Message
+	49, // 103: velony.conversation.api.v1.ConversationService.ListMessages:output_type -> velony.conversation.api.v1.ListMessagesResponse
+	51, // 104: velony.conversation.api.v1.ConversationService.BatchGetMessages:output_type -> velony.conversation.api.v1.BatchGetMessagesResponse
+	53, // 105: velony.conversation.api.v1.ConversationService.LookupMessages:output_type -> velony.conversation.api.v1.LookupMessagesResponse
+	6,  // 106: velony.conversation.api.v1.ConversationService.CreateMessage:output_type -> velony.conversation.api.v1.Message
+	6,  // 107: velony.conversation.api.v1.ConversationService.UpdateMessage:output_type -> velony.conversation.api.v1.Message
+	64, // 108: velony.conversation.api.v1.ConversationService.DeleteMessage:output_type -> google.protobuf.Empty
+	74, // [74:109] is the sub-list for method output_type
+	39, // [39:74] is the sub-list for method input_type
+	39, // [39:39] is the sub-list for extension type_name
+	39, // [39:39] is the sub-list for extension extendee
+	0,  // [0:39] is the sub-list for field type_name
 }
 
 func init() { file_velony_conversation_api_v1_conversation_proto_init() }
@@ -3698,13 +3810,16 @@ func file_velony_conversation_api_v1_conversation_proto_init() {
 		return
 	}
 	file_velony_conversation_api_v1_conversation_proto_msgTypes[3].OneofWrappers = []any{}
-	file_velony_conversation_api_v1_conversation_proto_msgTypes[4].OneofWrappers = []any{}
+	file_velony_conversation_api_v1_conversation_proto_msgTypes[4].OneofWrappers = []any{
+		(*Message_User)(nil),
+		(*Message_Agent)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_velony_conversation_api_v1_conversation_proto_rawDesc), len(file_velony_conversation_api_v1_conversation_proto_rawDesc)),
-			NumEnums:      1,
+			NumEnums:      2,
 			NumMessages:   59,
 			NumExtensions: 0,
 			NumServices:   1,
